@@ -538,6 +538,27 @@ function validate(d){
 function toast(m){ var t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(function(){ t.classList.remove('show'); }, 2600); }
 function showErr(m){ var e = $('formErr'); e.textContent = m; e.hidden = !m; }
 
+/* ===== Firestore接続（ログイン不要・アプリ本体の認証には触れません） ===== */
+var _conn = null;
+function conn(){
+  if (!_conn) _conn = Promise.all([import(CFG.sdk + 'firebase-app.js'), import(CFG.sdk + 'firebase-firestore.js')]).then(function(m){
+    var A = m[0], F = m[1];
+    var app = A.getApps().find(function(a){ return a.name === 'ouen-form'; }) || A.initializeApp(CFG.fb, 'ouen-form');
+    return { F: F, db: F.getFirestore(app) };
+  });
+  return _conn;
+}
+/* ===== 開発者メッセージ（協力者限定ページの「管理」から書き換えられます。読み込めないときは、元の文のまま） ===== */
+(async function(){
+  try {
+    var c = await conn(), snap = await c.F.getDoc(c.F.doc(c.db, 'support_public', 'devMessage'));
+    var body = snap.exists() ? String(snap.data().body || '').trim() : '';
+    if (!body) return;
+    var box = $('devMessage'); box.textContent = '';
+    body.split(/\n{2,}/).forEach(function(t){ t = t.trim(); if (!t) return; var p = document.createElement('p'); p.textContent = t; box.appendChild(p); });
+  } catch (e) { /* 元の文を表示したまま */ }
+})();
+
 /* ===== 送信（Firestoreへ。ログイン不要。アプリ本体の認証には触れません） ===== */
 var busy = false;
 $('form').addEventListener('submit', async function(ev){
@@ -548,9 +569,7 @@ $('form').addEventListener('submit', async function(ev){
   if (first) { var el = first === 'agree' ? $('agree') : document.querySelector('[data-f="' + first + '"]'); el.scrollIntoView({behavior:'smooth', block:'center'}); return; }
   busy = true; var btn = $('submitBtn'); btn.disabled = true; btn.textContent = '送信中…';
   try {
-    var A = await import(CFG.sdk + 'firebase-app.js'), F = await import(CFG.sdk + 'firebase-firestore.js');
-    var app = A.getApps().find(function(a){ return a.name === 'ouen-form'; }) || A.initializeApp(CFG.fb, 'ouen-form');
-    var db = F.getFirestore(app);
+    var c = await conn(), F = c.F, db = c.db;
     await F.addDoc(F.collection(db, 'support_pledges'), {
       nickname: d.nickname, amount: d.amount, contactMethod: d.contactMethod, contactValue: d.contactValue,
       handoff: d.handoff, listOk: d.listOk, agreed: true, status: 'pending', createdAt: F.serverTimestamp()

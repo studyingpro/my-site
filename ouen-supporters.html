@@ -334,6 +334,7 @@ async function drawAdmin(panel) {
   panel.append(h('p', { class: 'muted center', text: '申し込みを読み込み中…' }));
   try { await loadPledges(); } catch (e) { panel.replaceChildren(h('div', { class: 'notice notice-err', text: '申し込みを読み込めませんでした。' + msgOf(e) })); return; }
   panel.replaceChildren();
+  panel.append(await msgEditor());
   const planned = pledges.filter(p => p.status !== 'cancelled').reduce((s, p) => s + (p.amount || 0), 0);
   const got = pledges.filter(p => p.status === 'received').reduce((s, p) => s + (p.receivedAmount || 0), 0);
   panel.append(h('div', { class: 'card' },
@@ -347,6 +348,28 @@ async function drawAdmin(panel) {
   if (!pledges.length) panel.append(hexEmpty('まだ申し込みはありません。'));
   [...pledges].reverse().forEach(p => panel.append(pledgeCard(p)));
   panel.append(contentEditor());
+}
+
+/* 募集ページの「開発者より」の文を書き換える */
+async function msgEditor() {
+  let cur = '';
+  try { const s = await F.getDoc(F.doc(db, 'support_public', 'devMessage')); if (s.exists()) cur = s.data().body || ''; } catch (e) {}
+  const ta = h('textarea', { maxlength: '1500', style: 'min-height:200px', placeholder: '空にして保存、または「初期の文に戻す」で、元の文章に戻ります。空行で段落を分けます。' });
+  ta.value = cur;
+  const save = h('button', { class: 'btn btn-primary btn-sm' }, '保存して募集ページに反映');
+  save.addEventListener('click', async () => {
+    const body = ta.value.trim(); if (!body) return toast('本文が空です。元の文に戻すときは右のボタンを使ってください');
+    save.disabled = true;
+    try { await F.setDoc(F.doc(db, 'support_public', 'devMessage'), { body, updatedAt: F.serverTimestamp() }); toast('反映しました'); } catch (e) { toast(msgOf(e)); } finally { save.disabled = false; }
+  });
+  const reset = h('button', { class: 'btn btn-ghost btn-sm' }, '初期の文に戻す');
+  reset.addEventListener('click', async () => {
+    if (!confirm('募集ページの開発者メッセージを、初期の文に戻します。')) return;
+    try { await F.deleteDoc(F.doc(db, 'support_public', 'devMessage')); ta.value = ''; toast('初期の文に戻しました'); } catch (e) { toast(msgOf(e)); }
+  });
+  return h('div', { class: 'card' }, h('h3', { style: 'font-size:17px', text: '募集ページの開発者メッセージ' }),
+    h('p', { class: 'small muted', style: 'margin:6px 0 12px', text: 'ここに書いた文が、募集ページの「開発者より」にそのまま表示されます（誰でも見られる文です）。個人情報は書かないでください。' }),
+    h('div', { class: 'stack' }, ta, h('div', { class: 'acts', style: 'display:flex;gap:8px;flex-wrap:wrap' }, save, reset, h('a', { class: 'btn btn-ghost btn-sm', href: './ouen.html', target: '_blank', rel: 'noopener' }, '募集ページを見る'))));
 }
 const STL = { pending: '未受け取り', received: '受け取り済み', cancelled: 'キャンセル' };
 function pledgeCard(p) {
