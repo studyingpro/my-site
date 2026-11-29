@@ -3701,6 +3701,14 @@ window.pmReloadWithSkeleton = function () {
                         <button onclick="startT19QuizMode2('mixed')" class="w-full py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl text-xs font-black border border-slate-200 dark:border-slate-700 flex items-center justify-center space-x-2">
                             <i data-lucide="shuffle" class="w-4 h-4"></i><span>ミックス</span>
                         </button>
+                        <div id="t19q-extra-modes" class="grid grid-cols-2 gap-3">
+                            <button onclick="startT19QuizMode2('spell')" class="py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl text-xs font-black border border-slate-200 dark:border-slate-700 flex flex-col items-center space-y-1">
+                                <i data-lucide="keyboard" class="w-4 h-4"></i><span>スペル入力</span><span class="text-[10px] font-bold text-slate-400">意味を見て、英語を書く</span>
+                            </button>
+                            <button onclick="startT19QuizMode2('example')" class="py-3 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 rounded-2xl text-xs font-black border border-slate-200 dark:border-slate-700 flex flex-col items-center space-y-1">
+                                <i data-lucide="text-cursor-input" class="w-4 h-4"></i><span>例文テスト</span><span class="text-[10px] font-bold text-slate-400">例文の空所を、英語で埋める</span>
+                            </button>
+                        </div>
                     </div>
                     <div id="t19q-content2" class="hidden"></div>
                     <div id="t19q-complete2" class="hidden bg-white dark:bg-[#0c1220]/95 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 text-center space-y-4">
@@ -8443,6 +8451,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
             modeStates[0].fromSection = true;
     window._pmReportCtx = { kind: 'eikomi', id: sectionId, title: section.sectionLabel || '', ref: section.data };
     safeStorage.set('pm_last_section_id', sectionId);
+            pmSaveLast(pmLast.s, { k: 'eng-section', id: sectionId });
             showManualScanPanel(true);
             if (typeof window._doCollapse === 'function') window._doCollapse();
             setTimeout(function() {
@@ -8805,12 +8814,28 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
             updateScanUI();
             const limTomEl = document.getElementById('limit-tomorrow');
             if (limTomEl) limTomEl.textContent = getTomorrowStr();
-            const initialScreen = (location.hash && hashToScreen(location.hash)) || 'mypage';
+            let initialScreen = (location.hash && hashToScreen(location.hash)) || null;
+            let pmRestore = null;
+            if (!initialScreen && !window.__PM_PANE) {   // URLに画面の指定がなければ、前回の続きから開く
+                const o = pmLoadLast();
+                if (o && o.s !== 'mypage' && Object.prototype.hasOwnProperty.call(SCREEN_HASH_MAP, o.s)) { initialScreen = o.s; pmRestore = o; pmLast = { s: o.s, v: o.v || null }; }
+            }
+            initialScreen = initialScreen || 'mypage';
+            pmInitHistory(initialScreen);
+            window.__pmRestoring = true; setTimeout(() => { window.__pmRestoring = false; }, 600); pmNavTouch(500);
             replaceState({ screen: initialScreen }, SCREEN_TITLE_MAP[initialScreen] || 'マイページ - 学習ProMaster');
             if (initialScreen === 'mypage') {
                 showMyPageScreen(true);
+            } else if (initialScreen === 'kobun-vocab') {
+                openKobunVocab();
             } else {
                 _navigateTo(initialScreen, false);
+            }
+            if (pmRestore) {
+                setTimeout(() => {
+                    if (!pmAnyPanelVisible()) { replaceState({ screen: 'mypage' }, SCREEN_TITLE_MAP.mypage); showMyPageScreen(true); }   // 開けなかった（モードが止まっている等）：マイページへ
+                    else if (pmRestore.v) pmRestoreView(pmRestore.v);
+                }, 700);
             }
             if (typeof pmPaneReady === 'function') pmPaneReady();   // 画面分割の中：最初の画面が開いたことを、親へ知らせる（アイコンの処理で失敗しても届くよう、先に送る）
             lucide.createIcons();
@@ -13851,11 +13876,12 @@ const dk = isDocked(d);
 
                 } else {
                     const correct = item.word;
-                    const distractors = shuffleArray(quizVocabularySource.filter((_, i) => i !== idx).map(d => d.word)).slice(0, 3);
-                    const useNone = Math.random() < 0.25 && distractors.length >= 3;
+                    const distractorPool = shuffleArray(quizVocabularySource.filter((_, i) => i !== idx).map(d => d.word));
+                    const distractors = distractorPool.slice(0, 3);
+                    const useNone = Math.random() < 0.25 && distractorPool.length >= 4;
                     let choices, finalAnswer;
                     if (useNone) {
-                        choices = shuffleArray(distractors.slice(0, 4));
+                        choices = shuffleArray(distractorPool.slice(0, 4));
                         choices.push('この中にはない');
                         finalAnswer = 'この中にはない';
                     } else {
@@ -20268,7 +20294,136 @@ const KOBUN_TANGO = [
             window.speechSynthesis.speak(utter);
         }
 
+        // ===== スペル入力・例文テスト =====
+        // 例文は、いまは仮のもの（品詞を意味から推測して、型にはめて作る）。本物の例文は、ここに書くと、仮の例文より優先される。
+        //   形式：T19_EXAMPLES.T1900[単語番号] = { s: 'The ____ of boys to girls is two to one.', t: '男子と女子の比は2対1だ。' }
+        //   ____ （アンダースコア4つ）が空所。T1200 も同じ形式。
+        const T19_EXAMPLES = { T1900: {}, T1200: {} };
+        const T19_TEMPLATES = {
+            verb: ['I wanted to ____ yesterday.', 'They will ____ tomorrow.', 'Please don\'t ____ here.', 'She asked me to ____.', 'We should ____ now.', 'He decided to ____ today.'],
+            noun: ['I saw the ____ yesterday.', 'We talked about the ____ in class.', 'The ____ was very important.', 'Do you know the ____?', 'She told me about the ____.', 'Look at the ____ over there.'],
+            adj: ['It is very ____.', 'She looked ____.', 'This is ____, isn\'t it?', 'They seemed ____ to me.', 'He was ____ at that time.', 'I think it is really ____.'],
+            adv: ['He did it ____.', 'She spoke ____.', 'They lived ____.', 'I met him ____.', 'It happened ____.'],
+            phrase: ['Today I learned the expression "____."', 'Remember the expression "____."', 'My teacher taught me "____."']
+        };
+        let t19_quizWordsAll = [];
+        let t19_inputHint = false;
+
+        function t19GuessPos(w, m) {
+            if (/\s/.test(w)) return 'phrase';
+            const first = String(m || '').split(/[；;]/)[0].split(/[，、,]/)[0].trim();
+            if (/[るうくぐすつぬぶむ]$/.test(first)) return 'verb';
+            if (/[なのいて]$/.test(first)) return 'adj';
+            if (/[にで]$/.test(first)) return 'adv';
+            return 'noun';
+        }
+        // 本物の例文があればそれを、なければ仮の例文を返す
+        function t19ExampleOf(q) {
+            const ov = T19_EXAMPLES[t19_currentBook] && T19_EXAMPLES[t19_currentBook][q.n];
+            if (ov && typeof ov.s === 'string' && ov.s.indexOf('____') >= 0) return { s: ov.s, t: ov.t || '', provisional: false };
+            const T = T19_TEMPLATES[t19GuessPos(q.w, q.m)];
+            return { s: T[Math.abs(parseInt(q.n) || 0) % T.length], t: '', provisional: true };
+        }
+        // 入力で答えられる語か（「〜」「[ ]」「A」などの記号を含む熟語は除く）
+        function t19Typable(x) { return /^[A-Za-z][A-Za-z '’\-]*$/.test(String(x.w || '')); }
+        function t19NormAns(s) { return String(s || '').normalize('NFKC').replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase().replace(/[.!?,]+$/, ''); }
+        function t19MaskOf(w, reveal) {
+            let i = 0;
+            return String(w).replace(/[A-Za-z]/g, ch => (i++ === 0 && reveal) ? ch : '＿').replace(/ /g, '　');
+        }
+
+        function t19qShowInputQuestion() {
+            const q = t19_quizWords[t19_quizIdx];
+            const isEx = t19_quizMode === 'example';
+            const ex = isEx ? t19ExampleOf(q) : null;
+            t19_inputHint = false;
+            const progEl = document.getElementById('t19q-progress2'), barEl = document.getElementById('t19q-bar2'), scoreEl = document.getElementById('t19q-score2');
+            if (progEl) progEl.textContent = 'Q' + (t19_quizIdx + 1) + ' / ' + t19_quizWords.length;
+            if (barEl) barEl.style.width = (t19_quizIdx / t19_quizWords.length * 100) + '%';
+            if (scoreEl) scoreEl.textContent = '正解: ' + t19_quizScore;
+            const cont = document.getElementById('t19q-content2');
+            if (!cont) return;
+            const head = isEx
+                ? `<p class="text-xs font-bold text-slate-500 dark:text-slate-400">空所に入る英語を入力しよう</p>
+                   <p class="text-lg font-black text-slate-900 dark:text-white mt-2 leading-relaxed">${escapeHtml(ex.s).replace('____', '<span class="inline-block min-w-[4.5em] border-b-2 border-slate-400 dark:border-slate-500 text-center text-transparent select-none">＿＿＿＿</span>')}</p>
+                   <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mt-1">意味：${escapeHtml(q.m)}</p>`
+                : `<p class="text-xs font-bold text-slate-500 dark:text-slate-400">次の意味の英語を、スペルで入力しよう</p>
+                   <h3 class="text-2xl font-black text-slate-900 dark:text-white mt-2">${escapeHtml(q.m)}</h3>`;
+            cont.innerHTML = `
+                <div class="bg-white dark:bg-[#0c1220]/95 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 space-y-4">
+                    <div class="text-center space-y-1">
+                        <p class="text-[10px] font-bold text-slate-400">No.${q.n}</p>
+                        ${head}
+                        <p id="t19qi-mask" class="text-sm font-black text-slate-400 tracking-widest mt-2 break-all">${escapeHtml(t19MaskOf(q.w, false))}</p>
+                    </div>
+                    <div id="t19qi-fb" class="hidden text-center py-2 px-3 rounded-xl text-sm font-black"></div>
+                    <input id="t19qi-input" type="text" inputmode="text" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="ここに入力"
+                        class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-xl text-base font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-400">
+                    <div id="t19qi-btns" class="grid grid-cols-3 gap-2">
+                        <button type="button" id="t19qi-hint-btn" class="py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-black border border-slate-200 dark:border-slate-700">ヒント</button>
+                        <button type="button" id="t19qi-skip-btn" class="py-2.5 bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-xl text-xs font-black border border-slate-200 dark:border-slate-700">わからない</button>
+                        <button type="button" id="t19qi-ok-btn" class="t19-accent-bg py-2.5 text-white rounded-xl text-xs font-black hover:opacity-90">答える</button>
+                    </div>
+                    <button type="button" id="t19qi-next-btn" class="hidden t19-accent-bg w-full py-2.5 text-white rounded-xl text-xs font-black hover:opacity-90">次へ</button>
+                    ${isEx && ex.provisional ? '<p class="text-[10px] font-semibold text-slate-400 text-center">※ 例文は仮のものです</p>' : ''}
+                </div>`;
+            const inp = document.getElementById('t19qi-input');
+            document.getElementById('t19qi-ok-btn').addEventListener('click', () => t19qSubmitInput(false));
+            document.getElementById('t19qi-skip-btn').addEventListener('click', () => t19qSubmitInput(true));
+            document.getElementById('t19qi-hint-btn').addEventListener('click', () => {
+                t19_inputHint = true;
+                const m = document.getElementById('t19qi-mask'); if (m) m.textContent = t19MaskOf(q.w, true);
+                document.getElementById('t19qi-hint-btn').disabled = true;
+                if (inp) inp.focus();
+            });
+            document.getElementById('t19qi-next-btn').addEventListener('click', () => { t19_quizIdx++; t19qShowQuestion2(); });
+            if (inp) {
+                inp.addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); t19qSubmitInput(false); } });
+                setTimeout(() => { try { inp.focus(); } catch (_) {} }, 60);
+            }
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+
+        function t19qSubmitInput(giveUp) {
+            const inp = document.getElementById('t19qi-input');
+            if (!inp || inp.disabled) return;
+            if (!giveUp && !inp.value.trim()) { inp.focus(); return; }
+            const q = t19_quizWords[t19_quizIdx];
+            const isEx = t19_quizMode === 'example';
+            const ok = !giveUp && t19NormAns(inp.value) === t19NormAns(q.w);
+            inp.disabled = true;
+            ['t19qi-hint-btn', 't19qi-skip-btn', 't19qi-ok-btn'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = true; });
+            const wordN = parseInt(q.n);
+            if (ok) {
+                t19_quizScore++;
+                t19_masteredSet[wordN] = true;
+                if (t19_weakSet[wordN] > 0) t19_weakSet[wordN] = Math.max(0, t19_weakSet[wordN] - 1);
+            } else {
+                t19_weakSet[wordN] = (t19_weakSet[wordN] || 0) + 1;
+            }
+            const scoreEl = document.getElementById('t19q-score2');
+            if (scoreEl) scoreEl.textContent = '正解: ' + t19_quizScore;
+            const mask = document.getElementById('t19qi-mask'); if (mask) mask.textContent = q.w;
+            const fb = document.getElementById('t19qi-fb');
+            if (fb) {
+                const full = isEx ? escapeHtml(t19ExampleOf(q).s).replace('____', '<u>' + escapeHtml(q.w) + '</u>') : '';
+                fb.className = 'py-2 px-3 rounded-xl text-sm font-black space-y-1 ' + (ok
+                    ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400');
+                fb.innerHTML = (ok ? '◯ 正解' : '✕ 不正解…正解は「' + escapeHtml(q.w) + '」') + (full ? '<p class="text-xs font-bold opacity-90">' + full + '</p>' : '');
+            }
+            t19SaveData();
+            if (ok) {
+                setTimeout(() => { t19_quizIdx++; t19qShowQuestion2(); }, isEx ? 1500 : 900);
+            } else {
+                const nb = document.getElementById('t19qi-next-btn');
+                if (nb) { nb.classList.remove('hidden'); try { nb.focus(); } catch (_) {} }
+            }
+            if (t19_voiceOn && t19VoiceAllowed()) t19Speak(q.w, t19BookLang());
+        }
+
         function t19StartQuiz(words) {
+            t19_quizWordsAll = words;
             t19_quizWords = words;
             t19_quizIdx = 0;
             t19_quizScore = 0;
@@ -20281,10 +20436,18 @@ const KOBUN_TANGO = [
             const dirLabel2 = document.getElementById('t19q-dir-label-2');
             if (dirLabel1) dirLabel1.textContent = t19WordLabel() + ' → ' + t19MeaningLabel();
             if (dirLabel2) dirLabel2.textContent = t19MeaningLabel() + ' → ' + t19WordLabel();
+            document.getElementById('t19q-extra-modes')?.classList.toggle('hidden', t19BookLang() !== 'en');   // スペル入力・例文テストは、英単語帳のみ
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
         function startT19QuizMode2(mode) {
+            if (mode === 'spell' || mode === 'example') {
+                const typable = (t19_quizWordsAll || []).filter(t19Typable);   // 「〜」「[ ]」などを含む熟語は、入力では答えにくいので除く
+                if (!typable.length) { showToast('このセクションには、入力で答えられる単語がありません'); return; }
+                t19_quizWords = typable;
+            } else if (t19_quizWordsAll && t19_quizWordsAll.length) {
+                t19_quizWords = t19_quizWordsAll;
+            }
             t19_quizMode = mode;
             t19_quizIdx = 0;
             t19_quizScore = 0;
@@ -20295,17 +20458,19 @@ const KOBUN_TANGO = [
 
         function t19qShowQuestion2() {
             if (t19_quizIdx >= t19_quizWords.length) { t19qComplete2(); return; }
+            if (t19_quizMode === 'spell' || t19_quizMode === 'example') { t19qShowInputQuestion(); return; }
             const q = t19_quizWords[t19_quizIdx];
             let dir = t19_quizMode === 'mixed' ? (Math.random() < 0.5 ? 'en2ja' : 'ja2en') : t19_quizMode;
             const question = dir === 'en2ja' ? q.w : q.m;
             const correct  = dir === 'en2ja' ? q.m : q.w;
-            const distractors = shuffleArray(
+            const distractorPool = shuffleArray(
                 t19_quizWords.filter(x => x.n !== q.n).map(x => dir === 'en2ja' ? x.m : x.w)
-            ).slice(0, 3);
-            const useNone = Math.random() < 0.2;
+            );
+            const distractors = distractorPool.slice(0, 3);
+            const useNone = Math.random() < 0.2 && distractorPool.length >= 4;   // 「この中にはない」が正解のときも、通常と同じ5択にする（ダミー4つ＋「この中にはない」）
             let choices, finalAnswer;
             if (useNone) {
-                choices = shuffleArray(distractors.slice(0, 4));
+                choices = shuffleArray(distractorPool.slice(0, 4));
                 choices.push('この中にはない');
                 finalAnswer = 'この中にはない';
             } else {
@@ -20497,14 +20662,274 @@ const KOBUN_TANGO = [
             calendar: 'カレンダー - 学習ProMaster',
         };
 
+        // ===== 戻る操作の階層化（レイヤー履歴）／最後の画面の記憶／マイページでの終了確認 =====
+        // 画面の中の階層（モーダル・ドロワー・セクション・カード学習など）を、ブラウザの履歴に1段ずつ載せる。
+        // 「戻る」を押すと、いちばん上の階層から順に閉じる。画面の移動は、これまで通り pushState で履歴に載る。
+        const pmLayers = [];                                   // 重ねている階層：{ id, name, group, close }
+        let pmLayerSeq = 0, pmLayerBusy = false, pmNavBusyUntil = 0, pmExitArmedUntil = 0;
+        let pmPendingBack = 0, pmPendingDone = null;
+        const pmHistQ = []; let pmHistBusy = false;
+        let pmLast = { s: 'mypage', v: null };                 // 最後に開いていた画面（と、その中の途中の場所）
+        const PM_LAST_KEY = 'pm_last_nav', PM_LAST_TTL = 3 * 24 * 3600 * 1000;
+
+        function pmNavBusy() { return pmLayerBusy || Date.now() < pmNavBusyUntil; }
+        function pmNavTouch(ms) { pmNavBusyUntil = Math.max(pmNavBusyUntil, Date.now() + (ms || 250)); }
+        // 履歴の操作は、1つずつ順番に行う（history.go は非同期なので、続けて pushState すると食い違うため）
+        function pmHistRun(fn) { pmHistQ.push(fn); if (!pmHistBusy) pmHistNext(); }
+        function pmHistNext() {
+            const fn = pmHistQ.shift();
+            if (!fn) { pmHistBusy = false; return; }
+            pmHistBusy = true;
+            let fin = false;
+            const done = () => { if (fin) return; fin = true; pmHistNext(); };
+            try { fn(done); } catch (e) { done(); }
+        }
+        function pmLayerOpen(name, closeFn, group) {
+            if (window.__PM_PANE || pmNavBusy()) return false;
+            const ex = pmLayers.find(l => l.name === name);
+            if (ex) { ex.close = closeFn; return false; }
+            const id = ++pmLayerSeq;
+            pmLayers.push({ id: id, name: name, group: group || '', close: closeFn });
+            pmHistRun(done => {
+                try { history.pushState(Object.assign({}, history.state || {}, { pmLayer: id }), '', location.href); } catch (e) {}
+                done();
+            });
+            return true;
+        }
+        // 画面側が自分で閉じたとき：その階層（とその上）を外し、履歴も1段戻す
+        function pmLayerDrop(name) {
+            const i = pmLayers.findIndex(l => l.name === name);
+            if (i < 0) return;
+            const removed = pmLayers.splice(i);
+            const minId = Math.min.apply(null, removed.map(l => l.id));
+            pmHistRun(done => {
+                const cur = history.state && history.state.pmLayer;
+                if (!cur || cur < minId) { done(); return; }
+                const n = removed.filter(l => l.id <= cur).length || 1;
+                const t = setTimeout(() => { pmPendingBack = 0; pmPendingDone = null; done(); }, 700);
+                pmPendingBack = 1;
+                pmPendingDone = () => { clearTimeout(t); done(); };
+                history.go(-n);
+            });
+        }
+        // popstate で呼ぶ。階層の操作として処理したら true
+        function pmLayerPop(e) {
+            if (pmPendingBack) {
+                pmPendingBack = 0;
+                const d = pmPendingDone; pmPendingDone = null;
+                if (d) d();
+                return true;
+            }
+            const curId = (e.state && e.state.pmLayer) || 0;
+            if (pmLayers.length && pmLayers[pmLayers.length - 1].id > curId) {
+                const closing = [];
+                while (pmLayers.length && pmLayers[pmLayers.length - 1].id > curId) closing.push(pmLayers.pop());
+                pmLayerBusy = true; window.__pmLayerPopping = true;
+                try { closing.forEach(l => { try { if (l.close) l.close(); } catch (_) {} }); }
+                finally { setTimeout(() => { pmLayerBusy = false; window.__pmLayerPopping = false; }, 220); }
+                return true;
+            }
+            if (curId && !pmLayers.some(l => l.id === curId)) {   // 画面を移ったあとに残った、使われない階層の履歴：飛ばして、さらに戻る
+                try { history.back(); } catch (_) {}
+                return true;
+            }
+            return false;
+        }
+
+        // --- 見えているか（モーダル・パネルの表示の判定）---
+        function pmIsShown(el) {
+            if (!el || !el.isConnected) return false;
+            const c = el.classList;
+            if (c.contains('hidden') || c.contains('opacity-0') || c.contains('invisible') || c.contains('pointer-events-none')) return false;
+            if (el.id === 'settings-drawer') return el.getAttribute('aria-hidden') === 'false';
+            if (el.hasAttribute('hidden') || el.style.display === 'none' || el.style.visibility === 'hidden') return false;
+            return el.getClientRects().length > 0;
+        }
+        function pmCloseOverlay(el) {
+            try {
+                const b = Array.from(el.querySelectorAll('[onclick]')).find(x => /\bclose[A-Za-z0-9_]*\s*\(/i.test(x.getAttribute('onclick') || ''));
+                if (b) b.click(); else el.click();
+            } catch (_) {}
+            setTimeout(() => { try { if (el.isConnected && pmIsShown(el)) el.classList.add('hidden'); } catch (_) {} }, 260);
+        }
+
+        // --- 画面の中の階層（パネルの入れ子）：group ごとに、深さの数だけ階層を重ねる ---
+        const PM_PANEL_RULES = {
+            'english-entry-selector':  { g: 'eng', depth: () => 1 },
+            'preset-section-selector': { g: 'eng', depth: () => 2 },
+            'scan-panel-wrapper':      { g: 'eng', depth: () => 3 },   // スキャン結果・セクション結果のどちらも、戻るとセクション選択へ
+            'kobun-home':              { g: 'kob', depth: () => 1 },
+            'kobun-reader-panel':      { g: 'kob', depth: () => 2 },
+            'kobun-katsuyou-panel':    { g: 'kob', depth: () => 2 },
+            'social-qa-panel':         { g: 'soc', depth: () => 1 },
+            'geo-puzzle-panel':        { g: 'soc', depth: () => 1 },
+            'formula-panel':           { g: 'frm', depth: () => 1 },
+            't19-flash-screen':        { g: 't19', depth: () => 1 },
+            't19-quiz-screen':         { g: 't19', depth: () => 1 },
+            't19-wordlist-screen':     { g: 't19', depth: () => 1 },
+        };
+        // 深さ d の階層を「戻る」で閉じたときの動き（d-1 番目）。base は、その階層の下にある画面
+        const PM_GROUP_CLOSERS = {
+            eng: [ b => _navigateTo(b, false), () => showEnglishEntrySelector(), () => showEnglishSectionMode() ],
+            kob: [ b => _navigateTo(b, false), () => openKobunHome() ],
+            soc: [ b => _navigateTo(b, false) ],
+            frm: [ b => _navigateTo(b, false) ],
+            t19: [ () => t19GoHome() ],
+        };
+        const pmGroupBase = {};
+        function pmGroupInfo(g) {
+            let t = 0; const sig = [];
+            Object.keys(PM_PANEL_RULES).forEach(id => {
+                const r = PM_PANEL_RULES[id];
+                if (r.g !== g || !pmIsShown(document.getElementById(id))) return;
+                sig.push(id); t = Math.max(t, r.depth());
+            });
+            return { target: t, sig: sig.sort().join('|') };
+        }
+        function pmPanelSync(g) {
+            const info = pmGroupInfo(g);
+            if (g === 'eng' && pmLast.v && pmLast.v.k === 'eng-section' && !(info.target >= 3 && typeof modeStates !== 'undefined' && modeStates[0] && modeStates[0].fromSection)) pmSaveLast(pmLast.s, null);   // セクションを閉じたら、途中の記憶も外す
+            if (pmNavBusy()) { pmGroupBase[g] = info.sig; return; }   // 画面の移動・戻る操作の最中：土台として覚えるだけ
+            const mine = pmLayers.filter(l => l.group === g);
+            if (!mine.length && info.sig === pmGroupBase[g]) return;
+            if (info.target > mine.length) {
+                const base = (history.state && history.state.screen) || 'mypage';
+                for (let d = mine.length + 1; d <= info.target; d++) {
+                    const fn = PM_GROUP_CLOSERS[g][d - 1];
+                    if (!fn) break;
+                    if (!pmLayerOpen(g + d, () => fn(base), g)) break;
+                }
+            } else if (info.target < mine.length) {
+                pmLayerDrop(g + (info.target + 1));
+            }
+        }
+
+        // --- モーダル・ドロワー・動的に出るオーバーレイ ---
+        (function pmSetupOverlayLayers() {
+            if (window.__PM_PANE) return;
+            const SKIP = new Set(['auth-gate-modal', 'email-auth-modal', 'password-reset-modal', 'email-verify-pending-modal', 'profile-setup-modal', 'signup-wizard-modal', 'terms-modal', 'timer-recover-modal']);
+            const EXTRA = ['settings-drawer', 'slog-sheet', 'exam-board-sheet', 'grade-subject-entry-sheet', 'fb-screen'];
+            const CLOSERS = {
+                'settings-drawer': () => closeSettingsDrawer(),
+                'dev-settings-modal': () => closeDevDashboard(),
+            };
+            const setup = () => {
+                const shownMap = new WeakMap();
+                const els = [];
+                document.querySelectorAll('[id$="-modal"]').forEach(el => { if (!SKIP.has(el.id)) els.push(el); });
+                EXTRA.forEach(id => { const el = document.getElementById(id); if (el && !els.includes(el)) els.push(el); });
+                const mo = new MutationObserver(recs => {
+                    const seen = new Set();
+                    recs.forEach(r => { if (r.target && !seen.has(r.target)) seen.add(r.target); });
+                    seen.forEach(el => {
+                        const now = pmIsShown(el), prev = shownMap.get(el) || false;
+                        if (now === prev) return;
+                        shownMap.set(el, now);
+                        const name = 'ov:' + el.id;
+                        if (now) pmLayerOpen(name, () => { const f = CLOSERS[el.id]; if (f) f(); else pmCloseOverlay(el); });
+                        else pmLayerDrop(name);
+                    });
+                });
+                els.forEach(el => { shownMap.set(el, pmIsShown(el)); mo.observe(el, { attributes: true, attributeFilter: ['class', 'style', 'aria-hidden', 'hidden'] }); });
+
+                // 動的に作られるオーバーレイ（body 直下の fixed inset-0 で、押せるものがあるもの）
+                const dyn = new WeakMap(); let dynSeq = 0;
+                new MutationObserver(recs => {
+                    recs.forEach(r => {
+                        r.addedNodes && r.addedNodes.forEach(n => {
+                            if (!(n instanceof HTMLElement) || !n.classList.contains('fixed') || !n.classList.contains('inset-0') || n.classList.contains('pointer-events-none')) return;
+                            if (!n.querySelector('button, a, input, textarea, select')) return;
+                            const name = 'dyn:' + (++dynSeq);
+                            if (pmLayerOpen(name, () => { pmCloseOverlay(n); setTimeout(() => { try { if (n.isConnected) n.remove(); } catch (_) {} }, 300); })) dyn.set(n, name);
+                        });
+                        r.removedNodes && r.removedNodes.forEach(n => { const name = dyn.get(n); if (name) { dyn.delete(n); pmLayerDrop(name); } });
+                    });
+                }).observe(document.body, { childList: true });
+
+                // パネルの入れ子
+                const groups = {};
+                Object.keys(PM_PANEL_RULES).forEach(id => { const el = document.getElementById(id); if (el) { (groups[PM_PANEL_RULES[id].g] = groups[PM_PANEL_RULES[id].g] || []).push(el); } });
+                const pmo = new MutationObserver(recs => {
+                    const gs = new Set();
+                    recs.forEach(r => { const rule = PM_PANEL_RULES[r.target.id]; if (rule) gs.add(rule.g); });
+                    gs.forEach(g => pmPanelSync(g));
+                });
+                Object.keys(groups).forEach(g => {
+                    pmGroupBase[g] = pmGroupInfo(g).sig;
+                    groups[g].forEach(el => pmo.observe(el, { attributes: true, attributeFilter: ['class', 'style', 'hidden'] }));
+                });
+            };
+            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', setup); else setup();
+        })();
+
+        // --- 最後に開いていた画面の記憶 ---
+        function pmSaveLast(screen, view) {
+            if (window.__PM_PANE || !screen) return;
+            if (screen !== pmLast.s) pmLast = { s: screen, v: null };
+            if (view !== undefined) pmLast.v = view;
+            try { localStorage.setItem(PM_LAST_KEY, JSON.stringify({ s: pmLast.s, v: pmLast.v, t: Date.now() })); } catch (e) {}
+        }
+        function pmLoadLast() {
+            try {
+                const o = JSON.parse(localStorage.getItem(PM_LAST_KEY) || 'null');
+                if (o && typeof o.s === 'string' && Date.now() - (o.t || 0) < PM_LAST_TTL) return o;
+            } catch (e) {}
+            return null;
+        }
+        function pmAnyPanelVisible() {
+            return ALL_PANELS.some(id => { const el = document.getElementById(id); return el && !el.classList.contains('hidden'); });
+        }
+        function pmRestoreView(v) {
+            if (!v) return;
+            try {
+                if (v.k === 'eng-section' && typeof PRESET_SECTIONS !== 'undefined' && PRESET_SECTIONS.find(s => s.id === v.id)) loadPresetSection(v.id);
+                else if (v.k === 'ronri') {
+                    const idx = (window._remoteRonriSections || []).findIndex(s => String(s.id) === String(v.id));
+                    if (idx >= 0) loadRonriSection(idx);
+                }
+            } catch (e) {}
+        }
+        // --- 履歴の土台：最初の1つ手前に「入口」を置き、マイページでの「戻る」を受け止める ---
+        function pmInitHistory(initialScreen) {
+            if (window.__PM_PANE) return;
+            let done = false;
+            try { done = sessionStorage.getItem('pm_hist_guard') === '1'; } catch (e) {}
+            if (done || (history.state && (history.state.pmRoot || history.state.pmLayer))) return;
+            try {
+                history.replaceState({ screen: 'mypage', pmRoot: 1 }, '', location.pathname + location.search);
+                history.pushState({ screen: initialScreen }, '', screenToHash(initialScreen) || (location.pathname + location.search));
+                sessionStorage.setItem('pm_hist_guard', '1');
+            } catch (e) {}
+        }
+        function pmRootBack() {
+            const mp = document.getElementById('mypage-panel');
+            const onMy = !!(mp && !mp.classList.contains('hidden'));
+            const base = location.pathname + location.search;
+            if (!onMy) {   // 起動直後の画面（再開した画面など）から戻った：マイページを開く
+                try { history.pushState({ screen: 'mypage' }, SCREEN_TITLE_MAP.mypage, base); } catch (e) {}
+                pmNavTouch(350);
+                showMyPageScreen(true);
+                document.title = SCREEN_TITLE_MAP.mypage;
+                pmSaveLast('mypage');
+                return;
+            }
+            if (Date.now() < pmExitArmedUntil) { pmExitArmedUntil = 0; try { history.back(); } catch (e) {} return; }   // 2回目：アプリを閉じる
+            pmExitArmedUntil = Date.now() + 2500;
+            showToast('もう一度「戻る」を押すと、アプリを閉じます');
+            try { history.pushState({ screen: 'mypage' }, SCREEN_TITLE_MAP.mypage, base); } catch (e) {}
+        }
+
         function pushState(state, title) {
             try {
                 const url = screenToHash(state && state.screen) || (location.pathname + location.search);
-                if (history.state && state && history.state.screen === state.screen) {
-                    history.replaceState(state, title || '', url);
-                } else {
-                    if (window.__PM_PANE) history.replaceState(state, title || '', url); else history.pushState(state, title || '', url);
-                }
+                const st = history.state;
+                if (window.__PM_PANE) history.replaceState(state, title || '', url);
+                else if (st && st.pmRoot) history.pushState(state, title || '', url);                                   // 入口の上には、必ず積む
+                else if (st && state && st.screen === state.screen) history.replaceState(state, title || '', url);
+                else if (window.__pmRestoring || pmLayerBusy) history.replaceState(state, title || '', url);         // 「戻る」や再開の最中に開いた画面は、履歴を増やさない
+                else history.pushState(state, title || '', url);
+                pmLayers.length = 0; pmNavTouch(250);
+                pmSaveLast(state && state.screen);
                 if (title) document.title = title;
             } catch(e) {}
         }
@@ -20513,12 +20938,19 @@ const KOBUN_TANGO = [
             try {
                 const url = screenToHash(state && state.screen) || (location.pathname + location.search);
                 history.replaceState(state, title || '', url);
+                pmLayers.length = 0; pmNavTouch(250);
+                pmSaveLast(state && state.screen);
                 if (title) document.title = title;
             } catch(e) {}
         }
 
         window.addEventListener('popstate', function(e) {
+            if (pmLayerPop(e)) return;                                   // モーダル・ドロワー・セクションなど、画面の中の階層を閉じる
+            if (e.state && e.state.pmRoot) { pmRootBack(); return; }     // 入口まで戻った：マイページの表示／終了の確認
+            pmNavTouch(350); window.__pmRestoring = true; setTimeout(() => { window.__pmRestoring = false; }, 400);
+            pmLayers.length = 0;
             const state = e.state;
+            if (state && state.screen) pmSaveLast(state.screen);
             if (!state) {
                 const sc = hashToScreen(location.hash) || 'mypage';
                 if (sc === 'mypage') showMyPageScreen(true); else _navigateTo(sc, false);
@@ -20569,6 +21001,9 @@ const KOBUN_TANGO = [
                     break;
                 case 'calendar':
                     _navigateTo('calendar', false);
+                    break;
+                case 'kobun-vocab':
+                    openKobunVocab();
                     break;
                 default:
                     _navigateTo('top', false);
@@ -21206,6 +21641,7 @@ const KOBUN_TANGO = [
                 return;
             }
             rhProblems = s.problems;
+            if (s.id) pmSaveLast(pmLast.s, { k: 'ronri', id: s.id });
             window._pmReportCtx = { kind: 'ronri', id: s.id || ('idx' + idx), title: s.title || '', ref: s.problems };
             renderRonriResults();
             showToast(`「${s.title}」を読み込みました`);
@@ -30155,7 +30591,7 @@ async function devUsageLoadTrend(selected) {
     });
     try { const nav = $('bottom-tab-bar'); if (nav && typeof ResizeObserver === 'function') new ResizeObserver(() => { if (S.open) applyBottom(); }).observe(nav); } catch (_) {}
     // 戻るボタンで、分割をやめる
-    window.addEventListener('popstate', () => { if (S.open) close(); });
+    window.addEventListener('popstate', () => { if (S.open && !window.__pmLayerPopping) close(); });
 
     // 下部タブ：分割中は「操作中の画面」に開く。長押しで、もう一方の画面に開く（分割していないときは、そこから分割を始める）
     (function setupTabs() {
