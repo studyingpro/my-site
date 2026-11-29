@@ -2846,6 +2846,29 @@ window.pmReloadWithSkeleton = function () {
                 <button onclick="pmOpenInviteModal()" class="shrink-0 text-xs font-semibold hover:underline" style="color:var(--pm-accent)">コードを入力</button>
             </div>
 
+            <!-- 応援プロジェクトの告知（2026/11/29〜12/14の間だけ表示・×で閉じられる） -->
+            <div id="pm-ouen-card" class="hidden mt-4 relative rounded-lg border border-slate-200 dark:border-slate-800 px-4 py-3 pr-10">
+                <a href="ouen.html" target="_blank" rel="noopener" class="block">
+                    <p class="text-xs font-bold text-slate-800 dark:text-slate-100">学習ProMaster 応援プロジェクト <span id="pm-ouen-state" class="ml-1 font-semibold" style="color:var(--pm-accent)"></span></p>
+                    <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-1">サーバー代・API利用料などの運営費を、友達や知人に任意で協力してもらう企画です。協力は完全に自由です。</p>
+                    <p class="text-xs font-semibold mt-1.5" style="color:var(--pm-accent)">くわしく見る →</p>
+                </a>
+                <button type="button" id="pm-ouen-close" aria-label="告知を閉じる" class="absolute top-2 right-2 w-7 h-7 rounded-full text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800 text-sm leading-none">×</button>
+            </div>
+            <script>
+            (function () {
+                try {
+                    var el = document.getElementById('pm-ouen-card'); if (!el) return;
+                    var now = Date.now(), A = Date.parse('2026-11-29T00:00:00+09:00'), S = Date.parse('2026-12-01T00:00:00+09:00'), E = Date.parse('2026-12-15T00:00:00+09:00');
+                    var closed = false; try { closed = localStorage.getItem('ouen_card_closed_v1') === '1'; } catch (e) {}
+                    if (closed || now < A || now >= E) return;
+                    document.getElementById('pm-ouen-state').textContent = now < S ? '12/1スタート' : '募集中（〜12/14）';
+                    el.classList.remove('hidden');
+                    document.getElementById('pm-ouen-close').addEventListener('click', function () { el.classList.add('hidden'); try { localStorage.setItem('ouen_card_closed_v1', '1'); } catch (e) {} });
+                } catch (e) {}
+            })();
+            </script>
+
                 <div id="mypage-testplan-card" class="mb-4"></div>
 
                 <div>
@@ -5741,7 +5764,7 @@ window.pmReloadWithSkeleton = function () {
         import {
             getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp,
             collection, getDocs, increment, addDoc, query, where, orderBy, limit, writeBatch,
-            getCountFromServer, onSnapshot, deleteField, runTransaction
+            getCountFromServer, onSnapshot, deleteField, runTransaction, arrayUnion
         } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-firestore.js";
 
         const firebaseConfig = {
@@ -6608,10 +6631,19 @@ window.pmReloadWithSkeleton = function () {
                     feedbackId: d.feedbackId || '', ref: d.ref || '', read: false, createdAt: serverTimestamp(),
                 });
             },
-            async markFeedbackReplied(id, count, done) {
+            async markFeedbackReplied(id, count, done, text) {
                 const patch = { replyCount: count, lastReplyAt: serverTimestamp() };
+                if (text) patch.replies = arrayUnion({ text: String(text).slice(0, 1000), at: Date.now() });   // 返信の内容も残す（あとから見返せる）
                 if (done) patch.status = 'done';
                 await updateDoc(doc(db, 'feedback', id), patch);
+            },
+            // これまでに送った返信（お知らせ）を、フィードバックごとに読む。以前の返信は feedback 側に内容が残っていないため
+            async listInboxByFeedback(feedbackId) {
+                const snap = await getDocs(query(collection(db, 'inbox'), where('feedbackId', '==', feedbackId), limit(30)));
+                return snap.docs.map(d => {
+                    const x = d.data();
+                    return { id: d.id, text: x.body || '', at: x.createdAt && x.createdAt.toMillis ? x.createdAt.toMillis() : 0 };
+                }).sort((a, b) => a.at - b.at);
             },
             async listInbox() {
                 const user = auth.currentUser;
@@ -28617,8 +28649,9 @@ async function devUsageLoadTrend(selected) {
             try {
                 await window.AppFirebase.sendInbox({ toUid: it.uid, body, feedbackId: id, ref: clip(it.message, 80) });
                 const n = (it.replyCount || 0) + 1;
-                await window.AppFirebase.markFeedbackReplied(id, n, done);
+                await window.AppFirebase.markFeedbackReplied(id, n, done, body);
                 it.replyCount = n; if (done) it.status = 'done';
+                it.replies = (it.replies || []).concat([{ text: body, at: Date.now() }]);
                 showToast('送信しました');
                 fbDevRender();
             } catch (e) {
@@ -28659,6 +28692,12 @@ async function devUsageLoadTrend(selected) {
                         <p class="text-[11px] text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">${esc(ai.proposal)}</p>
                         ${(ai.steps || []).length ? `<ol class="list-decimal ml-4 text-[10px] text-slate-500">${ai.steps.map(s => `<li>${esc(s)}</li>`).join('')}</ol>` : ''}
                     </div>` : `<p class="mt-2 text-[10px] text-slate-400">${x.aiStatus === 'pending' ? 'AIの編集案：作成中、または未完了' : x.aiStatus === 'skipped' ? 'AIの編集案：対象外（その他）' : 'AIの編集案：作れませんでした'}</p>`;
+                const reps = Array.isArray(x.replies) ? x.replies : [];
+                const repHtml = (reps.length || x.replyCount) ? `<div class="mt-2 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 px-3 py-2 space-y-1.5">
+                        <p class="text-[10px] font-black text-emerald-700 dark:text-emerald-300">返信した内容</p>
+                        ${reps.map(r => `<div><p class="text-[10px] text-slate-400">${fmt(r.at)}</p><p class="text-[11px] text-slate-700 dark:text-slate-200 whitespace-pre-wrap leading-relaxed">${esc(r.text)}</p></div>`).join('')}
+                        ${(x.replyCount || 0) > reps.length ? `<button type="button" onclick="fbDevLoadPastReplies('${esc(x.id)}', this)" class="text-[10px] font-black underline" style="color:var(--pm-accent)">${reps.length ? '過去の返信も読み込む' : '送った返信の内容を読み込む'}</button>` : ''}
+                    </div>` : '';
                 return `<div class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
                     <div class="flex items-center justify-between gap-2">
                         <p class="text-[11px] text-slate-700 dark:text-slate-200"><span class="px-1.5 py-0.5 rounded text-[10px] font-bold ${c.badge}">${c.label}</span> <span class="text-slate-400 ml-1">${fmt(x.createdMs)}</span></p>
@@ -28668,6 +28707,7 @@ async function devUsageLoadTrend(selected) {
                     <p class="text-[10px] text-slate-400">送信者：${fbWho(x.uid)}${x.replyCount ? `<span class="ml-2 px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300 font-bold">返信済み ${esc(x.replyCount)}件</span>` : ''}</p>
                     <p class="text-xs font-bold text-slate-800 dark:text-slate-100 whitespace-pre-wrap leading-relaxed mt-1.5">${esc(x.message)}</p>
                     ${ctx.error ? `<p class="mt-1.5 text-[10px] font-mono text-rose-600 break-all">${esc(ctx.error)}</p>` : ''}
+                    ${repHtml}
                     ${aiHtml}
                     <div class="flex items-center gap-3 mt-2">
                         <button onclick="fbDevToggleReply('${esc(x.id)}')" class="text-[10px] font-black" style="color:var(--pm-accent)">返信を送る</button>
@@ -28686,6 +28726,21 @@ async function devUsageLoadTrend(selected) {
                     </div>
                 </div>`;
             }).join('');
+        };
+        window.fbDevLoadPastReplies = async function (id, btn) {
+            const it = devItems.find(x => x.id === id); if (!it) return;
+            const old = btn ? btn.textContent : ''; if (btn) { btn.disabled = true; btn.textContent = '読み込み中…'; }
+            try {
+                const list = await window.AppFirebase.listInboxByFeedback(id);
+                if (!list.length) { showToast('送った返信が見つかりませんでした'); if (btn) { btn.disabled = false; btn.textContent = old; } return; }
+                it.replies = list.map(r => ({ text: r.text, at: r.at }));
+                it.replyCount = Math.max(it.replyCount || 0, list.length);
+                fbDevRender();
+            } catch (e) {
+                console.warn(e);
+                showToast(e && e.code === 'permission-denied' ? '読み込めません（Firestoreのルールで、inbox を開発者が読めるようにする必要があります）' : '読み込めませんでした');
+                if (btn) { btn.disabled = false; btn.textContent = old; }
+            }
         };
         window.fbDevSetStatus = async function (id, status) {
             try { await window.AppFirebase.setFeedbackStatus(id, status); const it = devItems.find(x => x.id === id); if (it) it.status = status; fbDevRender(); }
@@ -29642,8 +29697,9 @@ async function devUsageLoadTrend(selected) {
         const it = p.item;
         if (p.text) {
             await window.AppFirebase.sendInbox({ toUid: it.uid, body: p.text, feedbackId: it.id, ref: clip(it.message || '', 80) });
-            await window.AppFirebase.markFeedbackReplied(it.id, (it.replyCount || 0) + 1, !!p.done);
+            await window.AppFirebase.markFeedbackReplied(it.id, (it.replyCount || 0) + 1, !!p.done, p.text);
             it.replyCount = (it.replyCount || 0) + 1; if (p.done) it.status = 'done';
+            it.replies = (it.replies || []).concat([{ text: p.text, at: Date.now() }]);
         } else { await window.AppFirebase.setFeedbackStatus(it.id, 'done'); it.status = 'done'; }
         ae.history.push({ id: p.id, kind: 'feedback', file: 'フィードバック', summary: p.summary, at: Date.now() });
         return { msg: p.text ? '送信しました。' : '完了にしました。', say: p.text ? '送信しました。相手のお知らせ（ベルのマーク）に届きます。' : '完了にしました。' };
