@@ -1577,6 +1577,30 @@ window.pmReloadWithSkeleton = function () {
         .pm-fx .dev-login-icon { position: relative; animation: pmPop .8s var(--pm-spring) backwards, pmFloat 3.4s .8s ease-in-out infinite; }
         .pm-fx .dev-login-icon::after { content: ""; position: absolute; inset: 0; border-radius: inherit; border: 2px solid rgba(245,158,11,.5); animation: pmRing 2.4s ease-out infinite; }
     </style>
+<style id="pm-home-redesign">
+/* ホーム画面：応援プロジェクトのページと同じ見た目（紙色・丸いカード・六角形・太い見出し）。教科カードの動作と、新着の赤い点は、そのまま */
+#home-container { max-width: 56rem; }
+.pm-hex { display:inline-block; width:.85rem; height:.95rem; flex:none; background:var(--c,#3176ee); clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); }
+#home-container .pm-subj { position:relative; overflow:hidden; background:#fff !important; border:1px solid #e8e4dd !important; border-radius:1.25rem !important;
+    box-shadow:0 1px 0 rgba(28,27,26,.04), 0 10px 30px -16px rgba(52,67,107,.32) !important; padding:1.15rem 1.1rem 1rem !important; min-height:10.5rem;
+    transition:transform .2s cubic-bezier(.22,1,.36,1), box-shadow .2s, border-color .2s !important; -webkit-tap-highlight-color:transparent; }
+#home-container .pm-subj::after { content:''; position:absolute; right:-.9rem; top:-.9rem; width:3.4rem; height:3.8rem; background:var(--c); opacity:.12; clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); pointer-events:none; }
+#home-container .pm-subj:hover { background:#fff !important; border-color:var(--c) !important; transform:translateY(-3px); box-shadow:0 14px 34px -16px color-mix(in srgb, var(--c) 55%, transparent) !important; }
+#home-container .pm-subj:active { transform:scale(.98); }
+#home-container .pm-subj .pm-badge { width:2.7rem !important; height:3rem !important; border-radius:0 !important; background:var(--c) !important; color:#fff !important; font-family:'Zen Maru Gothic',sans-serif; font-weight:900; font-size:1.15rem;
+    clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%); }
+#home-container .pm-subj .pm-name { margin-top:.8rem !important; font-family:'Zen Maru Gothic','Noto Sans JP',sans-serif; font-size:1.2rem !important; font-weight:900 !important; color:#1c1b1a; }
+#home-container .pm-subj .pm-sub { margin-top:.3rem; font-size:.75rem; line-height:1.55; color:#6b6760; }
+#home-container .pm-subj .pm-go { margin-top:auto; align-self:flex-start; padding:.35rem .85rem !important; margin-top:.9rem; border-radius:9999px; font-size:.75rem; font-weight:700; color:var(--c);
+    background:color-mix(in srgb, var(--c) 13%, transparent); }
+#home-container .pm-subj:hover .pm-go { background:var(--c); color:#fff; }
+#home-container .pm-subj .pm-new-dot { z-index:3; }
+.dark #home-container .pm-subj { background:#171d2b !important; border-color:#252d40 !important; box-shadow:0 10px 30px -16px rgba(0,0,0,.7) !important; }
+.dark #home-container .pm-subj:hover { background:#171d2b !important; }
+.dark #home-container .pm-subj .pm-name { color:#eef0f5; }
+.dark #home-container .pm-subj .pm-sub { color:#9aa3b8; }
+@media (prefers-reduced-motion: reduce) { #home-container .pm-subj, #home-container .pm-subj:hover { transition:none !important; transform:none; } }
+</style>
 </head>
 <body class="bg-white dark:bg-black text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-500 antialiased relative overflow-x-hidden w-full" style="padding-bottom: 72px;">
     <noscript>
@@ -4432,6 +4456,17 @@ window.pmReloadWithSkeleton = function () {
             </div>
         </section>
 
+        <section data-dev-panel="ouen" class="dev-panel hidden">
+            <div data-dev-panel-head></div>
+            <div class="dev-card space-y-3">
+                <p class="text-xs font-black text-slate-800 dark:text-slate-200">応援プロジェクト（資金協力）</p>
+                <p id="dev-ouen-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400">読み込み中…</p>
+                <a href="ouen-supporters.html" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-black text-white" style="background:var(--pm-accent)">管理画面を開く</a>
+                <a href="ouen.html" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-black border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 ml-1">募集ページを見る</a>
+                <p class="text-[10px] text-slate-400 leading-relaxed">管理画面は、開発者アカウントでログインして、「管理」タブから使います。申し込みの確認・受取額の記録・協力者コードの発行・協力者ページの投稿はそこで行います。</p>
+            </div>
+        </section>
+
         <section data-dev-panel="limit" class="dev-panel hidden">
             <div data-dev-panel-head></div>
             <div class="dev-card">
@@ -6291,6 +6326,18 @@ window.pmReloadWithSkeleton = function () {
                 const ms = (t) => (t && t.toMillis ? t.toMillis() : 0);
                 return snap.docs.map(d => { const x = d.data(); return { uid: d.id, nickname: x.nickname || '名前なし', status: x.status || 'pending', requestedMs: ms(x.requestedAt), issuedMs: ms(x.issuedAt), expiresMs: ms(x.expiresAt) }; })
                     .sort((a, b) => b.requestedMs - a.requestedMs);
+            },
+            // 開発者ボタンの赤い点用：未対応の件数（フィードバック・ワンタイムコードの依頼・応援プロジェクトの申し込み）
+            async devAlertCounts() {
+                const out = { feedback: 0, invites: 0, pledges: 0 };
+                const jobs = [
+                    getDocs(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'), limit(100))).then(s => { out.feedback = s.docs.filter(d => (d.data().status || 'new') === 'new').length; }),
+                    getDocs(query(collection(db, 'inviteRequests'), limit(100))).then(s => { out.invites = s.docs.filter(d => (d.data().status || 'pending') === 'pending').length; }),
+                    getDocs(query(collection(db, 'support_pledges'), limit(200))).then(s => { out.pledges = s.docs.filter(d => (d.data().status || 'pending') === 'pending').length; }),
+                ];
+                const r = await Promise.allSettled(jobs);
+                if (r.every(x => x.status === 'rejected')) throw r[0].reason;   // 公式アカウントでないときなど
+                return out;
             },
             async listInviteCodes() {
                 const snap = await getDocs(query(collection(db, 'inviteCodes'), limit(200)));
@@ -24678,6 +24725,7 @@ async function devAutoEnter() {
             { key: 'users',       icon: 'users-round',      label: 'ユーザー・公式マーク', group: 'ユーザー・安全',   desc: 'アカウント数の確認と、公式マークのオン・オフができます。', short: '人数・公式マーク' },
             { key: 'secmon',      icon: 'shield-alert',     label: 'セキュリティ監視',    group: 'ユーザー・安全',   desc: '危ない設定の洗い出しと、不審なアクセスの検出を行います。', short: '診断・不審なアクセス' },
             { key: 'protect',     icon: 'lock',             label: '公開の制限',          group: 'ユーザー・安全',   desc: '限定データの移行と、ワンタイムコードの発行です。', short: '限定データ・ワンタイムコード' },
+            { key: 'ouen',        icon: 'heart-handshake',  label: '応援プロジェクト',    group: 'ユーザー・安全',   desc: '資金協力の申し込みの確認、協力者コードの発行、協力者ページの投稿は、専用の管理画面で行います。', short: '申し込み・協力者ページ' },
             { key: 'limit',       icon: 'shield',           label: '利用制限',            group: 'ユーザー・安全',   desc: 'AI解析の1日あたりの回数制限を設定します。', short: '1日の回数・リセット' }
             ];
         let devPageOpen = false, devPageCurrent = 'home', devPageBuilt = false;
@@ -24703,6 +24751,7 @@ async function devAutoEnter() {
             set('dev-drawer-menu', menu);
             set('dev-home-menu', menu);
             if (typeof devHomeSortInit === 'function') devHomeSortInit();
+            if (typeof devAlertsPaint === 'function') devAlertsPaint();
             document.querySelectorAll('#dev-settings-modal [data-dev-panel-head]').forEach(h => {
                 const sec = h.closest('[data-dev-panel]');
                 const p = sec && DEV_PANELS.find(x => x.key === sec.dataset.devPanel);
@@ -24734,6 +24783,7 @@ async function devAutoEnter() {
                 else if (key === 'feedback' && typeof fbDevLoad === 'function') fbDevLoad();
                 else if (key === 'aiedit' && typeof aeInit === 'function') aeInit();
                 else if (key === 'users') loadDevUserCount();
+                else if (key === 'ouen' && typeof devOuenRefresh === 'function') devOuenRefresh();
                 else if (key === 'protect') { if (typeof cmsUpdateProtectedStatus === 'function') cmsUpdateProtectedStatus(); if (typeof cmsLoadInviteRequests === 'function') cmsLoadInviteRequests(); }
             } catch (e) { console.warn('開発者ページの更新に失敗:', e); }
             const main = document.getElementById('dev-page-main');
@@ -24750,8 +24800,56 @@ async function devAutoEnter() {
             if (ghDot) ghDot.className = 'dev-dot ' + (connected ? 'is-ok' : 'is-warn');
             { const fi = document.getElementById('dev-floating-indicator'); if (fi) fi.classList.toggle('is-dirty', !!cmsDirty); }
             set('dev-hub-save-title', cmsDirty ? '未保存の変更があります' : '未保存の変更なし');
+            if (typeof devAlertsPaint === 'function') devAlertsPaint();
             const saveDot = document.getElementById('dev-hub-save-dot');
             if (saveDot) saveDot.className = 'dev-dot ' + (cmsDirty ? 'is-warn' : 'is-ok');
+        }
+
+        // ===== 開発者の赤い点 =====
+        //  赤い点が出るとき：未公開の変更がある／未対応のフィードバック／ワンタイムコードの依頼／応援プロジェクトの新しい申し込み
+        //  出る場所：開発者ボタン（折りたたみ中の小さなボタンにも）と、開発者ページのメニュー
+        const devAlerts = { feedback: 0, invites: 0, pledges: 0, dirty: false };
+        const DEV_ALERT_LABELS = { feedback: '未対応のフィードバック', invites: 'ワンタイムコードの依頼', pledges: '応援プロジェクトの新しい申し込み' };
+        const DEV_ALERT_PANEL = { feedback: 'feedback', invites: 'protect', pledges: 'ouen' };
+        function devAlertsPaint() {
+            try {
+                devAlerts.dirty = !!cmsDirty;
+                const any = !!(devAlerts.dirty || devAlerts.feedback || devAlerts.invites || devAlerts.pledges);
+                const fi = document.getElementById('dev-floating-indicator');
+                if (fi) { fi.classList.toggle('has-alert', any); const m = fi.querySelector('.dev-fab-main'); if (m) m.title = '開発者ページを開く（Ctrl/⌘ + Shift + D）' + (any ? '　※対応が必要なものがあります' : ''); }
+                Object.keys(DEV_ALERT_PANEL).forEach(k => {
+                    const key = DEV_ALERT_PANEL[k], n = devAlerts[k];
+                    document.querySelectorAll('[onclick*="devPageShow(\'' + key + '\')"], [data-dev-nav="' + key + '"]').forEach(el => {
+                        if (n > 0) { el.setAttribute('data-alert', String(n)); el.title = DEV_ALERT_LABELS[k] + '：' + n + ' 件'; }
+                        else { el.removeAttribute('data-alert'); if (el.title && el.title.indexOf(DEV_ALERT_LABELS[k]) === 0) el.removeAttribute('title'); }
+                    });
+                });
+            } catch (e) {}
+        }
+        let _devAlertsBusy = false, _devAlertsLast = 0, _devAlertsTimer = null;
+        async function devAlertsRefresh(force) {
+            if (typeof devUnlocked === 'undefined' || !devUnlocked) return;
+            if (_devAlertsBusy || (!force && Date.now() - _devAlertsLast < 20000)) return;
+            if (!window.AppFirebase || !window.AppFirebase.devAlertCounts) return;
+            _devAlertsBusy = true;
+            try {
+                const c = await window.AppFirebase.devAlertCounts();
+                devAlerts.feedback = c.feedback; devAlerts.invites = c.invites; devAlerts.pledges = c.pledges;
+                _devAlertsLast = Date.now();
+            } catch (e) { /* 公式アカウントでログインしていないときなどは、何もしない */ }
+            _devAlertsBusy = false;
+            devAlertsPaint();
+        }
+        function devAlertsStart() {
+            devAlertsRefresh(true);
+            if (_devAlertsTimer) return;
+            _devAlertsTimer = setInterval(() => { if (!document.hidden) devAlertsRefresh(true); }, 180000);   // 3分ごと
+            document.addEventListener('visibilitychange', () => { if (!document.hidden) devAlertsRefresh(); });
+        }
+        async function devOuenRefresh() {
+            const el = document.getElementById('dev-ouen-status'); if (!el) return;
+            await devAlertsRefresh(true);
+            el.textContent = devAlerts.pledges ? ('新しい申し込みが ' + devAlerts.pledges + ' 件あります（未受け取り）') : '新しい申し込みはありません';
         }
 
         function openDevDashboard(key) {
@@ -25083,6 +25181,7 @@ async function devAutoEnter() {
             const banner = document.getElementById('dev-mode-top-banner');
             if (banner) banner.classList.toggle('hidden', !devUnlocked);
             document.body.classList.toggle('dev-mode-active', devUnlocked);
+            if (devUnlocked && typeof devAlertsStart === 'function') devAlertsStart(); else if (typeof devAlertsPaint === 'function') devAlertsPaint();
             if (typeof lucide !== 'undefined') lucide.createIcons();
     if (typeof devPillApply === 'function') { devPillApply(); requestAnimationFrame(devPillApply); }
         }
@@ -28260,6 +28359,7 @@ async function devUsageLoadTrend(selected) {
                 const pend = reqs.filter(r => r.status === 'pending').length;
                 const d = document.querySelector('#dev-drawer-menu .dev-menu-card[onclick*="protect"] .dev-menu-desc');
                 if (d) d.textContent = '限定データ・ワンタイムコード' + (pend ? '（依頼 ' + pend + ' 件）' : '');
+                if (typeof devAlerts !== 'undefined') { devAlerts.invites = pend; if (typeof devAlertsPaint === 'function') devAlertsPaint(); }
                 if (pend) showToast('ワンタイムコードの依頼が ' + pend + ' 件あります（公開の制限）');
             } catch (e) {}
         }
@@ -28753,6 +28853,7 @@ async function devUsageLoadTrend(selected) {
             const f = $('fb-dev-filter').value;
             const items = devItems.filter(x => f === 'all' || (x.status || 'new') === f);
             const nNew = devItems.filter(x => (x.status || 'new') === 'new').length;
+            if (typeof devAlerts !== 'undefined' && devItems.length) { devAlerts.feedback = nNew; if (typeof devAlertsPaint === 'function') devAlertsPaint(); }
             $('fb-dev-count').textContent = `全${devItems.length}件・新規${nNew}件`;
             if (!items.length) { $('fb-dev-list').innerHTML = '<p class="text-[11px] text-slate-400 text-center py-6">該当するフィードバックはありません</p>'; return; }
             $('fb-dev-list').innerHTML = items.map(x => {
@@ -31022,7 +31123,7 @@ html.dark #dev-floating-indicator .dev-fab-main { background:#9cc0cf; color:#1d1
 html.dark #dev-floating-indicator .dev-fab-pub { color:#efe9e0; }
 #dev-floating-indicator .dev-fab-pub:hover { background:rgba(74,63,50,.08); }
 #dev-floating-indicator .dev-fab-pub:disabled { opacity:.5; }
-#dev-floating-indicator.is-dirty .dev-fab-pub::after { content:''; position:absolute; top:.35rem; right:.45rem; width:.55rem; height:.55rem; border-radius:50%; background:#c4913a; }
+#dev-floating-indicator.is-dirty .dev-fab-pub::after { content:''; position:absolute; top:.35rem; right:.45rem; width:.55rem; height:.55rem; border-radius:50%; background:#e5484d; }
 #dev-floating-indicator .dev-fab-min { padding:.5rem .6rem; background:transparent; color:#867e73; }
 #dev-floating-indicator.is-min .dev-fab-label { display:none; }
 #dev-floating-indicator.is-min .dev-fab-main, #dev-floating-indicator.is-min .dev-fab-pub { padding:.5rem .7rem; }
@@ -31080,7 +31181,7 @@ body.dev-page-open #dev-floating-indicator { display:none !important; }
 #dev-floating-indicator.is-fold .dev-fab-min { position:relative; width:38px; height:38px; min-height:0; padding:0; justify-content:center; background:#4a7487; color:#fff; }
 html.dark #dev-floating-indicator.is-fold .dev-fab-min { background:#9cc0cf; color:#1d1a18; }
 #dev-floating-indicator.is-fold .dev-fab-min svg { transform:rotate(180deg); }
-#dev-floating-indicator.is-fold.is-dirty .dev-fab-min::after { content:''; position:absolute; top:.15rem; right:.15rem; width:.6rem; height:.6rem; border-radius:50%; background:#c4913a; border:2px solid #faf8f5; }
+#dev-floating-indicator.is-fold.is-dirty .dev-fab-min::after { content:''; position:absolute; top:.15rem; right:.15rem; width:.6rem; height:.6rem; border-radius:50%; background:#e5484d; border:2px solid #faf8f5; }
 #dev-floating-indicator:not(.is-fold) .dev-fab-min { color:#4a3f32; }
 /* ご意見・不具合タブ：画面の右端にぴったり付け、角丸は左側（内側）だけ */
 #feedback-fab { right:0 !important; left:auto !important; margin:0 !important; border-radius:12px 0 0 12px !important; padding:14px 7px 14px 8px !important; line-height:1; direction:ltr; }
@@ -31099,6 +31200,14 @@ html.dark #dev-floating-indicator.is-fold .dev-fab-min { background:#9cc0cf; col
 #dev-floating-indicator.is-fold .dev-fab-min::before { content:'\203A'; font-size:22px; line-height:1; font-weight:700; }
 #dev-floating-indicator.is-fold[data-edge="right"] .dev-fab-min::before { content:'\2039'; }
 #dev-floating-indicator.is-fold.is-dirty .dev-fab-min::after { top:.3rem; right:.15rem; }
+/* 赤い点：未公開の変更・未対応のフィードバックなどがあるとき（開発者ボタンと、開発者ページのメニュー） */
+#dev-floating-indicator.has-alert .dev-fab-main { position:relative; }
+#dev-floating-indicator.has-alert .dev-fab-main::after { content:''; position:absolute; top:.25rem; right:.3rem; width:.6rem; height:.6rem; border-radius:50%; background:#e5484d; border:2px solid #faf8f5; box-sizing:content-box; }
+#dev-floating-indicator.is-fold.has-alert .dev-fab-min { position:relative; }
+#dev-floating-indicator.is-fold.has-alert .dev-fab-min::after { content:''; position:absolute; top:.3rem; right:.15rem; width:.6rem; height:.6rem; border-radius:50%; background:#e5484d; border:2px solid #faf8f5; box-sizing:content-box; }
+.dev-menu-card[data-alert], .dev-side-btn[data-alert], .dev-chip[data-alert] { position:relative; }
+.dev-menu-card[data-alert]::after { content:''; position:absolute; top:.7rem; right:.7rem; width:.65rem; height:.65rem; border-radius:50%; background:#e5484d; box-shadow:0 0 0 2px rgba(229,72,77,.22); }
+.dev-side-btn[data-alert]::after, .dev-chip[data-alert]::after { content:''; position:absolute; top:50%; right:.6rem; margin-top:-.3rem; width:.6rem; height:.6rem; border-radius:50%; background:#e5484d; }
 
 /* タブにマークを入れる（タイマー＝ストップウォッチ／開発者＝</>）。位置は固定 */
 #floating-timer-btn.pm-dock, #dev-floating-indicator.is-fold .dev-fab-row { height:68px !important; flex-direction:column; align-items:center; justify-content:center; gap:8px; }
