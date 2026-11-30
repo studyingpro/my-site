@@ -1184,6 +1184,10 @@ html.dark .dev-log-link { color: #e2e8f0; }
         h1.text-xl { font-size:clamp(1.6rem, 1.2rem + 1.4vw, 2.1rem) !important; font-weight:700 !important; letter-spacing:-.015em; line-height:1.25; }
         h1.text-xl + p { font-size:.8125rem !important; font-weight:400 !important; margin-top:.5rem !important; }
         #main-container { max-width:72rem !important; padding-left:1.25rem; padding-right:1.25rem; }
+        /* 英コHOME・論理表現HOME：見出しもカードも、画面の真ん中に置く（画面の切り替えでクラスが入れ替わっても崩れないよう、表示中かどうかで判定する） */
+        #main-container:has(#english-entry-selector:not(.hidden)), #main-container:has(#ronri-entry-selector:not(.hidden)) { justify-content:center !important; align-items:center !important; padding-bottom:3rem; }
+        #english-entry-selector:not(.hidden), #ronri-entry-selector:not(.hidden) { margin-left:auto; margin-right:auto; }
+        #english-entry-selector > div:first-child, #ronri-entry-selector > div:first-child { text-align:center; }
         @media (min-width:768px) { #main-container { padding-left:2rem; padding-right:2rem; padding-top:2rem !important; } }
         #sticky-header .max-w-7xl, #pm-subject-bar-inner { max-width:72rem !important; }
         .rounded-xl, .rounded-lg { border-radius:.375rem !important; }
@@ -2846,7 +2850,7 @@ window.pmReloadWithSkeleton = function () {
                 <button onclick="pmOpenInviteModal()" class="shrink-0 text-xs font-semibold hover:underline" style="color:var(--pm-accent)">コードを入力</button>
             </div>
 
-            <!-- 応援プロジェクトの告知（2026/11/29〜12/14の間だけ表示・×で閉じられる） -->
+            <!-- 応援プロジェクトの告知（2026/11/29〜12/14の間だけ表示・×で閉じられるが、再読み込みでまた出る） -->
             <div id="pm-ouen-card" class="hidden mt-4 relative rounded-lg border border-slate-200 dark:border-slate-800 px-4 py-3 pr-10">
                 <a href="ouen.html" target="_blank" rel="noopener" class="block">
                     <p class="text-xs font-bold text-slate-800 dark:text-slate-100">学習ProMaster 応援プロジェクト <span id="pm-ouen-state" class="ml-1 font-semibold" style="color:var(--pm-accent)"></span></p>
@@ -2860,11 +2864,10 @@ window.pmReloadWithSkeleton = function () {
                 try {
                     var el = document.getElementById('pm-ouen-card'); if (!el) return;
                     var now = Date.now(), A = Date.parse('2026-11-29T00:00:00+09:00'), S = Date.parse('2026-12-01T00:00:00+09:00'), E = Date.parse('2026-12-15T00:00:00+09:00');
-                    var closed = false; try { closed = localStorage.getItem('ouen_card_closed_v1') === '1'; } catch (e) {}
-                    if (closed || now < A || now >= E) return;
+                    if (now < A || now >= E) return;   // 閉じても、再読み込みするとまた表示される（閉じた記録は残さない）
                     document.getElementById('pm-ouen-state').textContent = now < S ? '12/1スタート' : '募集中（〜12/14）';
                     el.classList.remove('hidden');
-                    document.getElementById('pm-ouen-close').addEventListener('click', function () { el.classList.add('hidden'); try { localStorage.setItem('ouen_card_closed_v1', '1'); } catch (e) {} });
+                    document.getElementById('pm-ouen-close').addEventListener('click', function () { el.classList.add('hidden'); });
                 } catch (e) {}
             })();
             </script>
@@ -8613,9 +8616,14 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
             if (_backBtn) {
                 _backBtn.classList.remove('hidden');
                 _backBtn.style.display = 'flex';
-                _backBtn.onclick = function() { showEnglishEntrySelector(); };
+                // 解析画面（自分でアップロード）の「戻る」は、セクション選択へ。限定機能を使えない人だけ、これまで通り英コHOMEへ
+                const _canSection = (typeof pmIsAllowed === 'function') ? pmIsAllowed() : true;
+                _backBtn.onclick = function() {
+                    if (_canSection) { if (modeStates && modeStates[0]) modeStates[0].fromSection = false; showEnglishSectionMode(); }
+                    else showEnglishEntrySelector();
+                };
                 const _span = _backBtn.querySelector('span');
-                if (_span) _span.textContent = '英コHOMEに戻る';
+                if (_span) _span.textContent = _canSection ? 'セクション選択に戻る' : '英コHOMEに戻る';
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
             updateAnalysisStatusBar();
