@@ -2735,7 +2735,7 @@ window.pmReloadWithSkeleton = function () {
                         <span class="pm-sub">解析済みのプリントからセクションを選んで予習を始めましょう</span>
                         <span class="pm-go">開く →</span>
                     </button>
-                    <button onclick="showManualScanPanel()" class="pm-subj" style="--c:#b86f8f">
+                    <button onclick="pmEngOpenUpload()" class="pm-subj" style="--c:#b86f8f">
                         <span class="pm-badge"><i data-lucide="upload-cloud" class="w-5 h-5"></i></span>
                         <span class="pm-name">自分で画像をアップロード</span>
                         <span class="pm-sub">プリントを撮影して読み取り、予習ノートを作ります</span>
@@ -8556,6 +8556,47 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
             updateAnalysisStatusBar();
         }
 
+        // ===== 英コミュの「戻る」の関係 =====
+        //   英コHOME ⇔ セクションで選ぶ画面 ⇔ セクションの結果
+        //   英コHOME ⇔ 自分でアップロード     ⇔ 解析画面（アップロードした写真の結果）
+        function pmEngState() { return (typeof modeStates !== 'undefined' && modeStates) ? modeStates[0] : null; }
+        function pmEngResultShown() {
+            const st = pmEngState(), sr = document.getElementById('scan-result-container');
+            return !!(st && st.hasAnalyzed && sr && !sr.classList.contains('hidden'));
+        }
+        function pmEngScanDepth() {   // 端末の「戻る」の階層：アップロード画面=2、解析画面・セクションの結果=3
+            const st = pmEngState();
+            if (st && st.fromSection) return 3;
+            return pmEngResultShown() ? 3 : 2;
+        }
+        function pmEngUpdateBackBtn() {
+            const b = document.getElementById('back-to-section-btn'); if (!b) return;
+            b.onclick = pmEngBackAction;
+            const span = b.querySelector('span'); if (!span) return;
+            const st = pmEngState();
+            span.textContent = (st && st.fromSection) ? 'セクション選択に戻る' : (pmEngResultShown() ? 'アップロード画面に戻る' : '英コHOMEに戻る');
+        }
+        function pmEngShowUploadPrompt() {   // 解析画面 → アップロード画面（読み取り結果のデータは消さずに、画面だけ戻す）
+            const sp = document.getElementById('scan-prompt-state'), sl = document.getElementById('scan-loading-state'), sr = document.getElementById('scan-result-container'), btn = document.getElementById('scan-start-btn');
+            if (sl) sl.classList.add('hidden');
+            if (sr) sr.classList.add('hidden');
+            if (sp) sp.classList.remove('hidden');
+            if (btn && !(typeof manualScanState !== 'undefined' && manualScanState.isAnalyzing)) btn.disabled = false;
+            pmEngUpdateBackBtn();
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        function pmEngBackAction() {
+            const st = pmEngState();
+            if (st && st.fromSection) { st.fromSection = false; showEnglishSectionMode(); return; }
+            if (pmEngResultShown()) { pmEngShowUploadPrompt(); if (typeof pmPanelSync === 'function') pmPanelSync('eng'); return; }
+            showEnglishEntrySelector();
+        }
+        function pmEngOpenUpload() {   // 英コHOMEの「自分で画像をアップロード」：いつもアップロード画面から始める
+            showManualScanPanel();
+            if (pmEngResultShown() && !(typeof manualScanState !== 'undefined' && manualScanState.isAnalyzing)) pmEngShowUploadPrompt();
+            if (typeof pmPanelSync === 'function') pmPanelSync('eng');
+        }
+
         function showManualScanPanel(fromSection) {
             hideAllPanels();
             activeTabIndex = 0;
@@ -8616,14 +8657,9 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
             if (_backBtn) {
                 _backBtn.classList.remove('hidden');
                 _backBtn.style.display = 'flex';
-                // 解析画面（自分でアップロード）の「戻る」は、セクション選択へ。限定機能を使えない人だけ、これまで通り英コHOMEへ
-                const _canSection = (typeof pmIsAllowed === 'function') ? pmIsAllowed() : true;
-                _backBtn.onclick = function() {
-                    if (_canSection) { if (modeStates && modeStates[0]) modeStates[0].fromSection = false; showEnglishSectionMode(); }
-                    else showEnglishEntrySelector();
-                };
-                const _span = _backBtn.querySelector('span');
-                if (_span) _span.textContent = _canSection ? 'セクション選択に戻る' : '英コHOMEに戻る';
+                // 戻る先：解析画面 → アップロード画面 → 英コHOME（セクションの結果 → セクション選択 → 英コHOME）
+                _backBtn.onclick = pmEngBackAction;
+                pmEngUpdateBackBtn();
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
             updateAnalysisStatusBar();
@@ -15383,6 +15419,15 @@ ${pmReportButtonHtml('eikomi', 'questions.' + qi, data)}
             }
         }
 
+        // 解析結果を描いたあと：戻るボタンの表示と、端末の「戻る」の階層をそろえる
+        (function () {
+            const _orig = renderAnalysisResult;
+            renderAnalysisResult = function (data) {
+                const r = _orig.apply(this, arguments);
+                try { pmEngUpdateBackBtn(); if (typeof pmPanelSync === 'function') pmPanelSync('eng'); } catch (e) {}
+                return r;
+            };
+        })();
         function escapeHtml(str) {
             if (!str) return "";
             return str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&#039;");
@@ -20797,7 +20842,8 @@ const KOBUN_TANGO = [
         const PM_PANEL_RULES = {
             'english-entry-selector':  { g: 'eng', depth: () => 1 },
             'preset-section-selector': { g: 'eng', depth: () => 2 },
-            'scan-panel-wrapper':      { g: 'eng', depth: () => 3 },   // スキャン結果・セクション結果のどちらも、戻るとセクション選択へ
+            'scan-panel-wrapper':      { g: 'eng', depth: () => pmEngScanDepth() },   // スキャン結果・セクション結果のどちらも、戻るとセクション選択へ
+            'notebook-interface':      { g: 'eng', depth: () => pmEngScanDepth() },   // セクション結果では、左のスキャン枠（scan-panel-wrapper）を display:none にするため、結果の本体（ノート）も見て階層を保つ
             'kobun-home':              { g: 'kob', depth: () => 1 },
             'kobun-reader-panel':      { g: 'kob', depth: () => 2 },
             'kobun-katsuyou-panel':    { g: 'kob', depth: () => 2 },
@@ -20810,7 +20856,7 @@ const KOBUN_TANGO = [
         };
         // 深さ d の階層を「戻る」で閉じたときの動き（d-1 番目）。base は、その階層の下にある画面
         const PM_GROUP_CLOSERS = {
-            eng: [ b => _navigateTo(b, false), () => showEnglishEntrySelector(), () => showEnglishSectionMode() ],
+            eng: [ b => _navigateTo(b, false), () => showEnglishEntrySelector(), () => { const st = pmEngState(); if (st && st.fromSection) showEnglishSectionMode(); else pmEngShowUploadPrompt(); } ],
             kob: [ b => _navigateTo(b, false), () => openKobunHome() ],
             soc: [ b => _navigateTo(b, false) ],
             frm: [ b => _navigateTo(b, false) ],
@@ -21487,6 +21533,7 @@ const KOBUN_TANGO = [
             document.getElementById('ronri-hyogen-panel')?.classList.remove('hidden');
             if (!skipReset) {
                 document.getElementById('rh-section-picker')?.classList.add('hidden');
+                ronriResetToUpload();   // ホームから開いたとき・解析画面から戻ったときは、アップロード画面から
             }
             doRhExpand();
             if (addHistory) pushState({ screen: 'ronri-scan' }, '論理・表現 - 学習ProMaster');
@@ -21623,6 +21670,8 @@ const KOBUN_TANGO = [
                 }
                 document.getElementById('rh-loading-state')?.classList.add('hidden');
                 renderRonriResults();
+                // 解析画面は、アップロード画面の1つ上の階層。端末の「戻る」で、アップロード画面に戻る
+                if (rhProblems.length && typeof pmLayerOpen === 'function') pmLayerOpen('ronri-scan-result', () => ronriResetToUpload());
                 resetRonriAnalyzeButton();
                 updateRonriPhotoRemaining();
                 const info3 = document.getElementById('rh-info-text');
@@ -21686,9 +21735,26 @@ const KOBUN_TANGO = [
             renderRonriResults();
             showToast(`「${s.title}」を読み込みました`);
         }
+        // ===== 論理・表現の「戻る」の関係 =====
+        //   論表HOME ⇔ セクションで選ぶ画面 ⇔ セクションの結果
+        //   論表HOME ⇔ 自分でアップロード     ⇔ 解析画面（アップロードした写真の結果）
+        let _rhEmptyHtml = null;
+        function ronriResetToUpload() {   // 解析画面 → アップロード画面
+            const loading = document.getElementById('rh-loading-state');
+            if (loading && !loading.classList.contains('hidden')) return;   // 読み取り中は、そのまま
+            const empty = document.getElementById('rh-empty-state'), nav = document.getElementById('rh-problem-nav'), detail = document.getElementById('rh-problem-detail'), tog = document.getElementById('rh-nav-toggle-btn');
+            if (!empty || _rhEmptyHtml === null) return;   // まだ結果を出していない（最初のままの状態）
+            empty.innerHTML = _rhEmptyHtml;
+            empty.classList.remove('hidden');
+            if (nav) nav.classList.add('hidden');
+            if (detail) { detail.classList.add('hidden'); }
+            if (tog) tog.classList.add('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
         function renderRonriResults() {
             document.getElementById('rh-loading-state')?.classList.add('hidden');
             const emptyState = document.getElementById('rh-empty-state');
+            if (emptyState && _rhEmptyHtml === null && !emptyState.dataset.rhResult) _rhEmptyHtml = emptyState.innerHTML;   // 最初の状態を覚えておく
             const nav = document.getElementById('rh-problem-nav');
             const navGrid = document.getElementById('rh-problem-nav-grid');
             const detail = document.getElementById('rh-problem-detail');
