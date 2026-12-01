@@ -145,6 +145,15 @@ table.pay th{color:var(--muted);font-size:12px;font-weight:700}
 .scroll{overflow-x:auto}
 .idbox{font-family:'Inter',monospace;font-weight:700;background:var(--paper2);padding:8px 12px;border-radius:10px;user-select:all;word-break:break-all;font-size:13px}
 select.sm,input.sm{padding:8px 10px;font-size:14px;border-radius:10px;width:auto}
+.ngrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(42px,1fr));gap:5px}
+.ngrid button{font:inherit;font-size:12px;font-weight:700;border:1.5px solid var(--line);background:var(--paper);color:var(--muted);border-radius:8px;padding:6px 0;cursor:pointer}
+.ngrid button.pending{background:var(--yellow-soft);color:#8a6200;border-color:transparent}
+.ngrid button.approved{background:var(--ok-soft);color:var(--ok);border-color:transparent}
+.ngrid button.rejected{background:var(--err-soft);color:var(--err);border-color:transparent}
+.ngrid button.cur{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:1px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
+.live.on i{background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
 </style>
 </head>
 <body>
@@ -160,7 +169,7 @@ select.sm,input.sm{padding:8px 10px;font-size:14px;border-radius:10px;width:auto
 <div class="toast" id="toast" role="status"></div>
 
 <script type="module">
-/* スタッフ用ページ：アクセス制御の本体は、Firestoreルール（staff / staff_* ）です。
+/* スタッフ用サイト：アクセス制御の本体は、Firestoreルール（staff / staff_* ）です。
    画面の出し分けは見た目のためで、データ自体はルールを通らないと読み込めません。 */
 const CFG = { apiKey:'AIzaSyC46RRgm45BY-iHqmqyzk7gxySvAJecTu4', authDomain:'my-site-347a8.firebaseapp.com', projectId:'my-site-347a8', storageBucket:'my-site-347a8.firebasestorage.app', messagingSenderId:'738988889560', appId:'1:738988889560:web:5db340c4a0628fb69c0ead' };
 const SDK = 'https://www.gstatic.com/firebasejs/10.13.0/';
@@ -176,27 +185,39 @@ const h = (tag, attrs, ...kids) => {
   return e;
 };
 const yen = (n) => '¥' + (Math.round(Number(n)) || 0).toLocaleString('ja-JP');
-const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); };
+const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2800); };
 const msgOf = (e) => e && e.code === 'permission-denied' ? 'この操作は許可されていません。' : '通信に失敗しました。少し待ってからもう一度試してください。';
 const pad = (n) => String(n).padStart(2, '0');
-const dstr = (d) => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
-const today = () => dstr(new Date());
-const monthOf = (s) => String(s || '').slice(0, 7);
-const hm = (min) => { min = Math.round(min || 0); const a = Math.floor(min / 60), b = min % 60; return a ? (a + '時間' + (b ? b + '分' : '')) : (b + '分'); };
-const hdec = (min) => ((min || 0) / 60).toFixed(2) + 'h';
-const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})$/.exec(t || ''); return m ? (+m[1]) * 60 + (+m[2]) : null; };
-const stLabel = { pending: '承認待ち', approved: '承認済み', rejected: '差し戻し', todo: '未着手', doing: '進行中', done: '完了' };
+const today = () => { const d = new Date(); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); };
+const hms = (sec) => { sec = Math.round(sec || 0); const a = Math.floor(sec / 3600), b = Math.floor(sec % 3600 / 60); return a ? a + '時間' + b + '分' : b + '分' + (sec % 60 ? (sec % 60) + '秒' : ''); };
+const pct = (a, b) => b > 0 ? Math.round(a / b * 1000) / 10 : 0;
+const stLabel = { pending: '承認待ち', approved: '承認済み', rejected: '差し戻し' };
 const chip = (s) => h('span', { class: 'st st-' + s, text: stLabel[s] || s });
-const bar = (a, b, soft) => { const w = b > 0 ? Math.max(0, Math.min(100, a / b * 100)) : 0; return h('div', { class: 'bar' + (b > 0 && a >= b && !soft ? ' ok' : '') }, h('i', { class: soft ? 'soft' : '', style: 'width:' + w.toFixed(1) + '%' })); };
 const barDual = (done, pend, total) => { const w1 = total > 0 ? Math.min(100, done / total * 100) : 0, w2 = total > 0 ? Math.min(100, (done + pend) / total * 100) : 0; return h('div', { class: 'bar' }, h('i', { class: 'soft', style: 'width:' + w2.toFixed(1) + '%' }), h('i', { style: 'width:' + w1.toFixed(1) + '%' })); };
 const lab = (text, ...ctl) => h('div', { class: 'field' }, h('label', { text }), ...ctl);
 const copyText = async (t) => { try { await navigator.clipboard.writeText(t); toast('コピーしました'); } catch (e) { toast('コピーできませんでした'); } };
+const empty = (t) => h('div', { class: 'empty', text: t });
+
+/* ---------- 入力する4つのデータ ---------- */
+const SETS = {
+  SCR:   { label: 'スクランブル', total: 1365, vocab: false },
+  T1900: { label: 'ターゲット1900（例文）', total: 1900, vocab: true },
+  T1200: { label: 'ターゲット1200（例文）', total: 1700, vocab: true },
+  KOBUN: { label: '古文単語（例文）', total: 374, vocab: true }
+};
+const SET_KEYS = Object.keys(SETS);
+const eid = (book, n) => book + '_' + n;
 
 let A, F, auth, db, user = null, isOfficial = false, me = null;
-let S = { staff: [], tasks: [], logs: [], payouts: [], settings: { mode: 'hourly', pools: {} } };
-let tab = 'home', month = today().slice(0, 7), draft = null;
-const nameOf = (uid) => (S.staff.find(s => s.id === uid) || {}).name || '（不明）';
-const taskOf = (id) => S.tasks.find(t => t.id === id);
+let S = { staff: [], entries: {}, time: [], payouts: [], settings: { pool: 0, wTime: 50 } };
+let V = {};
+let tab = 'home', cur = { book: null, n: 1 };
+const staffName = (uid) => (S.staff.find(s => s.id === uid) || {}).name || '（不明）';
+const rangeOf = (s, book) => { const r = s && s.ranges && s.ranges[book]; return r && r.a >= 1 && r.b >= r.a ? r : null; };
+const wordsOf = (s) => SET_KEYS.reduce((a, k) => { const r = rangeOf(s, k); return a + (r ? r.b - r.a + 1 : 0); }, 0);
+const secOf = (uid) => S.time.filter(t => t.uid === uid).reduce((a, t) => a + (t.sec || 0), 0);
+const entriesIn = (uid, book, st) => Object.values(S.entries).filter(e => (!uid || e.uid === uid) && (!book || e.book === book) && (!st || e.state === st));
+function inRangeCount(uid, book, st) { const s = S.staff.find(x => x.id === uid), r = rangeOf(s, book); if (!r) return 0; return entriesIn(uid, book, st).filter(e => e.n >= r.a && e.n <= r.b).length; }
 
 async function boot() {
   try {
@@ -205,7 +226,7 @@ async function boot() {
     const fa = app.getApps().length ? app.getApp() : app.initializeApp(CFG);
     auth = A.getAuth(fa); db = F.getFirestore(fa);
   } catch (e) { view.replaceChildren(h('div', { class: 'notice notice-err', text: 'ページを読み込めませんでした。通信環境を確認して、再読み込みしてください。' })); return; }
-  $('logoutBtn').addEventListener('click', async () => { try { await A.signOut(auth); } catch (e) {} });
+  $('logoutBtn').addEventListener('click', async () => { await flush(); try { await A.signOut(auth); } catch (e) {} });
   A.onAuthStateChanged(auth, async (u) => { user = u; await resolve(); });
 }
 async function resolve() {
@@ -225,8 +246,8 @@ function renderLogin() {
   const em = h('input', { type: 'email', autocomplete: 'email', placeholder: 'メールアドレス', 'aria-label': 'メールアドレス' });
   const pw = h('input', { type: 'password', autocomplete: 'current-password', placeholder: 'パスワード', 'aria-label': 'パスワード' });
   const fail = (e) => { err.hidden = false; err.textContent = (e && (e.code === 'auth/invalid-credential' || e.code === 'auth/wrong-password' || e.code === 'auth/user-not-found')) ? 'メールアドレスかパスワードが違います。' : (e && e.code === 'auth/popup-closed-by-user') ? 'ログインがキャンセルされました。' : 'ログインできませんでした。もう一度試してください。'; };
-  view.replaceChildren(gate('スタッフ用ページ',
-    h('p', { class: 'muted', style: 'margin:8px 0 20px', text: '学習ProMasterと同じアカウントでログインしてください。スタッフに任命されたアカウントだけが使えます。' }),
+  view.replaceChildren(gate('スタッフ用サイト',
+    h('p', { class: 'muted', style: 'margin:8px 0 20px', text: '学習ProMasterと同じアカウントでログインしてください。スタッフに任命されたアカウントだけが入れます。' }),
     h('div', { class: 'stack' },
       h('button', { class: 'btn btn-ghost', type: 'button', onclick: async () => { err.hidden = true; try { await A.signInWithPopup(auth, new A.GoogleAuthProvider()); } catch (e) { fail(e); } } }, 'Googleでログイン'),
       h('div', { class: 'divider', text: 'または' }), em, pw,
@@ -234,294 +255,262 @@ function renderLogin() {
 }
 function renderGuest() {
   view.replaceChildren(gate('アカウントでログインしてください',
-    h('p', { class: 'muted', style: 'margin:10px 0 20px', text: 'いまはゲストとして使っているため、このページは開けません。ゲストのデータを守るため、ここからはログインを切り替えません。アプリでアカウントにログインしてから、もう一度開いてください。' }),
+    h('p', { class: 'muted', style: 'margin:10px 0 20px', text: 'いまはゲストとして使っているため、このサイトは開けません。ゲストのデータを守るため、ここからはログインを切り替えません。アプリでアカウントにログインしてから、もう一度開いてください。' }),
     h('a', { class: 'btn btn-primary', href: './index.html' }, 'アプリを開く')));
 }
 function renderNotStaff() {
-  view.replaceChildren(gate('スタッフに任命されていません',
-    h('p', { class: 'muted', style: 'margin:10px 0 16px', text: 'このアカウントは、まだスタッフに任命されていません。下のIDを開発者に伝えると、任命してもらえます。' }),
-    h('div', { class: 'idbox', text: user.uid }),
-    h('div', { style: 'margin-top:12px' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => copyText(user.uid) }, 'IDをコピー'))));
+  view.replaceChildren(gate('スタッフではありません', h('p', { class: 'muted', style: 'margin:10px 0 0', text: 'このアカウントは、スタッフに任命されていません。スタッフになりたいときは、開発者に伝えてください。' }), h('div', { style: 'margin-top:16px' }, h('a', { class: 'btn btn-ghost btn-sm', href: './index.html' }, 'アプリへ戻る'))));
 }
 
 /* ---------- 読み込み ---------- */
 async function load() {
   view.replaceChildren(h('p', { class: 'muted center', style: 'margin-top:80px', text: '読み込み中…' }));
   try {
-    const C = (n) => F.collection(db, n);
-    const mine = (n) => F.query(C(n), F.where(n === 'staff_tasks' ? 'assignee' : 'uid', '==', user.uid));
-    const docs = (s) => s.docs.map(d => ({ id: d.id, ...d.data() }));
+    const C = (n) => F.collection(db, n), docs = (s) => s.docs.map(d => ({ id: d.id, ...d.data() }));
+    const mine = (n) => F.query(C(n), F.where('uid', '==', user.uid));
     if (isOfficial) {
-      const [st, tk, lg, po, se] = await Promise.all([F.getDocs(C('staff')), F.getDocs(C('staff_tasks')), F.getDocs(F.query(C('staff_logs'), F.limit(3000))), F.getDocs(C('staff_payouts')), F.getDoc(F.doc(db, 'staff_settings', 'main'))]);
-      S.staff = docs(st); S.tasks = docs(tk); S.logs = docs(lg); S.payouts = docs(po);
-      S.settings = Object.assign({ mode: 'hourly', pools: {} }, se.exists() ? se.data() : {});
+      const [st, en, ti, po, se] = await Promise.all([F.getDocs(C('staff')), F.getDocs(F.query(C('staff_entries'), F.limit(6000))), F.getDocs(F.query(C('staff_time'), F.limit(5000))), F.getDocs(C('staff_payouts')), F.getDoc(F.doc(db, 'staff_settings', 'main'))]);
+      S.staff = docs(st); S.entries = {}; docs(en).forEach(e => S.entries[e.id] = e); S.time = docs(ti); S.payouts = docs(po);
+      S.settings = Object.assign({ pool: 0, wTime: 50 }, se.exists() ? se.data() : {});
     } else {
-      const [tk, lg, po] = await Promise.all([F.getDocs(mine('staff_tasks')), F.getDocs(mine('staff_logs')), F.getDocs(mine('staff_payouts'))]);
-      S.staff = [me]; S.tasks = docs(tk); S.logs = docs(lg); S.payouts = docs(po);
+      const [en, ti, po] = await Promise.all([F.getDocs(mine('staff_entries')), F.getDocs(mine('staff_time')), F.getDocs(mine('staff_payouts'))]);
+      S.staff = [me]; S.entries = {}; docs(en).forEach(e => S.entries[e.id] = e); S.time = docs(ti); S.payouts = docs(po);
     }
   } catch (e) { view.replaceChildren(h('div', { class: 'notice notice-err', text: '読み込めませんでした。' + msgOf(e) })); return; }
-  if (!tabs().some(t => t[0] === tab)) tab = tabs()[0][0];
+  V = {};
+  try { (await F.getDocs(F.collection(db, 'protected_vocab'))).docs.forEach(d => { if (['T1900', 'T1200', 'KOBUN'].includes(d.id)) { try { const j = JSON.parse(d.data().json || 'null'); if (Array.isArray(j)) V[d.id] = j; } catch (e) {} } }); } catch (e) {}
+  const ts = tabs(); if (!ts.some(t => t[0] === tab)) tab = ts[0][0];
+  if (me) startTracking();
   draw();
 }
-const STAFF_TABS = [['home', 'ホーム'], ['tasks', '担当タスク'], ['logs', '勤務記録'], ['pay', '給与']];
-const ADMIN_TABS = [['review', '承認待ち'], ['people', 'スタッフ'], ['atasks', 'タスク'], ['progress', '進捗'], ['payroll', '給与配分']];
+const STAFF_TABS = [['home', 'ホーム'], ['entry', 'データ入力'], ['pay', '分配']];
+const ADMIN_TABS = [['review', '確認して反映'], ['people', 'スタッフ・担当'], ['progress', '進捗'], ['time', '作業時間'], ['payroll', '分配']];
 const tabs = () => [].concat(me ? STAFF_TABS : [], me && isOfficial ? [['|', '']] : [], isOfficial ? ADMIN_TABS : []);
+const pendCount = () => entriesIn(null, null, 'pending').length;
 
-/* ---------- 集計 ---------- */
-const logsOf = (uid, m, state) => S.logs.filter(l => l.uid === uid && (!m || monthOf(l.date) === m) && (!state || l.state === state));
-const sumMin = (arr) => arr.reduce((a, l) => a + (l.minutes || 0), 0);
-function taskStats(t) { const l = S.logs.filter(x => x.taskId === t.id); return { done: sumMin(l.filter(x => x.state === 'approved')), pend: sumMin(l.filter(x => x.state === 'pending')) }; }
-function dueInfo(t) {
-  if (!t.due || t.status === 'done') return null;
-  const days = Math.round((Date.parse(t.due + 'T00:00:00') - Date.parse(today() + 'T00:00:00')) / 86400000);
-  return days < 0 ? { text: '期限切れ（' + (-days) + '日）', bad: true } : days === 0 ? { text: '今日が期限', bad: true } : days <= 3 ? { text: 'あと' + days + '日', bad: true } : { text: 'あと' + days + '日', bad: false };
+/* ---------- タイピング時間（キーを打っている間だけ集計） ---------- */
+const IDLE_MS = 8000;
+let acc = 0, lastKey = 0, flushTimer = null, liveEl = null;
+const mySecToday = () => { const t = S.time.find(x => x.id === user.uid + '_' + today()); return t ? t.sec : 0; };
+function onKey(e) {
+  if (e.ctrlKey || e.metaKey || e.altKey || ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape'].includes(e.key)) return;
+  const now = Date.now(); acc += (lastKey && now - lastKey <= IDLE_MS) ? (now - lastKey) / 1000 : 0.5; lastKey = now; paintLive();
 }
-/* 給与の計算：時給計算＝承認済み時間×時給　／　総額配分＝総額を承認済み時間の比で割る（端数は大きい順に1円ずつ配って、合計をぴったり合わせる） */
-function payRows(m) {
-  const ids = [...new Set([...S.staff.map(s => s.id), ...S.logs.filter(l => monthOf(l.date) === m).map(l => l.uid)])];
-  const rows = ids.map(id => { const s = S.staff.find(x => x.id === id) || {}; const min = sumMin(logsOf(id, m, 'approved')); return { id, name: s.name || '（不明）', rate: s.rate || 0, min, pend: sumMin(logsOf(id, m, 'pending')), hourly: Math.round(min / 60 * (s.rate || 0)), pool: 0 }; }).filter(r => r.min > 0 || r.pend > 0);
-  const P = Math.max(0, parseInt((S.settings.pools || {})[m]) || 0), tot = rows.reduce((a, r) => a + r.min, 0);
-  if (tot > 0 && P > 0) {
-    const raw = rows.map(r => P * r.min / tot); rows.forEach((r, i) => r.pool = Math.floor(raw[i]));
-    let rest = P - rows.reduce((a, r) => a + r.pool, 0);
-    raw.map((v, i) => [v - Math.floor(v), i]).sort((a, b) => b[0] - a[0]).forEach(([, i]) => { if (rest > 0) { rows[i].pool++; rest--; } });
-  }
-  rows.forEach(r => r.amount = S.settings.mode === 'pool' ? r.pool : r.hourly);
-  return { rows, P, tot };
+function trackTyping(el) { el.addEventListener('keydown', onKey); el.addEventListener('compositionupdate', () => onKey({ key: 'x' })); }
+function paintLive() {
+  if (!liveEl || !document.body.contains(liveEl)) return;
+  const on = Date.now() - lastKey < IDLE_MS; liveEl.className = 'live' + (on ? ' on' : '');
+  liveEl.replaceChildren(h('i'), '今日の入力時間 ' + hms(mySecToday() + Math.floor(acc)) + (on ? '（集計中）' : '（入力が止まると、集計も止まります）'));
 }
-
-/* ---------- タイマー ---------- */
-const TK = 'staffTimerV1';
-const timerGet = () => { try { return JSON.parse(localStorage.getItem(TK) || 'null'); } catch (e) { return null; } };
-const timerSet = (v) => { try { v ? localStorage.setItem(TK, JSON.stringify(v)) : localStorage.removeItem(TK); } catch (e) {} };
-let tick = null;
-function timerWidget() {
-  const cur = timerGet(); const out = h('span', { class: 't', text: '00:00:00' });
-  const mine = S.tasks.filter(t => t.status !== 'done');
-  const sel = h('select', { class: 'sm', 'aria-label': 'タスク' }, mine.map(t => h('option', { value: t.id, text: t.title })));
-  if (cur) sel.value = cur.taskId;
-  const upd = () => { const c = timerGet(); const s = c ? Math.floor((Date.now() - c.start) / 1000) : 0; out.textContent = pad(Math.floor(s / 3600)) + ':' + pad(Math.floor(s % 3600 / 60)) + ':' + pad(s % 60); };
-  clearInterval(tick); upd(); if (cur) tick = setInterval(upd, 1000);
-  const btn = h('button', { class: 'btn btn-primary btn-sm', type: 'button' }, cur ? '終了して記録する' : '作業を始める');
-  btn.addEventListener('click', () => {
-    const c = timerGet();
-    if (!c) { if (!sel.value) return toast('先に、担当タスクを用意してください'); timerSet({ taskId: sel.value, start: Date.now() }); return draw(); }
-    const s = new Date(c.start), e = new Date(); timerSet(null); clearInterval(tick);
-    const sameDay = dstr(s) === dstr(e);
-    draft = { taskId: c.taskId, date: dstr(s), start: pad(s.getHours()) + ':' + pad(s.getMinutes()), end: sameDay ? pad(e.getHours()) + ':' + pad(e.getMinutes()) : '23:59', breakMin: 0 };
-    tab = 'logs'; draw(); toast('時間を入れました。内容を確認して、記録してください');
-  });
-  return h('div', { class: 'card timer' }, h('div', null, h('small', { class: 'muted', text: '作業タイマー（開始と終了で、時間を自動で入れます）' }), h('div', null, out)), h('div', { class: 'stack', style: 'grid-auto-flow:column;align-items:center' }, cur ? h('span', { class: 'mini', text: (taskOf(cur.taskId) || {}).title || '' }) : sel, btn));
+async function flush() {
+  if (!me || !user) return; const add = Math.floor(acc); if (add < 1) return;
+  const d = today(), id = user.uid + '_' + d, tm = S.time.find(x => x.id === id), sec = (tm ? tm.sec : 0) + add;
+  try {
+    if (tm) await F.updateDoc(F.doc(db, 'staff_time', id), { sec, updatedAt: F.serverTimestamp() });
+    else await F.setDoc(F.doc(db, 'staff_time', id), { uid: user.uid, date: d, sec, updatedAt: F.serverTimestamp() });
+    if (tm) tm.sec = sec; else S.time.push({ id, uid: user.uid, date: d, sec });
+    acc -= add;
+  } catch (e) { /* 通信できないときは、次の機会にまとめて送る */ }
+}
+function startTracking() {
+  if (flushTimer) return; flushTimer = setInterval(() => { flush().then(paintLive); }, 30000);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) flush(); }); window.addEventListener('pagehide', () => { flush(); });
+  setInterval(paintLive, 2000);
 }
 
 /* ---------- 画面 ---------- */
 function draw() {
-  clearInterval(tick);
-  const bar_ = h('div', { class: 'tabs', role: 'tablist' }, tabs().map(([k, l]) => k === '|' ? h('span', { class: 'sepv' }) : h('button', { role: 'tab', 'aria-selected': String(tab === k), onclick: () => { tab = k; draw(); } }, l + (k === 'review' ? pendBadge() : ''))));
+  const bar_ = h('div', { class: 'tabs', role: 'tablist' }, tabs().map(([k, l]) => k === '|' ? h('span', { class: 'sepv' }) : h('button', { role: 'tab', 'aria-selected': String(tab === k), onclick: async () => { await flush(); tab = k; draw(); } }, l + (k === 'review' && pendCount() ? '（' + pendCount() + '）' : ''))));
   const body = h('div', { class: 'panel' });
-  ({ home: pHome, tasks: pTasks, logs: pLogs, pay: pPay, review: pReview, people: pPeople, atasks: pATasks, progress: pProgress, payroll: pPayroll })[tab](body);
-  view.replaceChildren(
-    h('div', null, h('p', { class: 'eyebrow' }, h('span', { class: 'hex', style: 'background:var(--blue)' }), isOfficial && !me ? '運営（開発者）' : 'スタッフ'), h('h1', { style: 'font-size:24px', text: me ? me.name + ' さん' : 'スタッフ管理' })),
-    bar_, body);
+  ({ home: pHome, entry: pEntry, pay: pPay, review: pReview, people: pPeople, progress: pProgress, time: pTime, payroll: pPayroll })[tab](body);
+  view.replaceChildren(h('div', null, h('p', { class: 'eyebrow' }, h('span', { class: 'hex', style: 'background:var(--blue)' }), isOfficial && !me ? '開発者' : 'スタッフ'), h('h1', { style: 'font-size:24px', text: me ? me.name + ' さん' : 'スタッフ管理' })), bar_, body);
+  paintLive();
 }
-const pendBadge = () => { const n = S.logs.filter(l => l.state === 'pending').length; return n ? '（' + n + '）' : ''; };
-const monthPicker = () => h('input', { type: 'month', class: 'sm', value: month, 'aria-label': '月', onchange: (e) => { if (e.target.value) { month = e.target.value; draw(); } } });
-const empty = (t) => h('div', { class: 'empty', text: t });
+function liveBadge() { liveEl = h('div', { class: 'live' }); return liveEl; }
 
-/* スタッフ：ホーム */
+/* スタッフ：ホーム（担当・進捗・時間） */
 function pHome(b) {
-  const approved = sumMin(logsOf(me.id, month, 'approved')), pend = sumMin(logsOf(me.id, month, 'pending'));
-  const done = S.tasks.filter(t => t.status === 'done').length, all = S.tasks.length;
-  const po = S.payouts.find(p => p.id === month + '_' + me.id);
-  b.append(timerWidget(),
-    h('div', { class: 'card' }, h('div', { class: 'r1', style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, h('b', { text: '今月のようす' }), monthPicker()),
-      h('div', { class: 'kpis', style: 'margin-top:12px' },
-        h('div', { class: 'kpi' }, h('small', { text: '承認済みの時間' }), h('b', { text: hdec(approved) })),
-        h('div', { class: 'kpi' }, h('small', { text: '承認待ちの時間' }), h('b', { text: hdec(pend) })),
-        h('div', { class: 'kpi' }, h('small', { text: 'タスク完了' }), h('b', { text: done + ' / ' + all })),
-        h('div', { class: 'kpi' }, h('small', { text: po ? '確定した給与' : '見込み（未確定）' }), h('b', { text: yen(po ? po.amount : approved / 60 * (me.rate || 0)) }))),
-      h('p', { class: 'small muted', style: 'margin-top:12px', text: '承認待ちの時間は、運営が確認するまで、時間にも給与にも入りません。見込みは「承認済みの時間×時給」の目安で、確定額とは違うことがあります。' })),
-    h('div', { class: 'card' }, h('b', { text: '全体の進み具合' }), barDual(S.tasks.reduce((a, t) => a + taskStats(t).done, 0), S.tasks.reduce((a, t) => a + taskStats(t).pend, 0), S.tasks.reduce((a, t) => a + (t.estimateMin || 0), 0)), h('p', { class: 'mini', style: 'margin-top:6px', text: '濃い色＝承認済み、薄い色＝承認待ち（見積の時間に対する割合）' })),
-    S.tasks.some(t => dueInfo(t) && dueInfo(t).bad) ? h('div', { class: 'notice notice-warn' }, '期限が近い・過ぎているタスク：', S.tasks.filter(t => dueInfo(t) && dueInfo(t).bad).map(t => t.title + '（' + dueInfo(t).text + '）').join('、')) : null);
+  b.append(h('div', { class: 'card stack' }, liveBadge(), h('div', { class: 'kpis' },
+    h('div', { class: 'kpi' }, h('small', { text: '今日の入力時間' }), h('b', { text: hms(mySecToday()) })),
+    h('div', { class: 'kpi' }, h('small', { text: '合計の入力時間' }), h('b', { text: hms(secOf(me.id)) })),
+    h('div', { class: 'kpi' }, h('small', { text: '担当の語数' }), h('b', { text: wordsOf(me) + '語' })),
+    h('div', { class: 'kpi' }, h('small', { text: '承認済み' }), h('b', { text: entriesIn(me.id, null, 'approved').length + '件' }))),
+    h('p', { class: 'small muted', text: '入力時間は、「データ入力」で文字を打っている間だけ集計されます。8秒以上手が止まると、その間は数えません。' })));
+  const mySets = SET_KEYS.filter(k => rangeOf(me, k));
+  if (!mySets.length) return b.append(h('div', { class: 'notice notice-info', text: 'まだ担当の範囲が決まっていません。開発者が割り振ると、ここに出ます。' }));
+  b.append(h('div', { class: 'card' }, h('b', { text: 'わたしの進捗' }), mySets.map(k => { const r = rangeOf(me, k), tot = r.b - r.a + 1, ap = inRangeCount(me.id, k, 'approved'), pe = inRangeCount(me.id, k, 'pending'), rj = inRangeCount(me.id, k, 'rejected');
+    return h('div', { style: 'margin-top:12px' }, h('div', { class: 'mini', text: SETS[k].label + '　' + r.a + '〜' + r.b + '番（' + tot + '語）　承認済み ' + ap + ' ／ 承認待ち ' + pe + (rj ? ' ／ 差し戻し ' + rj : '') + '　（入力済み ' + pct(ap + pe, tot) + '%）' }), barDual(ap, pe, tot)); }),
+    h('p', { class: 'mini', style: 'margin-top:10px', text: '濃い色＝承認済み、薄い色＝承認待ち' })));
 }
-/* スタッフ：担当タスク */
-function pTasks(b) {
-  if (!S.tasks.length) return b.append(empty('担当のタスクは、まだありません。'));
-  [...S.tasks].sort((a, c) => (a.status === 'done') - (c.status === 'done') || String(a.due || '9').localeCompare(String(c.due || '9'))).forEach(t => {
-    const st = taskStats(t), di = dueInfo(t);
-    const setS = async (s) => { try { await F.updateDoc(F.doc(db, 'staff_tasks', t.id), { status: s, updatedAt: F.serverTimestamp() }); t.status = s; draw(); } catch (e) { toast(msgOf(e)); } };
-    b.append(h('div', { class: 'row' },
-      h('div', { class: 'r1' }, h('span', { class: 'nm', text: t.title }), chip(t.status)),
-      t.detail ? h('div', { class: 'kv', text: t.detail }) : null,
-      h('div', { class: 'mini', text: '見積 ' + (t.estimateMin ? hm(t.estimateMin) : '未設定') + '　／　承認済み ' + hm(st.done) + (st.pend ? '　＋承認待ち ' + hm(st.pend) : '') + (t.due ? '　／　期限 ' + t.due : '') }),
-      di ? h('div', { class: 'mini', style: di.bad ? 'color:var(--err);font-weight:700' : '', text: di.text }) : null,
-      t.estimateMin ? barDual(st.done, st.pend, t.estimateMin) : null,
-      h('div', { class: 'acts' }, ['todo', 'doing', 'done'].filter(s => s !== t.status).map(s => h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => setS(s) }, stLabel[s] + 'にする')))));
-  });
-}
-/* 勤務記録の入力フォーム（新規・編集の両方） */
-function logForm(init, onDone) {
-  const open = S.tasks.filter(t => t.status !== 'done' || (init && init.taskId === t.id));
-  const sel = h('select', null, open.map(t => h('option', { value: t.id, text: t.title })));
-  const date = h('input', { type: 'date', value: init.date || today(), max: today() });
-  const st = h('input', { type: 'time', value: init.start || '' }), en = h('input', { type: 'time', value: init.end || '' });
-  const br = h('input', { type: 'number', min: '0', max: '600', value: String(init.breakMin || 0), inputmode: 'numeric' });
-  const note = h('input', { type: 'text', maxlength: '200', value: init.note || '', placeholder: '何をしたか（短くてOK）' });
-  const calc = h('div', { class: 'calc', 'aria-live': 'polite' }), err = h('div', { class: 'notice notice-err', hidden: true, role: 'alert' });
-  if (init.taskId) sel.value = init.taskId;
-  const minutes = () => { const a = toMin(st.value), c = toMin(en.value); if (a == null || c == null) return null; return c - a - (parseInt(br.value) || 0); };
-  const upd = () => { const m = minutes(); calc.textContent = m == null ? '開始と終了を入れると、時間を自動で計算します' : m > 0 ? '作業時間：' + hm(m) + '（' + hdec(m) + '）' : '終了が開始より後になるようにしてください'; };
-  [st, en, br].forEach(x => x.addEventListener('input', upd)); upd();
-  const btn = h('button', { class: 'btn btn-primary', type: 'button' }, init.id ? '変更を保存（承認待ちに戻ります）' : '記録する（承認待ちになります）');
-  btn.addEventListener('click', async () => {
-    err.hidden = true; const m = minutes(); const show = (t) => { err.hidden = false; err.textContent = t; };
-    if (!sel.value) return show('タスクを選んでください。');
-    if (!date.value || date.value > today()) return show('日付は、今日までの日付にしてください。');
-    if (m == null || m < 1 || m > 720) return show('時間は、1分〜12時間の間にしてください。');
+/* スタッフ：データ入力 */
+function pEntry(b) {
+  const mySets = SET_KEYS.filter(k => rangeOf(me, k));
+  if (!mySets.length) return b.append(empty('担当の範囲が、まだ決まっていません。開発者が割り振ると、入力できるようになります。'));
+  if (!cur.book || !mySets.includes(cur.book)) { cur.book = mySets[0]; cur.n = rangeOf(me, cur.book).a; }
+  const r = rangeOf(me, cur.book), set = SETS[cur.book];
+  if (cur.n < r.a || cur.n > r.b) cur.n = r.a;
+  const entry = S.entries[eid(cur.book, cur.n)], mine = entry && entry.uid === user.uid ? entry : null;
+  const stOf = (n) => { const e = S.entries[eid(cur.book, n)]; return e && e.uid === user.uid ? e.state : ''; };
+  const nextEmpty = (from) => { for (let n = from; n <= r.b; n++) if (!stOf(n) || stOf(n) === 'rejected') return n; for (let n = r.a; n < from; n++) if (!stOf(n) || stOf(n) === 'rejected') return n; return null; };
+  const go = (n) => { cur.n = Math.max(r.a, Math.min(r.b, n)); draw(); };
+  const setSel = h('select', { class: 'sm', onchange: (e) => { cur.book = e.target.value; cur.n = rangeOf(me, cur.book).a; const nx = nextEmpty(cur.n); if (nx) cur.n = nx; draw(); } }, mySets.map(k => h('option', { value: k, text: SETS[k].label })));
+  setSel.value = cur.book;
+  const numIn = h('input', { type: 'number', class: 'sm', style: 'width:96px', min: String(r.a), max: String(r.b), value: String(cur.n), inputmode: 'numeric', 'aria-label': '番号', onchange: (e) => go(parseInt(e.target.value) || r.a) });
+  const w = set.vocab ? (V[cur.book] || []).find(x => x.n === cur.n) : null;
+  const locked = mine && mine.state === 'approved';
+  const sx = h('input', { type: 'text', maxlength: '200', value: mine ? mine.s : '', placeholder: cur.book === 'SCR' ? 'I have been studying English for three years.' : (cur.book === 'KOBUN' ? '例：____を見て、いみじう笑ふ。' : 'The ____ of boys to girls is two to one.'), disabled: locked });
+  const tx = h('input', { type: 'text', maxlength: '120', value: mine ? (mine.t || '') : '', placeholder: cur.book === 'KOBUN' ? '現代語訳' : '日本語訳', disabled: locked });
+  const ex = h('input', { type: 'text', maxlength: '60', value: mine ? (mine.extra || '') : '', placeholder: 'ダミー語（任意・スペース区切り）', disabled: locked });
+  [sx, tx, ex].forEach(trackTyping);
+  const err = h('div', { class: 'notice notice-err', hidden: true, role: 'alert' });
+  const prev = h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' });
+  const upd = () => { if (cur.book !== 'SCR') return; prev.replaceChildren(); const ws = sx.value.trim().split(/\s+/).filter(Boolean).concat(ex.value.trim().split(/\s+/).filter(Boolean)); for (let i = ws.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ws[i], ws[j]] = [ws[j], ws[i]]; } ws.forEach(x => prev.append(h('span', { class: 'st st-todo', text: x }))); };
+  sx.addEventListener('input', upd); ex.addEventListener('input', upd); upd();
+  const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: locked }, '入力して、次へ（承認待ちになります）');
+  const submit = async () => {
+    err.hidden = true; const fail = (t) => { err.hidden = false; err.textContent = t; };
+    let s = sx.value.trim().replace(/\s+/g, ' '); const t = tx.value.trim(), extra = ex.value.trim();
+    if (cur.book === 'SCR') { const n = s.split(' ').filter(Boolean).length; if (n < 3 || n > 20) return fail('英文は3〜20語にしてください（いまは' + n + '語）'); }
+    else {
+      if (s.indexOf('____') < 0 && w && /^[A-Za-z][A-Za-z '’\-]*$/.test(w.w)) { const re = new RegExp('\\b' + w.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'); if (re.test(s)) s = s.replace(re, '____'); }
+      if (s.indexOf('____') < 0) return fail('空所（____ アンダースコア4つ）がありません。単語のところを ____ にしてください。');
+    }
+    if (s.length < 5 || s.length > 200) return fail('文は5〜200文字にしてください');
+    if (!t) return fail('日本語訳（古文は現代語訳）も入れてください');
     btn.disabled = true;
     try {
-      const base = { date: date.value, start: st.value, end: en.value, breakMin: parseInt(br.value) || 0, minutes: m, note: note.value.trim().slice(0, 200) };
-      if (init.id) { await F.updateDoc(F.doc(db, 'staff_logs', init.id), { ...base, state: 'pending', updatedAt: F.serverTimestamp() }); Object.assign(S.logs.find(l => l.id === init.id), base, { state: 'pending' }); }
-      else { const ref = await F.addDoc(F.collection(db, 'staff_logs'), { ...base, uid: user.uid, taskId: sel.value, state: 'pending', createdAt: F.serverTimestamp() }); S.logs.push({ id: ref.id, ...base, uid: user.uid, taskId: sel.value, state: 'pending' }); }
-      toast('記録しました。運営が確認するまで、承認待ちです'); onDone();
-    } catch (e) { btn.disabled = false; show(msgOf(e)); }
-  });
-  return h('div', { class: 'card stack' }, h('b', { text: init.id ? '記録を直す' : '勤務を記録する' }),
-    h('div', { class: 'grid2' }, lab('タスク', sel), lab('日付', date)),
-    h('div', { class: 'grid2' }, lab('開始', st), lab('終了', en)),
-    h('div', { class: 'grid2' }, lab('休憩（分）', br), lab('メモ', note)), calc, err, btn);
-}
-function pLogs(b) {
-  if (!S.tasks.length) return b.append(empty('担当のタスクがないため、まだ記録できません。'));
-  b.append(timerWidget(), logForm(draft || {}, () => { draft = null; draw(); }));
-  const list = logsOf(me.id, month).sort((a, c) => (c.date + c.start).localeCompare(a.date + a.start));
-  b.append(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, h('b', { text: '記録の一覧' }), monthPicker()));
-  if (!list.length) return b.append(empty('この月の記録は、まだありません。'));
-  list.forEach(l => {
-    const edit = () => { const f = logForm(l, () => draw()); row.replaceWith(f); };
-    const del = async () => { if (!confirm('この記録を削除します。')) return; try { await F.deleteDoc(F.doc(db, 'staff_logs', l.id)); S.logs = S.logs.filter(x => x.id !== l.id); draw(); } catch (e) { toast(msgOf(e)); } };
-    const row = h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: l.date + '　' + l.start + '〜' + l.end }), chip(l.state)),
-      h('div', { class: 'kv', text: ((taskOf(l.taskId) || {}).title || '（タスク不明）') + '　／　' + hm(l.minutes) + (l.breakMin ? '（休憩' + l.breakMin + '分を除く）' : '') }),
-      l.note ? h('div', { class: 'mini', text: l.note }) : null,
-      l.state === 'rejected' && l.reason ? h('div', { class: 'notice notice-err', text: '差し戻しの理由：' + l.reason }) : null,
-      l.state !== 'approved' ? h('div', { class: 'acts' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: edit }, l.state === 'rejected' ? '直して出し直す' : '直す'), h('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: del }, '削除')) : null);
-    b.append(row);
-  });
+      const id = eid(cur.book, cur.n), base = { s, t }; if (extra) base.extra = extra;
+      if (mine) { await F.setDoc(F.doc(db, 'staff_entries', id), { ...base, extra: extra || '', state: 'pending', updatedAt: F.serverTimestamp() }, { merge: true }); Object.assign(S.entries[id], base, { extra: extra || '', state: 'pending' }); }
+      else { const d = { uid: user.uid, book: cur.book, n: cur.n, ...base, state: 'pending', createdAt: F.serverTimestamp() }; await F.setDoc(F.doc(db, 'staff_entries', id), d); S.entries[id] = { id, ...d }; }
+      await flush(); toast('入力しました。開発者が確認すると、アプリに反映されます');
+      const nx = nextEmpty(cur.n + 1); if (nx) cur.n = nx; draw();
+    } catch (e) { btn.disabled = false; fail(msgOf(e)); }
+  };
+  btn.addEventListener('click', submit);
+  [sx, tx, ex].forEach(x => x.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(); }));
+  const grid = h('div', { class: 'ngrid' }); for (let n = r.a; n <= r.b; n++) grid.append(h('button', { type: 'button', class: stOf(n) + (n === cur.n ? ' cur' : ''), onclick: () => go(n), 'aria-label': n + '番', text: String(n) }));
+  b.append(liveBadge(),
+    h('div', { class: 'notice notice-warn', text: '市販の単語帳・問題集の例文や問題文は、そのまま写さないでください。自分で作った文を入力してください。入力は「承認待ち」になり、開発者が確認してOKを押すと、アプリに反映されます。' }),
+    h('div', { class: 'card stack' },
+      h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, setSel, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n - 1) }, '← 前'), numIn, h('span', { class: 'mini', text: '/ ' + r.a + '〜' + r.b }), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n + 1) }, '次 →'), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { const nx = nextEmpty(cur.n + 1); nx ? go(nx) : toast('未入力の番号は、ありません'); } }, '次の未入力へ')),
+      mine ? h('div', { style: 'display:flex;gap:8px;align-items:center' }, chip(mine.state), mine.state === 'rejected' && mine.reason ? h('span', { class: 'mini', style: 'color:var(--err);font-weight:700', text: '差し戻しの理由：' + mine.reason }) : null, locked ? h('span', { class: 'mini', text: '承認済みのため、直せません' }) : null) : null,
+      set.vocab ? h('div', { class: 'notice notice-info', text: w ? ('単語：' + w.w + '　意味：' + w.m) : (V[cur.book] ? 'この番号の単語は見つかりません' : '（単語帳を読み込めないため、単語は表示されません）') }) : null,
+      h('b', { text: set.label + '　' + cur.n + '番' }),
+      lab(cur.book === 'SCR' ? '英文（正しい語順）' : '例文（空所は ____ ）', sx), lab(cur.book === 'KOBUN' ? '現代語訳' : '日本語訳', tx),
+      cur.book === 'SCR' ? [lab('ダミー語（任意）', ex), h('div', { class: 'mini', text: '生徒には、下のようにバラバラで出ます（見本）' }), prev] : null,
+      err, btn, h('p', { class: 'mini', text: 'Ctrl（⌘）＋Enter でも入力できます。' })),
+    h('div', { class: 'card' }, h('b', { text: '番号の一覧（担当の範囲）' }), h('p', { class: 'mini', style: 'margin:4px 0 10px', text: '灰色＝未入力　黄＝承認待ち　緑＝承認済み　赤＝差し戻し' }), grid));
 }
 function pPay(b) {
-  b.append(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, h('b', { text: '給与' }), monthPicker()));
-  const ap = sumMin(logsOf(me.id, month, 'approved')), po = S.payouts.find(p => p.id === month + '_' + me.id);
-  b.append(h('div', { class: 'card stack' },
-    h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('small', { text: '承認済みの時間' }), h('b', { text: hdec(ap) })), h('div', { class: 'kpi' }, h('small', { text: '時給' }), h('b', { text: yen(me.rate || 0) })), h('div', { class: 'kpi', style: 'grid-column:span 2' }, h('small', { text: po ? '確定した給与（運営が確認済み）' : '確定前' }), h('b', { text: po ? yen(po.amount) : '—' }))),
-    po ? h('p', { class: 'small muted', text: '計算方法：' + (po.mode === 'pool' ? '総額を、承認済みの時間の比で配分' : '承認済みの時間×時給') + '　／　対象 ' + hm(po.minutes) }) : h('p', { class: 'small muted', text: 'この月の給与は、運営が確認して確定すると、ここに表示されます。それまでの金額は、目安（承認済み×時給＝' + yen(ap / 60 * (me.rate || 0)) + '）です。' })));
-  const all = S.payouts.filter(p => p.uid === me.id).sort((a, c) => c.period.localeCompare(a.period));
-  if (all.length) b.append(h('div', { class: 'card' }, h('b', { text: '確定済みの履歴' }), h('div', { class: 'scroll' }, h('table', { class: 'pay' }, h('tr', null, h('th', { text: '月' }), h('th', { text: '時間' }), h('th', { text: '金額' })), all.map(p => h('tr', null, h('td', { text: p.period }), h('td', { text: hdec(p.minutes) }), h('td', { text: yen(p.amount) })))))));
+  const po = S.payouts.find(p => p.uid === me.id);
+  b.append(h('div', { class: 'card stack' }, h('b', { text: '分配' }),
+    po ? h('div', { class: 'kpis' }, h('div', { class: 'kpi', style: 'grid-column:span 2' }, h('small', { text: '確定した金額' }), h('b', { text: yen(po.amount) })), h('div', { class: 'kpi' }, h('small', { text: '入力時間' }), h('b', { text: hms(po.sec) })), h('div', { class: 'kpi' }, h('small', { text: '担当の語数' }), h('b', { text: po.words + '語' })))
+      : h('p', { class: 'muted', text: '分配は、まだ確定していません。開発者が、入力時間と担当の語数をもとに確定すると、ここに金額が出ます。' }),
+    h('p', { class: 'small muted', text: '金額は、開発者が決めた総額を、入力時間と担当の語数の割合で分けたものです。' })));
 }
 
-/* 運営：承認待ち */
-function pReview(b) {
-  const list = S.logs.filter(l => l.state === 'pending').sort((a, c) => (a.date + a.start).localeCompare(c.date + c.start));
-  if (!list.length) return b.append(empty('承認待ちの記録は、ありません。'));
-  const set = async (l, state, reason) => { await F.updateDoc(F.doc(db, 'staff_logs', l.id), { state, reason: reason || '', reviewedAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() }); l.state = state; l.reason = reason || ''; };
-  const byStaff = {}; list.forEach(l => (byStaff[l.uid] = byStaff[l.uid] || []).push(l));
-  b.append(h('div', { class: 'notice notice-info', text: '承認した記録だけが、時間・進捗・給与に入ります。差し戻すと、理由つきでスタッフに戻り、直して出し直せます。' }));
-  Object.entries(byStaff).forEach(([uid, arr]) => {
-    b.append(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:6px' }, h('b', { text: nameOf(uid) + '（' + arr.length + '件・' + hm(sumMin(arr)) + '）' }),
-      h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: async () => { if (!confirm(nameOf(uid) + ' の ' + arr.length + ' 件を、まとめて承認します。')) return; try { for (const l of arr) await set(l, 'approved'); toast('承認しました'); draw(); } catch (e) { toast(msgOf(e)); draw(); } } }, 'この人の分をまとめて承認')));
-    arr.forEach(l => b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: l.date + '　' + l.start + '〜' + l.end }), h('span', { class: 'calc', text: hm(l.minutes) })),
-      h('div', { class: 'kv', text: ((taskOf(l.taskId) || {}).title || '（タスク不明）') + (l.breakMin ? '　／　休憩' + l.breakMin + '分' : '') }), l.note ? h('div', { class: 'mini', text: l.note }) : null,
-      h('div', { class: 'acts' },
-        h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: async () => { try { await set(l, 'approved'); draw(); } catch (e) { toast(msgOf(e)); } } }, '承認'),
-        h('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: async () => { const r = prompt('差し戻しの理由（スタッフに表示されます）', ''); if (r === null) return; try { await set(l, 'rejected', r.trim().slice(0, 200)); draw(); } catch (e) { toast(msgOf(e)); } } }, '差し戻す')))));
+/* ---------- 開発者：確認して反映 ---------- */
+const BOOK_KEYS = ['T1900', 'T1200', 'KOBUN'];
+function liveSize(o) { const j = JSON.stringify(o); if (j.length > 950000) throw new Error('データが大きすぎます（約1MBが上限）'); return j; }
+/* 承認済みの内容を、アプリが読む「限定データ」へ書き出す（承認と同時に自動で行う） */
+async function syncLive(books) {
+  const bt = F.writeBatch(db); const all = Object.values(S.entries).filter(e => e.state === 'approved');
+  [...new Set(books)].forEach(book => {
+    if (BOOK_KEYS.includes(book)) { const o = {}; all.filter(e => e.book === book).forEach(e => o[e.n] = { s: e.s, t: e.t || '' }); bt.set(F.doc(db, 'protected_vocab', 'ex_' + book), { json: liveSize(o), count: Object.keys(o).length, updatedAt: F.serverTimestamp() }); }
+    else if (book === 'SCR') { for (let c = 0; c < 3; c++) { const lo = c * 500 + 1, hi = lo + 499; const arr = all.filter(e => e.book === 'SCR' && e.n >= lo && e.n <= hi).sort((a, z) => a.n - z.n).map(e => ({ n: e.n, s: e.s, t: e.t || '', x: e.extra || '' })); bt.set(F.doc(db, 'protected_vocab', 'sc_' + (c + 1)), { json: liveSize(arr), count: arr.length, updatedAt: F.serverTimestamp() }); } }
   });
+  await bt.commit();
 }
-/* 運営：スタッフ */
+async function decide(list, state, reason) {
+  for (const e of list) { await F.updateDoc(F.doc(db, 'staff_entries', e.id), { state, reason: reason || '', updatedAt: F.serverTimestamp() }); e.state = state; e.reason = reason || ''; }
+  if (state === 'approved') await syncLive(list.map(e => e.book));
+}
+const entryTitle = (e) => SETS[e.book].label + ' ' + e.n + '番' + (SETS[e.book].vocab && (V[e.book] || []).find(x => x.n === e.n) ? '（' + (V[e.book] || []).find(x => x.n === e.n).w + '）' : '');
+function pReview(b) {
+  const list = entriesIn(null, null, 'pending').sort((a, z) => a.book.localeCompare(z.book) || a.n - z.n);
+  b.append(h('div', { class: 'notice notice-info', text: 'OKを押すと、その内容が自動でアプリ（限定データ）に反映されます。差し戻すと、理由つきでスタッフに戻ります。' }));
+  if (!list.length) return b.append(empty('確認待ちの入力は、ありません。'));
+  const run = async (arr, state, reason, msg) => { try { await decide(arr, state, reason); toast(msg); } catch (e) { toast(msgOf(e) + '（承認は保存済みで、反映だけ失敗した可能性があります。「進捗」の「反映をやり直す」を押してください）'); } draw(); };
+  b.append(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, h('b', { text: '確認待ち ' + list.length + ' 件' }), h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => { if (confirm(list.length + ' 件を、まとめてOKにして、アプリに反映します。')) run(list, 'approved', '', 'OKにして、アプリに反映しました'); } }, '表示中をすべてOK')));
+  list.slice(0, 100).forEach(e => b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: entryTitle(e) }), h('span', { class: 'mini', text: staffName(e.uid) })),
+    h('div', { class: 'kv', text: e.s }), h('div', { class: 'mini', text: (e.t || '') + (e.extra ? '　／　ダミー語：' + e.extra : '') }),
+    h('div', { class: 'acts' }, h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => run([e], 'approved', '', 'OKにして、アプリに反映しました') }, 'OK（反映する）'),
+      h('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: () => { const r = prompt('差し戻しの理由（スタッフに表示されます）', ''); if (r !== null) run([e], 'rejected', r.trim().slice(0, 200), '差し戻しました'); } }, '差し戻す')))));
+  if (list.length > 100) b.append(h('p', { class: 'mini', text: '先頭の100件だけ表示しています。OKにすると、残りが出ます。' }));
+}
+/* 開発者：スタッフ・担当 */
 function pPeople(b) {
-  const id = h('input', { type: 'text', placeholder: '本人が画面に出るIDを貼り付け', autocomplete: 'off', spellcheck: 'false' }), nm = h('input', { type: 'text', maxlength: '20', placeholder: '表示名' });
-  const role = h('input', { type: 'text', maxlength: '30', placeholder: '役割（例：問題作成）' }), rate = h('input', { type: 'number', min: '0', max: '100000', value: '0', inputmode: 'numeric' });
-  const err = h('div', { class: 'notice notice-err', hidden: true });
-  const add = h('button', { class: 'btn btn-primary', type: 'button' }, 'スタッフに任命する');
-  add.addEventListener('click', async () => {
-    err.hidden = true; const uid = id.value.trim(); const show = (t) => { err.hidden = false; err.textContent = t; };
-    if (!/^[A-Za-z0-9]{20,40}$/.test(uid)) return show('IDの形式が違います。本人の画面に出ているIDを、そのまま貼り付けてください。');
-    if (!nm.value.trim()) return show('表示名を入れてください。');
-    const data = { name: nm.value.trim().slice(0, 20), role: role.value.trim().slice(0, 30), rate: Math.max(0, Math.min(100000, parseInt(rate.value) || 0)), active: true, createdAt: F.serverTimestamp() };
-    try { await F.setDoc(F.doc(db, 'staff', uid), data); toast('任命しました'); await load(); } catch (e) { show(msgOf(e)); }
-  });
-  b.append(h('div', { class: 'card stack' }, h('b', { text: 'スタッフを任命する' }), h('p', { class: 'small muted', text: '任命したいアカウントで、このページを開いてもらうと、本人のIDが表示されます。そのIDを受け取って、ここに貼り付けます。' }),
-    lab('ID', id), h('div', { class: 'grid2' }, lab('表示名', nm), lab('役割', role)), lab('時給（円）', rate), err, add));
+  b.append(h('div', { class: 'notice notice-info', text: 'スタッフの任命は、アプリの開発者モード →「ユーザー・公式マーク」の一覧にある「スタッフにする」ボタンで行います。ここでは、任命された人の担当範囲を割り振ります。' }));
   if (!S.staff.length) return b.append(empty('任命されたスタッフは、まだいません。'));
   S.staff.forEach(s => {
-    const r = h('input', { type: 'number', min: '0', max: '100000', value: String(s.rate || 0), class: 'sm', style: 'width:110px', inputmode: 'numeric', 'aria-label': '時給' });
-    const upd = async (patch, msg) => { try { await F.updateDoc(F.doc(db, 'staff', s.id), patch); Object.assign(s, patch); toast(msg); draw(); } catch (e) { toast(msgOf(e)); } };
+    const ins = {}; SET_KEYS.forEach(k => { const r = rangeOf(s, k); ins[k] = [h('input', { type: 'number', class: 'sm', style: 'width:84px', min: '1', max: String(SETS[k].total), value: r ? String(r.a) : '', placeholder: '最初', inputmode: 'numeric', 'aria-label': SETS[k].label + 'の最初' }), h('input', { type: 'number', class: 'sm', style: 'width:84px', min: '1', max: String(SETS[k].total), value: r ? String(r.b) : '', placeholder: '最後', inputmode: 'numeric', 'aria-label': SETS[k].label + 'の最後' })]; });
+    const save = async () => {
+      const ranges = {};
+      for (const k of SET_KEYS) { const a = parseInt(ins[k][0].value), z = parseInt(ins[k][1].value); if (!a && !z) continue; if (!(a >= 1 && z >= a && z <= SETS[k].total)) return toast(SETS[k].label + 'の範囲が正しくありません（1〜' + SETS[k].total + '、最初≦最後）'); ranges[k] = { a, b: z }; }
+      const clash = []; S.staff.filter(o => o.id !== s.id).forEach(o => Object.keys(ranges).forEach(k => { const r = rangeOf(o, k); if (r && !(ranges[k].b < r.a || ranges[k].a > r.b)) clash.push(o.name + 'さんの' + SETS[k].label); }));
+      if (clash.length && !confirm('他の人の担当と重なっています：' + clash.join('、') + '\nこのまま保存します。')) return;
+      try { await F.updateDoc(F.doc(db, 'staff', s.id), { ranges, updatedAt: F.serverTimestamp() }); s.ranges = ranges; toast('担当を保存しました'); draw(); } catch (e) { toast(msgOf(e)); }
+    };
     b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: s.name }), h('span', { class: 'st ' + (s.active ? 'st-approved' : 'st-todo'), text: s.active ? '任命中' : '解任済み' })),
-      h('div', { class: 'mini', text: (s.role || '役割なし') + '　／　ID ' + s.id }),
-      h('div', { class: 'acts' }, h('span', { class: 'mini', text: '時給' }), r, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => upd({ rate: Math.max(0, Math.min(100000, parseInt(r.value) || 0)) }, '時給を変更しました') }, '変更'),
-        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => upd({ active: !s.active }, s.active ? '解任しました（記録は残ります）' : '任命しました') }, s.active ? '解任する' : '任命し直す'))));
+      h('div', { class: 'mini', text: '担当の語数：' + wordsOf(s) + '語　／　合計の入力時間：' + hms(secOf(s.id)) }),
+      SET_KEYS.map(k => h('div', { class: 'acts' }, h('span', { class: 'mini', style: 'min-width:9em', text: SETS[k].label + '（全' + SETS[k].total + '）' }), ins[k][0], h('span', { class: 'mini', text: '〜' }), ins[k][1])),
+      h('div', { class: 'acts' }, h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: save }, '担当を保存'),
+        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { try { await F.updateDoc(F.doc(db, 'staff', s.id), { active: !s.active }); s.active = !s.active; toast(s.active ? '任命しました' : '解任しました（入力と時間の記録は残ります）'); draw(); } catch (e) { toast(msgOf(e)); } } }, s.active ? '解任する' : '任命し直す'))));
   });
 }
-/* 運営：タスク */
-function pATasks(b) {
-  const act = S.staff.filter(s => s.active);
-  const ti = h('input', { type: 'text', maxlength: '60', placeholder: 'タスク名' }), de = h('input', { type: 'text', maxlength: '300', placeholder: '内容（短くてOK）' });
-  const as = h('select', null, act.map(s => h('option', { value: s.id, text: s.name }))), es = h('input', { type: 'number', min: '0', max: '1000', step: '0.5', placeholder: '見積（時間）', inputmode: 'decimal' }), du = h('input', { type: 'date' });
-  const err = h('div', { class: 'notice notice-err', hidden: true });
-  const add = h('button', { class: 'btn btn-primary', type: 'button' }, 'タスクを割り当てる');
-  add.addEventListener('click', async () => {
-    err.hidden = true; const show = (t) => { err.hidden = false; err.textContent = t; };
-    if (!ti.value.trim()) return show('タスク名を入れてください。'); if (!as.value) return show('担当のスタッフを選んでください。');
-    try { await F.addDoc(F.collection(db, 'staff_tasks'), { title: ti.value.trim().slice(0, 60), detail: de.value.trim().slice(0, 300), assignee: as.value, estimateMin: Math.round((parseFloat(es.value) || 0) * 60), due: du.value || '', status: 'todo', createdAt: F.serverTimestamp(), updatedAt: F.serverTimestamp() }); toast('割り当てました'); await load(); } catch (e) { show(msgOf(e)); }
-  });
-  b.append(h('div', { class: 'card stack' }, h('b', { text: 'タスクを割り当てる' }), h('div', { class: 'grid2' }, lab('タスク名', ti), lab('担当', as)), lab('内容', de), h('div', { class: 'grid2' }, lab('見積（時間）', es), lab('期限', du)), err, add));
-  if (!S.tasks.length) return b.append(empty('タスクは、まだありません。'));
-  [...S.tasks].sort((a, c) => (a.status === 'done') - (c.status === 'done')).forEach(t => {
-    const st = taskStats(t), setS = async (s) => { try { await F.updateDoc(F.doc(db, 'staff_tasks', t.id), { status: s, updatedAt: F.serverTimestamp() }); t.status = s; draw(); } catch (e) { toast(msgOf(e)); } };
-    b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: t.title }), chip(t.status)),
-      h('div', { class: 'mini', text: '担当 ' + nameOf(t.assignee) + '　／　見積 ' + (t.estimateMin ? hm(t.estimateMin) : '未設定') + '　／　承認済み ' + hm(st.done) + (t.due ? '　／　期限 ' + t.due : '') }), t.detail ? h('div', { class: 'kv', text: t.detail }) : null,
-      t.estimateMin ? barDual(st.done, st.pend, t.estimateMin) : null,
-      h('div', { class: 'acts' }, ['todo', 'doing', 'done'].filter(s => s !== t.status).map(s => h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => setS(s) }, stLabel[s] + 'にする')),
-        h('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: async () => { if (!confirm('このタスクを削除します。記録は残ります。')) return; try { await F.deleteDoc(F.doc(db, 'staff_tasks', t.id)); S.tasks = S.tasks.filter(x => x.id !== t.id); draw(); } catch (e) { toast(msgOf(e)); } } }, '削除'))));
-  });
-}
-/* 運営：進捗 */
+/* 開発者：進捗 */
 function pProgress(b) {
-  b.append(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, h('b', { text: '全体の進捗' }), monthPicker()));
-  const est = S.tasks.reduce((a, t) => a + (t.estimateMin || 0), 0), st = S.tasks.reduce((a, t) => { const s = taskStats(t); a.d += s.done; a.p += s.pend; return a; }, { d: 0, p: 0 });
-  b.append(h('div', { class: 'card' }, h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('small', { text: 'タスク完了' }), h('b', { text: S.tasks.filter(t => t.status === 'done').length + ' / ' + S.tasks.length })), h('div', { class: 'kpi' }, h('small', { text: '承認済み（全期間）' }), h('b', { text: hdec(st.d) })), h('div', { class: 'kpi' }, h('small', { text: '承認待ち' }), h('b', { text: hdec(st.p) })), h('div', { class: 'kpi' }, h('small', { text: '見積合計' }), h('b', { text: hdec(est) }))), barDual(st.d, st.p, est)));
-  S.staff.filter(s => s.active || S.tasks.some(t => t.assignee === s.id)).forEach(s => {
-    const ts = S.tasks.filter(t => t.assignee === s.id), mm = sumMin(logsOf(s.id, month, 'approved')), pp = sumMin(logsOf(s.id, month, 'pending'));
-    const late = ts.filter(t => { const d = dueInfo(t); return d && d.bad && d.text.startsWith('期限切れ'); }).length;
-    b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: s.name }), h('span', { class: 'mini', text: (s.role || '') })),
-      h('div', { class: 'mini', text: 'タスク ' + ts.filter(t => t.status === 'done').length + ' / ' + ts.length + ' 完了' + (late ? '　／　期限切れ ' + late + '件' : '') + '　／　' + month + ' 承認済み ' + hm(mm) + (pp ? '・承認待ち ' + hm(pp) : '') }),
-      barDual(ts.reduce((a, t) => a + taskStats(t).done, 0), ts.reduce((a, t) => a + taskStats(t).pend, 0), ts.reduce((a, t) => a + (t.estimateMin || 0), 0)),
-      ts.map(t => h('div', { class: 'mini', text: '・' + t.title + '（' + stLabel[t.status] + '、' + hm(taskStats(t).done) + (t.estimateMin ? ' / ' + hm(t.estimateMin) : '') + '）' }))));
+  const all = Object.values(S.entries);
+  b.append(h('div', { class: 'card' }, h('b', { text: '全体の進捗' }), SET_KEYS.map(k => { const ap = all.filter(e => e.book === k && e.state === 'approved').length, pe = all.filter(e => e.book === k && e.state === 'pending').length, t = SETS[k].total;
+    return h('div', { style: 'margin-top:12px' }, h('div', { class: 'mini', text: SETS[k].label + '：承認済み ' + ap + ' ／ ' + t + '（' + pct(ap, t) + '%）' + (pe ? '　＋承認待ち ' + pe : '') }), barDual(ap, pe, t)); }),
+    (() => { const T = SET_KEYS.reduce((a, k) => a + SETS[k].total, 0), ap = all.filter(e => e.state === 'approved').length, pe = all.filter(e => e.state === 'pending').length; return h('div', { style: 'margin-top:16px' }, h('div', { class: 'mini', style: 'font-weight:700', text: '合計：承認済み ' + ap + ' ／ ' + T + '（' + pct(ap, T) + '%）' }), barDual(ap, pe, T)); })(),
+    h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { try { await syncLive(SET_KEYS); toast('承認済みの内容を、アプリに反映し直しました'); } catch (e) { toast(msgOf(e)); } } }, '反映をやり直す'), h('span', { class: 'mini', text: '　承認済みの内容を、もう一度アプリのデータに書き出します。' }))));
+  S.staff.forEach(s => {
+    const ws = wordsOf(s), ap = SET_KEYS.reduce((a, k) => a + inRangeCount(s.id, k, 'approved'), 0), pe = SET_KEYS.reduce((a, k) => a + inRangeCount(s.id, k, 'pending'), 0), rj = SET_KEYS.reduce((a, k) => a + inRangeCount(s.id, k, 'rejected'), 0);
+    b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: s.name }), h('span', { class: 'mini', text: s.active ? '' : '解任済み' })),
+      h('div', { class: 'mini', text: '担当 ' + ws + '語　／　承認済み ' + ap + '（' + pct(ap, ws) + '%）・承認待ち ' + pe + (rj ? '・差し戻し ' + rj : '') + '　／　入力時間 ' + hms(secOf(s.id)) }), barDual(ap, pe, ws),
+      SET_KEYS.filter(k => rangeOf(s, k)).map(k => { const r = rangeOf(s, k), t = r.b - r.a + 1, a2 = inRangeCount(s.id, k, 'approved'), p2 = inRangeCount(s.id, k, 'pending'); return h('div', { class: 'mini', text: '・' + SETS[k].label + ' ' + r.a + '〜' + r.b + '番：承認済み ' + a2 + ' ／ ' + t + (p2 ? '（承認待ち ' + p2 + '）' : '') }); })));
+  });
+  if (!S.staff.length) b.append(empty('スタッフが、まだいません。'));
+}
+/* 開発者：作業時間（全員ぶん） */
+function pTime(b) {
+  const total = S.time.reduce((a, t) => a + (t.sec || 0), 0);
+  b.append(h('div', { class: 'card' }, h('div', { class: 'kpis' }, h('div', { class: 'kpi' }, h('small', { text: '全員の合計' }), h('b', { text: hms(total) })), h('div', { class: 'kpi' }, h('small', { text: '今日' }), h('b', { text: hms(S.time.filter(t => t.date === today()).reduce((a, t) => a + t.sec, 0)) })), h('div', { class: 'kpi' }, h('small', { text: '入力した人数' }), h('b', { text: new Set(S.time.map(t => t.uid)).size + '人' }))),
+    h('p', { class: 'small muted', style: 'margin-top:10px', text: 'スタッフがデータ入力の欄で文字を打っている間だけの時間です（8秒以上止まると、その間は数えません）。' })));
+  const ids = [...new Set([...S.staff.map(s => s.id), ...S.time.map(t => t.uid)])];
+  ids.forEach(uid => {
+    const rows = S.time.filter(t => t.uid === uid).sort((a, z) => z.date.localeCompare(a.date));
+    b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: staffName(uid) }), h('span', { class: 'calc', text: hms(secOf(uid)) })),
+      rows.length ? h('div', { class: 'scroll' }, h('table', { class: 'pay' }, h('tr', null, h('th', { text: '日付' }), h('th', { text: '入力時間' })), rows.slice(0, 60).map(t => h('tr', null, h('td', { text: t.date }), h('td', { text: hms(t.sec) }))))) : h('div', { class: 'mini', text: 'まだ記録はありません' })));
   });
 }
-/* 運営：給与配分 */
+/* 開発者：分配（総額を、入力時間と担当の語数の割合で分ける） */
+function shares() {
+  const list = S.staff.filter(s => s.active && wordsOf(s) > 0), P = Math.max(0, parseInt(S.settings.pool) || 0), wT = Math.max(0, Math.min(100, parseInt(S.settings.wTime) || 0)) / 100;
+  const sumSec = list.reduce((a, s) => a + secOf(s.id), 0), sumW = list.reduce((a, s) => a + wordsOf(s), 0);
+  const rows = list.map(s => { const ts = sumSec > 0 ? secOf(s.id) / sumSec : 0, ws = sumW > 0 ? wordsOf(s) / sumW : 0; const sh = sumSec > 0 && sumW > 0 ? wT * ts + (1 - wT) * ws : (sumW > 0 ? ws : ts); return { s, sec: secOf(s.id), words: wordsOf(s), ts, ws, share: sh, amount: 0 }; });
+  const tot = rows.reduce((a, r) => a + r.share, 0) || 1; rows.forEach(r => r.share = r.share / tot);
+  const raw = rows.map(r => P * r.share); rows.forEach((r, i) => r.amount = Math.floor(raw[i]));
+  let rest = P - rows.reduce((a, r) => a + r.amount, 0); raw.map((v, i) => [v - Math.floor(v), i]).sort((a, z) => z[0] - a[0]).forEach(([, i]) => { if (rest > 0) { rows[i].amount++; rest--; } });
+  return { rows, P };
+}
 function pPayroll(b) {
-  const { rows, P, tot } = payRows(month), mode = S.settings.mode;
-  const poolIn = h('input', { type: 'number', min: '0', max: '10000000', value: String(P || ''), class: 'sm', style: 'width:130px', placeholder: '総額（円）', inputmode: 'numeric' });
-  const modeSel = h('select', { class: 'sm' }, h('option', { value: 'hourly', text: '時給計算（承認済み時間×時給）' }), h('option', { value: 'pool', text: '総額配分（総額を時間の比で配る）' })); modeSel.value = mode;
-  const saveSet = async () => {
-    const pools = Object.assign({}, S.settings.pools); const v = Math.max(0, parseInt(poolIn.value) || 0); if (v) pools[month] = v; else delete pools[month];
-    try { await F.setDoc(F.doc(db, 'staff_settings', 'main'), { mode: modeSel.value, pools }); S.settings = { mode: modeSel.value, pools }; toast('設定を保存しました'); draw(); } catch (e) { toast(msgOf(e)); }
-  };
-  b.append(h('div', { class: 'notice notice-warn', text: '注意：応援プロジェクトで集めた協力金は、サーバー・API代に使うと募集ページに書いています。協力金から給与を出すと、説明と食い違います。給与の財源は別にするか、募集ページの使い道の説明を変えてください。' }));
-  b.append(h('div', { class: 'card stack' }, h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, h('b', { text: '給与の配分' }), monthPicker()),
-    h('div', { class: 'acts', style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, modeSel, h('span', { class: 'mini', text: month + ' の総額' }), poolIn, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: saveSet }, '保存')),
-    rows.length ? h('div', { class: 'scroll' }, h('table', { class: 'pay' }, h('tr', null, ['名前', '承認済み', '承認待ち', '時給', '時給計算', '総額配分', '確定額'].map(t => h('th', { text: t }))),
-      rows.map(r => { const po = S.payouts.find(p => p.id === month + '_' + r.id); return h('tr', null, h('td', { text: r.name }), h('td', { text: hdec(r.min) }), h('td', { text: r.pend ? hdec(r.pend) : '—' }), h('td', { text: yen(r.rate) }), h('td', { text: yen(r.hourly) }), h('td', { text: P ? yen(r.pool) : '—' }), h('td', { text: po ? yen(po.amount) : '—', style: po ? 'font-weight:800' : '' })); }),
-      h('tr', null, h('td', { text: '合計', style: 'font-weight:800' }), h('td', { text: hdec(tot) }), h('td', { text: '' }), h('td', { text: '' }), h('td', { text: yen(rows.reduce((a, r) => a + r.hourly, 0)) }), h('td', { text: P ? yen(rows.reduce((a, r) => a + r.pool, 0)) : '—' }), h('td', { text: yen(S.payouts.filter(p => p.period === month).reduce((a, p) => a + p.amount, 0)) })))) : empty('この月の記録は、まだありません。'),
-    mode === 'pool' && !P && rows.length ? h('div', { class: 'notice notice-err', text: '総額配分を選んでいますが、この月の総額が未設定です。総額を入れて保存してください。' }) : null,
-    rows.some(r => r.pend) ? h('div', { class: 'notice notice-warn', text: '承認待ちの記録が残っています。承認してから確定すると、その分も入ります。' }) : null,
-    h('div', { class: 'acts', style: 'display:flex;gap:8px;flex-wrap:wrap' },
-      h('button', { class: 'btn btn-primary', type: 'button', disabled: !rows.length, onclick: async () => {
-        if (mode === 'pool' && !P) return toast('総額を入れて保存してください');
-        if (!confirm(month + ' の給与を、「' + (mode === 'pool' ? '総額配分' : '時給計算') + '」で確定して、スタッフに公開します。')) return;
-        try { const bt = F.writeBatch(db); rows.filter(r => r.min > 0).forEach(r => { const d = { uid: r.id, period: month, minutes: r.min, amount: r.amount, mode, publishedAt: F.serverTimestamp() }; bt.set(F.doc(db, 'staff_payouts', month + '_' + r.id), d); const i = S.payouts.findIndex(p => p.id === month + '_' + r.id); const o = { id: month + '_' + r.id, ...d }; i >= 0 ? S.payouts[i] = o : S.payouts.push(o); }); await bt.commit(); toast('確定して公開しました'); draw(); } catch (e) { toast(msgOf(e)); }
-      } }, 'この月を確定して公開'),
-      h('button', { class: 'btn btn-ghost', type: 'button', disabled: !rows.length, onclick: () => copyText(['名前\t承認済み(h)\t時給\t時給計算\t総額配分\t確定額候補'].concat(rows.map(r => [r.name, (r.min / 60).toFixed(2), r.rate, r.hourly, r.pool, r.amount].join('\t'))).join('\n')) }, '表をコピー（スプレッドシート用）')),
-    h('p', { class: 'small muted', text: '「確定して公開」を押すまで、スタッフには金額は見えません。確定のあとで記録を直したときは、もう一度確定すると上書きされます。端数は、大きい順に1円ずつ配って、総額とぴったり合わせています。' })));
+  const { rows, P } = shares();
+  const pool = h('input', { type: 'number', class: 'sm', style: 'width:130px', min: '0', max: '10000000', value: String(P || ''), placeholder: '総額（円）', inputmode: 'numeric' });
+  const wt = h('input', { type: 'number', class: 'sm', style: 'width:84px', min: '0', max: '100', value: String(S.settings.wTime), inputmode: 'numeric' });
+  b.append(h('div', { class: 'notice notice-warn', text: '注意：応援プロジェクトの協力金は、サーバー・API代に使うと募集ページに書いています。協力金から分配すると、説明と食い違います。分配の財源を別にするか、募集ページの使い道の説明を変えてください。' }));
+  b.append(h('div', { class: 'card stack' }, h('b', { text: '分配' }),
+    h('div', { class: 'acts', style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, h('span', { class: 'mini', text: '総額' }), pool, h('span', { class: 'mini', text: '入力時間の比重' }), wt, h('span', { class: 'mini', text: '％（残りは担当の語数）' }),
+      h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { const d = { pool: Math.max(0, parseInt(pool.value) || 0), wTime: Math.max(0, Math.min(100, parseInt(wt.value) || 0)) }; try { await F.setDoc(F.doc(db, 'staff_settings', 'main'), d); S.settings = d; toast('保存しました'); draw(); } catch (e) { toast(msgOf(e)); } } }, '保存')),
+    rows.length ? h('div', { class: 'scroll' }, h('table', { class: 'pay' }, h('tr', null, ['名前', '入力時間', '担当語数', '時間の割合', '語数の割合', '配分', '金額', '確定'].map(t => h('th', { text: t }))),
+      rows.map(r => { const po = S.payouts.find(p => p.uid === r.s.id); return h('tr', null, h('td', { text: r.s.name }), h('td', { text: hms(r.sec) }), h('td', { text: r.words + '語' }), h('td', { text: (r.ts * 100).toFixed(1) + '%' }), h('td', { text: (r.ws * 100).toFixed(1) + '%' }), h('td', { text: (r.share * 100).toFixed(1) + '%' }), h('td', { text: yen(r.amount), style: 'font-weight:800' }), h('td', { text: po ? yen(po.amount) : '—' })); }),
+      h('tr', null, h('td', { text: '合計', style: 'font-weight:800' }), h('td', { text: hms(rows.reduce((a, r) => a + r.sec, 0)) }), h('td', { text: rows.reduce((a, r) => a + r.words, 0) + '語' }), h('td'), h('td'), h('td'), h('td', { text: yen(rows.reduce((a, r) => a + r.amount, 0)) }), h('td')))) : empty('担当の範囲が決まっているスタッフが、まだいません。'),
+    !P && rows.length ? h('div', { class: 'notice notice-err', text: '総額が未設定です。総額を入れて保存してください。' }) : null,
+    h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
+      h('button', { class: 'btn btn-primary', type: 'button', disabled: !rows.length || !P, onclick: async () => { if (!confirm('この金額で確定して、各スタッフに公開します。')) return; try { const bt = F.writeBatch(db); rows.forEach(r => { const d = { uid: r.s.id, amount: r.amount, sec: r.sec, words: r.words, publishedAt: F.serverTimestamp() }; bt.set(F.doc(db, 'staff_payouts', r.s.id), d); const i = S.payouts.findIndex(p => p.uid === r.s.id); const o = { id: r.s.id, ...d }; i >= 0 ? S.payouts[i] = o : S.payouts.push(o); }); await bt.commit(); toast('確定して公開しました'); draw(); } catch (e) { toast(msgOf(e)); } } }, '確定して公開'),
+      h('button', { class: 'btn btn-ghost', type: 'button', disabled: !rows.length, onclick: () => copyText(['名前\t入力時間(分)\t担当語数\t配分%\t金額'].concat(rows.map(r => [r.s.name, Math.round(r.sec / 60), r.words, (r.share * 100).toFixed(1), r.amount].join('\t'))).join('\n')) }, '表をコピー')),
+    h('p', { class: 'small muted', text: '配分＝（時間の割合×時間の比重）＋（語数の割合×語数の比重）。端数は、大きい順に1円ずつ配って、総額とぴったり合わせています。「確定して公開」を押すまで、スタッフには金額が見えません。確定後に時間が増えたときは、もう一度確定すると上書きされます。'})));
 }
 boot();
 </script>

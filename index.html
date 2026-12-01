@@ -2504,9 +2504,12 @@ window.pmReloadWithSkeleton = function () {
         <main id="main-container" class="flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6 items-center relative z-10 animate-fade-in">
             
             <div id="home-container" class="w-full max-w-4xl mx-auto px-1 py-4 md:py-8 animate-fade-in">
-                <div class="mb-5 px-1">
-                    <h1 class="text-xl font-bold text-slate-900 dark:text-white">学習コンテンツ</h1>
-                    <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-1">勉強する教科を選んでください</p>
+                <div class="mb-5 px-1 flex items-start justify-between gap-3">
+                    <div class="min-w-0">
+                        <h1 class="text-xl font-bold text-slate-900 dark:text-white">学習コンテンツ</h1>
+                        <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-1">勉強する教科を選んでください</p>
+                    </div>
+                    <a href="staff.html" target="_blank" rel="noopener" id="pm-staff-link" title="スタッフ用サイト（ログインが必要です）" aria-label="スタッフ用サイトを開く" class="shrink-0 inline-flex items-center justify-center w-10 h-10 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-500 dark:text-slate-300 hover:text-slate-800 dark:hover:text-white active:scale-95 transition"><i data-lucide="briefcase" class="w-5 h-5"></i></a>
                 </div>
                 <div class="grid grid-cols-2 md:grid-cols-3 gap-3 md:gap-4">
                     <button id="subject-card-jp" data-pm-dot="f:japanese" data-pm-seen="f:japanese" onclick="selectSubject('japanese')" class="pm-subj" style="--c:#b5645f">
@@ -6377,7 +6380,7 @@ window.pmReloadWithSkeleton = function () {
                     getDocs(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'), limit(100))).then(s => { out.feedback = s.docs.filter(d => (d.data().status || 'new') === 'new').length; }),
                     getDocs(query(collection(db, 'inviteRequests'), limit(100))).then(s => { out.invites = s.docs.filter(d => (d.data().status || 'pending') === 'pending').length; }),
                     getDocs(query(collection(db, 'support_pledges'), limit(200))).then(s => { out.pledges = s.docs.filter(d => (d.data().status || 'pending') === 'pending').length; }),
-                    getDocs(query(collection(db, 'staff_logs'), where('state', '==', 'pending'), limit(200))).then(s => { out.staffLogs = s.size; }),
+                    getDocs(query(collection(db, 'staff_entries'), where('state', '==', 'pending'), limit(200))).then(s => { out.staffLogs += s.size; }),
                 ];
                 const r = await Promise.allSettled(jobs);
                 if (r.every(x => x.status === 'rejected')) throw r[0].reason;   // 公式アカウントでないときなど
@@ -6439,7 +6442,14 @@ window.pmReloadWithSkeleton = function () {
             async loadVocab() {
                 const snap = await getDocs(collection(db, 'protected_vocab'));
                 const out = {};
-                snap.docs.forEach(d => { try { const a = JSON.parse(d.data().json || '[]'); if (Array.isArray(a)) out[d.id] = a; } catch (e) {} });
+                out.examples = {}; out.scramble = [];
+                snap.docs.forEach(d => { try {
+                    const a = JSON.parse(d.data().json || '[]');
+                    if (['T1900', 'T1200', 'KOBUN'].includes(d.id) && Array.isArray(a)) out[d.id] = a;
+                    else if (d.id.indexOf('ex_') === 0 && a && typeof a === 'object') out.examples[d.id.slice(3)] = a;
+                    else if (d.id.indexOf('sc_') === 0 && Array.isArray(a)) a.forEach(x => out.scramble.push(x));
+                } catch (e) {} });
+                out.scramble.sort((x, y) => (x.n || 0) - (y.n || 0));
                 return out;
             },
             async saveVocab(map) {
@@ -6840,6 +6850,17 @@ window.pmReloadWithSkeleton = function () {
             async getAllPublicProfiles(max = 300) {
                 const snaps = await getDocs(query(collection(db, 'publicProfiles'), limit(max)));
                 return snaps.docs.map(d => ({ uid: d.id, ...d.data() }));
+            },
+            // スタッフの任命（スタッフ用サイト staff.html に入れるのは、ここで任命されたアカウントだけ）
+            async loadStaffMap() {
+                const snap = await getDocs(collection(db, 'staff'));
+                const out = {}; snap.docs.forEach(d => { out[d.id] = { active: d.data().active === true }; });
+                return out;
+            },
+            async setStaff(uid, name, on) {
+                const ref = doc(db, 'staff', uid), cur = await getDoc(ref);
+                if (cur.exists()) await setDoc(ref, { active: !!on, name: cur.data().name || name, updatedAt: serverTimestamp() }, { merge: true });
+                else await setDoc(ref, { name, active: !!on, ranges: {}, createdAt: serverTimestamp() });
             },
             async setUserOfficialBadge(uid, isOfficial) {
                 await setDoc(doc(db, 'publicProfiles', uid), { isOfficial: !!isOfficial }, { merge: true });
@@ -15815,7 +15836,10 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         const PM_VOCAB_ARR = { T1900: TARGET1900, T1200: TARGET1200, KOBUN: KOBUN_TANGO };
         let _pmVocabP = null;
         function pmVocabReady() { return Object.keys(PM_VOCAB_ARR).every(k => PM_VOCAB_ARR[k].length > 0); }
-        function pmVocabApply(map) { Object.keys(PM_VOCAB_ARR).forEach(k => { if (Array.isArray(map[k]) && map[k].length) { PM_VOCAB_ARR[k].length = 0; map[k].forEach(x => PM_VOCAB_ARR[k].push(x)); } }); }
+        function pmVocabApply(map) {
+            if (map && map.examples && typeof map.examples === 'object') { Object.keys(T19_EXAMPLES).forEach(k => { if (map.examples[k] && typeof map.examples[k] === 'object') T19_EXAMPLES[k] = map.examples[k]; }); }
+            if (map && Array.isArray(map.scramble)) window.PM_SCRAMBLE = map.scramble;   // スタッフが入力して、開発者がOKにしたスクランブル問題
+            Object.keys(PM_VOCAB_ARR).forEach(k => { if (Array.isArray(map[k]) && map[k].length) { PM_VOCAB_ARR[k].length = 0; map[k].forEach(x => PM_VOCAB_ARR[k].push(x)); } }); }
         function pmVocabEnsure() {
             if (pmVocabReady()) return Promise.resolve('ok');
             if (_pmVocabP) return _pmVocabP;
@@ -15850,6 +15874,54 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             g.textContent = '';
             const p = document.createElement('p'); p.className = 'text-sm font-bold text-slate-600 dark:text-slate-300 leading-relaxed'; p.textContent = msgs[state] || msgs.error; g.appendChild(p);
             if (state === 'error') { const b = document.createElement('button'); b.type = 'button'; b.className = 'px-4 py-2 rounded-full text-xs font-black text-white'; b.style.background = 'var(--pm-accent)'; b.textContent = '再読み込み'; b.onclick = () => renderTarget1900Panel(); g.appendChild(b); }
+        }
+
+        // ===== スクランブル練習（スタッフが入力して、開発者がOKにした問題が、自動で出ます） =====
+        function pmScrBtn() {
+            const panel = document.getElementById('target1900-panel'); if (!panel) return;
+            const n = (window.PM_SCRAMBLE || []).length; let b = document.getElementById('pm-scr-btn');
+            if (!n) { if (b) b.remove(); return; }
+            if (!b) { b = document.createElement('button'); b.id = 'pm-scr-btn'; b.type = 'button'; b.className = 'w-full mb-3 py-3 rounded-2xl text-sm font-black border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white active:scale-[.98] transition'; b.onclick = pmScrOpen; panel.insertBefore(b, panel.firstChild); }
+            b.textContent = '英文スクランブル練習（' + n + '問）';
+        }
+        function pmScrOpen() {
+            const all = (window.PM_SCRAMBLE || []).filter(q => q && q.s); if (!all.length) return;
+            const pool = all.slice().sort(() => Math.random() - 0.5).slice(0, 10);
+            let i = 0, score = 0, picked = [], done = false;
+            const ov = document.createElement('div'); ov.id = 'pm-scr-ov';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;padding:0';
+            const box = document.createElement('div');
+            box.className = 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white';
+            box.style.cssText = 'width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 28px';
+            ov.appendChild(box); document.body.appendChild(ov);
+            const close = () => ov.remove();
+            ov.addEventListener('click', e => { if (e.target === ov) close(); });
+            const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
+            const btn = (txt, fn, primary) => { const b = el('button', 'px-4 py-2.5 rounded-full text-sm font-black ' + (primary ? 'text-white' : 'border border-slate-300 dark:border-slate-600'), txt); b.type = 'button'; if (primary) b.style.background = 'var(--pm-accent, #34436b)'; b.onclick = fn; return b; };
+            let tokens = [];
+            const mk = () => { const q = pool[i]; tokens = String(q.s).split(' ').filter(Boolean).concat(String(q.x || '').split(' ').filter(Boolean)); const ans = String(q.s).split(' ').filter(Boolean).join(' '); let g = 0; do { tokens.sort(() => Math.random() - 0.5); g++; } while (g < 8 && tokens.join(' ') === ans); picked = []; done = false; };
+            const draw = () => {
+                box.textContent = '';
+                const top = el('div', 'flex items-center justify-between mb-3'); top.appendChild(el('b', 'text-sm', 'スクランブル　' + Math.min(i + 1, pool.length) + ' / ' + pool.length)); top.appendChild(btn('閉じる', close)); box.appendChild(top);
+                if (i >= pool.length) { box.appendChild(el('p', 'text-center text-lg font-black my-8', pool.length + '問中 ' + score + '問 正解')); const w = el('div', 'flex justify-center'); w.appendChild(btn('もう一度', () => pmScrOpenAgain(), true)); box.appendChild(w); return; }
+                const q = pool[i];
+                box.appendChild(el('p', 'text-sm font-bold text-slate-500 mb-2', '日本語に合う英文に並べ替えましょう'));
+                box.appendChild(el('p', 'text-base font-black mb-4', q.t || ''));
+                const ans = el('div', 'flex flex-wrap gap-2 p-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 mb-3'); ans.style.minHeight = '56px';
+                picked.forEach((ti, k) => { const c = el('button', 'px-3 py-1.5 rounded-full text-sm font-bold bg-slate-100 dark:bg-slate-800', tokens[ti]); c.type = 'button'; c.disabled = done; c.onclick = () => { picked.splice(k, 1); draw(); }; ans.appendChild(c); });
+                box.appendChild(ans);
+                const bank = el('div', 'flex flex-wrap gap-2 mb-4');
+                tokens.forEach((tk, ti) => { if (picked.includes(ti)) return; const c = el('button', 'px-3 py-1.5 rounded-full text-sm font-bold border border-slate-300 dark:border-slate-600', tk); c.type = 'button'; c.disabled = done; c.onclick = () => { picked.push(ti); draw(); }; bank.appendChild(c); });
+                box.appendChild(bank);
+                const row = el('div', 'flex gap-2 flex-wrap');
+                if (!done) {
+                    row.appendChild(btn('確認する', () => { const mine = picked.map(t => tokens[t]).join(' '), ok = mine === String(q.s).split(' ').filter(Boolean).join(' '); done = true; if (ok) score++; draw(); const r = el('p', 'mt-3 text-sm font-black ' + (ok ? 'text-emerald-600' : 'text-rose-500'), ok ? '正解です' : '正解：' + q.s); box.appendChild(r); }, true));
+                    row.appendChild(btn('やり直す', () => { picked = []; draw(); }));
+                } else { row.appendChild(btn(i + 1 >= pool.length ? '結果を見る' : '次の問題へ', () => { i++; if (i < pool.length) mk(); draw(); }, true)); }
+                box.appendChild(row);
+            };
+            window.pmScrOpenAgain = () => { close(); pmScrOpen(); };
+            mk(); draw();
         }
 
         const T19_SECTION_SIZE = 100;
@@ -16050,7 +16122,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 pmVocabEnsure().then(st => { if (st === 'ok') { pmVocabGate('ok'); renderTarget1900Panel(); } else pmVocabGate(st); });
                 return;
             }
-            pmVocabGate('ok');
+            pmVocabGate('ok'); pmScrBtn();
             t19LoadData();
             renderT19BookTabs();
             renderT19Sections();
@@ -16566,7 +16638,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         // 例文は、いまは仮のもの（品詞を意味から推測して、型にはめて作る）。本物の例文は、ここに書くと、仮の例文より優先される。
         //   形式：T19_EXAMPLES.T1900[単語番号] = { s: 'The ____ of boys to girls is two to one.', t: '男子と女子の比は2対1だ。' }
         //   ____ （アンダースコア4つ）が空所。T1200 も同じ形式。
-        const T19_EXAMPLES = { T1900: {}, T1200: {} };
+        const T19_EXAMPLES = { T1900: {}, T1200: {}, KOBUN: {} };   // 承認された例文は、限定データ（protected_vocab/examples）から読み込まれます
         const T19_TEMPLATES = {
             verb: ['I wanted to ____ yesterday.', 'They will ____ tomorrow.', 'Please don\'t ____ here.', 'She asked me to ____.', 'We should ____ now.', 'He decided to ____ today.'],
             noun: ['I saw the ____ yesterday.', 'We talked about the ____ in class.', 'The ____ was very important.', 'Do you know the ____?', 'She told me about the ____.', 'Look at the ____ over there.'],
@@ -20779,6 +20851,18 @@ async function devAutoEnter() {
             }
         }
 
+        let devStaffMap = {};
+        async function devStaffRefresh() { try { devStaffMap = await window.AppFirebase.loadStaffMap(); } catch (e) { devStaffMap = {}; } }
+        async function onToggleStaffClick(uid, btn) {
+            btn.disabled = true;
+            try {
+                const on = !(devStaffMap[uid] && devStaffMap[uid].active);
+                if (!on && !confirm('この人のスタッフを解除します。入力と時間の記録は残ります。')) { btn.disabled = false; return; }
+                await window.AppFirebase.setStaff(uid, btn.getAttribute('data-staff-name') || '名無しさん', on);
+                showToast(on ? 'スタッフにしました（担当範囲は、スタッフ用サイトで割り振ります）' : 'スタッフを解除しました');
+                if (document.getElementById('dev-official-search').value.trim()) runDevOfficialSearch(); else loadDevOfficialAllUsers();
+            } catch (e) { showToast(e && e.code === 'permission-denied' ? 'この操作を行う権限がありません' : '変更に失敗しました'); btn.disabled = false; }
+        }
         function renderDevOfficialRow(profile) {
             const isOfficial = !!profile.isOfficial;
             return `
@@ -20788,6 +20872,7 @@ async function devAutoEnter() {
                     <p class="text-xs font-black text-slate-800 dark:text-white truncate flex items-center gap-1">${escapeHtmlText(profile.nickname || '名無しさん')}${officialBadgeHtml(isOfficial)}</p>
                     <p class="text-[10px] font-bold text-slate-400 truncate">${profile.username ? '@' + profile.username : '(ユーザーネーム未設定)'}</p>
                 </div>
+                <button onclick="onToggleStaffClick('${profile.uid}', this)" data-staff-name="${escapeHtmlText(profile.nickname || '名無しさん')}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border ${devStaffMap[profile.uid] && devStaffMap[profile.uid].active ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'}">${devStaffMap[profile.uid] && devStaffMap[profile.uid].active ? 'スタッフ中' : 'スタッフにする'}</button>
                 <button onclick="onToggleOfficialClick('${profile.uid}', ${isOfficial}, this)" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border ${isOfficial ? 'bg-blue-500 border-blue-500 text-white' : 'border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400'}">
                     ${isOfficial ? '公式マークON' : '公式マークOFF'}
                 </button>
@@ -20801,6 +20886,7 @@ async function devAutoEnter() {
             resultsEl.innerHTML = '<p class="text-center text-xs font-bold text-slate-400 py-4">検索中…</p>';
             try {
                 const results = await window.AppFirebase.searchUsers(q);
+                await devStaffRefresh();
                 resultsEl.innerHTML = results.length
                     ? results.map(renderDevOfficialRow).join('')
                     : '<p class="text-center text-xs font-bold text-slate-400 py-4">見つかりませんでした</p>';
@@ -20817,6 +20903,7 @@ async function devAutoEnter() {
             resultsEl.innerHTML = '<p class="text-center text-xs font-bold text-slate-400 py-4">読み込み中…</p>';
             try {
                 const all = await window.AppFirebase.getAllPublicProfiles(300);
+                await devStaffRefresh();
                 resultsEl.innerHTML = all.length
                     ? all.map(renderDevOfficialRow).join('')
                     : '<p class="text-center text-xs font-bold text-slate-400 py-4">ユーザーがいません</p>';
@@ -20945,7 +21032,7 @@ async function devAutoEnter() {
         //  赤い点が出るとき：未公開の変更がある／未対応のフィードバック／ワンタイムコードの依頼／応援プロジェクトの新しい申し込み
         //  出る場所：開発者ボタン（折りたたみ中の小さなボタンにも）と、開発者ページのメニュー
         const devAlerts = { feedback: 0, invites: 0, pledges: 0, pledgesOnly: 0, staffLogs: 0, dirty: false };
-        const DEV_ALERT_LABELS = { feedback: '未対応のフィードバック', invites: 'ワンタイムコードの依頼', pledges: '応援プロジェクトの対応待ち（申し込み・スタッフの勤務記録）' };
+        const DEV_ALERT_LABELS = { feedback: '未対応のフィードバック', invites: 'ワンタイムコードの依頼', pledges: '応援プロジェクトの対応待ち（申し込み・スタッフの入力）' };
         const DEV_ALERT_PANEL = { feedback: 'feedback', invites: 'protect', pledges: 'ouen' };
         function devAlertsPaint() {
             try {
@@ -20985,7 +21072,7 @@ async function devAutoEnter() {
         async function devOuenRefresh() {
             const el = document.getElementById('dev-ouen-status'); if (!el) return;
             await devAlertsRefresh(true);
-            el.textContent = (devAlerts.pledgesOnly ? ('新しい申し込みが ' + devAlerts.pledgesOnly + ' 件あります（未受け取り）') : '新しい申し込みはありません') + '　／　' + (devAlerts.staffLogs ? ('スタッフの承認待ちが ' + devAlerts.staffLogs + ' 件あります') : 'スタッフの承認待ちはありません');
+            el.textContent = (devAlerts.pledgesOnly ? ('新しい申し込みが ' + devAlerts.pledgesOnly + ' 件あります（未受け取り）') : '新しい申し込みはありません') + '　／　' + (devAlerts.staffLogs ? ('スタッフの入力の確認待ちが ' + devAlerts.staffLogs + ' 件あります') : 'スタッフの承認待ちはありません');
             const vEl = document.getElementById('dev-ouen-views'), vList = document.getElementById('dev-ouen-viewers');
             if (!vEl || !vList) return;
             try {
