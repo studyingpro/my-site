@@ -1611,6 +1611,7 @@ window.pmReloadWithSkeleton = function () {
 .dark .pm-subj.pm-off .pm-badge { background:#3a4256 !important; }
 .dark .pm-subj.pm-off .pm-name, .dark .pm-subj.pm-off .pm-go { color:#7d869b; }
 #target1900-panel.pm-vocab-wait > *:not(#pm-vocab-gate) { display: none !important; }
+body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { display: none !important; }
 </style>
 </head>
 <body class="bg-white dark:bg-black text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-500 antialiased relative overflow-x-hidden w-full" style="padding-bottom: 72px;">
@@ -4396,6 +4397,18 @@ window.pmReloadWithSkeleton = function () {
                 </div>
                 <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 space-y-3">
                     <h4 class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
+                        <i data-lucide="eye" class="w-4 h-4"></i><span>ユーザー目線で確認</span>
+                    </h4>
+                    <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">開発者用の表示（開発者ボタン・赤い点など）を隠して、ふつうのユーザーに見える画面を確認します。画面の下に「開発者に戻る」が出ます。単語帳は、「一般ユーザー」だとコード未入力の人の画面、「コード入力済み」だと読み込んだ画面になります。</p>
+                    <div class="flex flex-wrap gap-2">
+                        <button type="button" onclick="pmUserViewSet('user')" class="px-4 py-2 rounded-full text-xs font-black text-white" style="background:var(--pm-accent)">一般ユーザーの目線で見る</button>
+                        <button type="button" onclick="pmUserViewSet('member')" class="px-4 py-2 rounded-full text-xs font-black border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200">コード入力済みの目線で見る</button>
+                        <button type="button" onclick="pmShowBan('（確認用）規約に違反したため', true)" class="px-4 py-2 rounded-full text-xs font-black border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200">BANされた人の画面を見る</button>
+                        <a href="staff.html" target="_blank" rel="noopener" class="px-4 py-2 rounded-full text-xs font-black border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200">スタッフの画面を見る</a>
+                    </div>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 space-y-3">
+                    <h4 class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
                         <i data-lucide="badge-check" class="w-4 h-4"></i><span>公式マークの管理</span>
                     </h4>
                     <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">
@@ -6852,6 +6865,17 @@ window.pmReloadWithSkeleton = function () {
                 return snaps.docs.map(d => ({ uid: d.id, ...d.data() }));
             },
             // スタッフの任命（スタッフ用サイト staff.html に入れるのは、ここで任命されたアカウントだけ）
+            // BAN（利用停止）。公式だけが設定でき、本人は自分の分だけ読める
+            async loadBannedMap() {
+                const snap = await getDocs(collection(db, 'banned'));
+                const out = {}; snap.docs.forEach(d => { out[d.id] = { reason: d.data().reason || '' }; });
+                return out;
+            },
+            async setBanned(uid, on, reason, name) {
+                const ref = doc(db, 'banned', uid);
+                if (on) await setDoc(ref, { uid, reason: String(reason || '').slice(0, 200), name: String(name || '').slice(0, 40), bannedAt: serverTimestamp() });
+                else await deleteDoc(ref);
+            },
             async loadStaffMap() {
                 const snap = await getDocs(collection(db, 'staff'));
                 const out = {}; snap.docs.forEach(d => { out[d.id] = { active: d.data().active === true }; });
@@ -7302,6 +7326,7 @@ window.pmReloadWithSkeleton = function () {
                 else { pmReloadWithSkeleton(); return; }
             }
             window.dispatchEvent(new CustomEvent('app-auth-changed', { detail: { user } }));
+            if (user && !user.isAnonymous) { getDoc(doc(db, 'banned', user.uid)).then(b => { if (b.exists()) { try { pmShowBan(b.data().reason || ''); } catch (e) {} signOut(auth).catch(() => {}); } }).catch(() => {}); }   // BANされたアカウントは、画面を出してログアウトさせる
             if (!user || user.isAnonymous) { try { pmStopLive(); } catch (e) {} }   // ログアウト・ゲストでは、リアルタイム同期を止める
             else { setTimeout(() => { try { if (auth.currentUser && !auth.currentUser.isAnonymous) pmStartLive(auth.currentUser.uid); } catch (e) {} }, 6000); }   // 念のための保険（下の本線が失敗しても、始める）
             if (user) {
@@ -15924,6 +15949,43 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             mk(); draw();
         }
 
+        // ===== BAN（利用停止）の画面 =====
+        function pmShowBan(reason, preview) {
+            let ov = document.getElementById('pm-ban-ov'); if (ov) ov.remove();
+            ov = document.createElement('div'); ov.id = 'pm-ban-ov';
+            ov.style.cssText = 'position:fixed;inset:0;z-index:99990;background:#0f172a;color:#fff;display:flex;align-items:center;justify-content:center;padding:24px;text-align:center';
+            const box = document.createElement('div'); box.style.cssText = 'max-width:420px';
+            const h1 = document.createElement('h1'); h1.textContent = 'このアカウントは、利用停止中です'; h1.style.cssText = 'font-size:20px;font-weight:900;margin-bottom:12px';
+            const p = document.createElement('p'); p.textContent = reason ? '理由：' + reason : '運営の判断で、このアカウントの利用が停止されています。'; p.style.cssText = 'font-size:14px;line-height:1.8;opacity:.85;margin-bottom:8px';
+            const p2 = document.createElement('p'); p2.textContent = '心当たりがないときは、運営にお問い合わせください。'; p2.style.cssText = 'font-size:12px;opacity:.6;margin-bottom:20px';
+            const b = document.createElement('button'); b.type = 'button'; b.textContent = preview ? '閉じる（確認用の表示です）' : 'OK'; b.style.cssText = 'padding:10px 28px;border-radius:999px;background:#fff;color:#0f172a;font-weight:900;font-size:14px';
+            b.onclick = () => ov.remove();
+            box.append(h1, p, p2, b); ov.appendChild(box); document.body.appendChild(ov);
+        }
+        // ===== ユーザー目線で確認（開発者用）：開発者の表示を隠して、一般ユーザーが見る画面を確認する =====
+        window.PM_VIEW_AS = null;   // null＝そのまま ／ 'user'＝一般ユーザー（コード未入力） ／ 'member'＝コードを入力した人
+        function pmUserViewSet(mode) {
+            window.PM_VIEW_AS = mode || null;
+            const on = !!mode; document.body.classList.toggle('pm-userview', on);
+            if (on) { document.body.classList.remove('dev-mode-active'); try { closeDevDashboard(); } catch (e) {} }
+            else if (typeof devUnlocked !== 'undefined' && devUnlocked) document.body.classList.add('dev-mode-active');
+            let pill = document.getElementById('pm-userview-pill');
+            if (!on) { if (pill) pill.remove(); try { updateDevFloatingIndicator(); } catch (e) {} return; }
+            if (!pill) {
+                pill = document.createElement('div'); pill.id = 'pm-userview-pill';
+                pill.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:14px;z-index:99980;display:flex;gap:8px;align-items:center;background:#0f172a;color:#fff;border-radius:999px;padding:8px 10px 8px 16px;box-shadow:0 8px 24px rgba(0,0,0,.35);font-size:12px;font-weight:800;max-width:94vw';
+                const t = document.createElement('span'); t.id = 'pm-userview-txt'; pill.appendChild(t);
+                const sel = document.createElement('select'); sel.style.cssText = 'background:#1e293b;color:#fff;border-radius:999px;padding:5px 8px;font-size:12px;font-weight:800;border:0';
+                [['user', '一般ユーザー'], ['member', 'コード入力済み']].forEach(([v, l]) => { const o = document.createElement('option'); o.value = v; o.textContent = l; sel.appendChild(o); });
+                sel.onchange = () => pmUserViewSet(sel.value); sel.id = 'pm-userview-sel'; pill.appendChild(sel);
+                const b = document.createElement('button'); b.type = 'button'; b.textContent = '開発者に戻る'; b.style.cssText = 'background:#fff;color:#0f172a;border-radius:999px;padding:6px 12px;font-weight:900;font-size:12px'; b.onclick = () => pmUserViewSet(null); pill.appendChild(b);
+                document.body.appendChild(pill);
+            }
+            document.getElementById('pm-userview-txt').textContent = 'ユーザー目線で確認中';
+            document.getElementById('pm-userview-sel').value = mode;
+            try { if (document.getElementById('target1900-panel') && !document.getElementById('target1900-panel').classList.contains('hidden')) renderTarget1900Panel(); } catch (e) {}
+        }
+
         const T19_SECTION_SIZE = 100;
         const T19_BOOKS = {
             T1900: { label: '英単語帳 A', data: TARGET1900, icon: 'book-marked', color: '#5a77a3', dark: '#455f86', text: '#ffffff', lang: 'en', wordLabel: '英単語', meaningLabel: '意味', group: 'english', badge: '19' },
@@ -16117,6 +16179,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         }
 
         function renderTarget1900Panel() {
+            if (window.PM_VIEW_AS === 'user') { pmVocabGate('denied'); return; }   // 開発者の「ユーザー目線」：コード未入力の人には、単語帳は開かない
             if (!pmVocabReady()) {
                 pmVocabGate('loading');
                 pmVocabEnsure().then(st => { if (st === 'ok') { pmVocabGate('ok'); renderTarget1900Panel(); } else pmVocabGate(st); });
@@ -16660,7 +16723,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         // 本物の例文があればそれを、なければ仮の例文を返す
         function t19ExampleOf(q) {
             const ov = T19_EXAMPLES[t19_currentBook] && T19_EXAMPLES[t19_currentBook][q.n];
-            if (ov && typeof ov.s === 'string' && ov.s.indexOf('____') >= 0) return { s: ov.s, t: ov.t || '', provisional: false };
+            if (ov && typeof ov.s === 'string' && ov.s.indexOf('____') >= 0) return { s: ov.s, t: ov.t || '', a: ov.a || '', hl: ov.hl || '', provisional: false };   // a＝英文の中で使われている形（活用形など）
             const T = T19_TEMPLATES[t19GuessPos(q.w, q.m)];
             return { s: T[Math.abs(parseInt(q.n) || 0) % T.length], t: '', provisional: true };
         }
@@ -16730,7 +16793,8 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             if (!giveUp && !inp.value.trim()) { inp.focus(); return; }
             const q = t19_quizWords[t19_quizIdx];
             const isEx = t19_quizMode === 'example';
-            const ok = !giveUp && t19NormAns(inp.value) === t19NormAns(q.w);
+            const exA = isEx ? (t19ExampleOf(q).a || '') : '';
+            const ok = !giveUp && (t19NormAns(inp.value) === t19NormAns(q.w) || (exA && t19NormAns(inp.value) === t19NormAns(exA)));
             inp.disabled = true;
             ['t19qi-hint-btn', 't19qi-skip-btn', 't19qi-ok-btn'].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = true; });
             const wordN = parseInt(q.n);
@@ -16746,7 +16810,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             const mask = document.getElementById('t19qi-mask'); if (mask) mask.textContent = q.w;
             const fb = document.getElementById('t19qi-fb');
             if (fb) {
-                const full = isEx ? escapeHtml(t19ExampleOf(q).s).replace('____', '<u>' + escapeHtml(q.w) + '</u>') : '';
+                const full = isEx ? escapeHtml(t19ExampleOf(q).s).replace('____', '<u>' + escapeHtml(exA || q.w) + '</u>') : '';
                 fb.className = 'py-2 px-3 rounded-xl text-sm font-black space-y-1 ' + (ok
                     ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400'
                     : 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400');
@@ -20851,8 +20915,20 @@ async function devAutoEnter() {
             }
         }
 
-        let devStaffMap = {};
-        async function devStaffRefresh() { try { devStaffMap = await window.AppFirebase.loadStaffMap(); } catch (e) { devStaffMap = {}; } }
+        let devStaffMap = {}, devBanMap = {};
+        async function devStaffRefresh() { try { devStaffMap = await window.AppFirebase.loadStaffMap(); } catch (e) { devStaffMap = {}; } try { devBanMap = await window.AppFirebase.loadBannedMap(); } catch (e) { devBanMap = {}; } }
+        async function onToggleBanClick(uid, btn) {
+            btn.disabled = true;
+            try {
+                const on = !devBanMap[uid], name = btn.getAttribute('data-ban-name') || '';
+                let reason = '';
+                if (on) { const r = prompt('「' + name + '」をBANします（人とやりとりする書き込みができなくなり、ログインしても利用停止の画面が出ます）。\n理由（本人に表示されます）：', ''); if (r === null) { btn.disabled = false; return; } reason = r; }
+                else if (!confirm('「' + name + '」のBANを解除します。')) { btn.disabled = false; return; }
+                await window.AppFirebase.setBanned(uid, on, reason, name);
+                showToast(on ? 'BANしました' : 'BANを解除しました');
+                if (document.getElementById('dev-official-search').value.trim()) runDevOfficialSearch(); else loadDevOfficialAllUsers();
+            } catch (e) { showToast(e && e.code === 'permission-denied' ? 'この操作を行う権限がありません' : '変更に失敗しました'); btn.disabled = false; }
+        }
         async function onToggleStaffClick(uid, btn) {
             btn.disabled = true;
             try {
@@ -20866,12 +20942,13 @@ async function devAutoEnter() {
         function renderDevOfficialRow(profile) {
             const isOfficial = !!profile.isOfficial;
             return `
-            <div class="flex items-center gap-3 py-2.5">
+            <div class="flex flex-wrap items-center gap-2 py-2.5">
                 ${renderAvatarHtml(profile.photo, profile.nickname, 'w-9 h-9 text-xs')}
                 <div class="min-w-0 flex-1">
                     <p class="text-xs font-black text-slate-800 dark:text-white truncate flex items-center gap-1">${escapeHtmlText(profile.nickname || '名無しさん')}${officialBadgeHtml(isOfficial)}</p>
                     <p class="text-[10px] font-bold text-slate-400 truncate">${profile.username ? '@' + profile.username : '(ユーザーネーム未設定)'}</p>
                 </div>
+                <button onclick="onToggleBanClick('${profile.uid}', this)" data-ban-name="${escapeHtmlText(profile.nickname || '名無しさん')}" ${isOfficial ? 'disabled title="公式アカウントはBANできません"' : ''} class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border ${devBanMap[profile.uid] ? 'bg-rose-500 border-rose-500 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'} ${isOfficial ? 'opacity-40' : ''}">${devBanMap[profile.uid] ? 'BAN中' : 'BAN'}</button>
                 <button onclick="onToggleStaffClick('${profile.uid}', this)" data-staff-name="${escapeHtmlText(profile.nickname || '名無しさん')}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border ${devStaffMap[profile.uid] && devStaffMap[profile.uid].active ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'}">${devStaffMap[profile.uid] && devStaffMap[profile.uid].active ? 'スタッフ中' : 'スタッフにする'}</button>
                 <button onclick="onToggleOfficialClick('${profile.uid}', ${isOfficial}, this)" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border ${isOfficial ? 'bg-blue-500 border-blue-500 text-white' : 'border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400'}">
                     ${isOfficial ? '公式マークON' : '公式マークOFF'}

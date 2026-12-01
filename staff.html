@@ -151,6 +151,37 @@ select.sm,input.sm{padding:8px 10px;font-size:14px;border-radius:10px;width:auto
 .ngrid button.approved{background:var(--ok-soft);color:var(--ok);border-color:transparent}
 .ngrid button.rejected{background:var(--err-soft);color:var(--err);border-color:transparent}
 .ngrid button.cur{outline:3px solid color-mix(in srgb,var(--blue) 60%,transparent);outline-offset:1px}
+.wrap{max-width:1120px}
+.cols{display:grid;gap:16px}
+@media (min-width:900px){.cols{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}}
+.hero{border-radius:24px;padding:22px;color:#fff;background:linear-gradient(135deg,#3176ee 0%,#349bf7 45%,#f34480 120%);position:relative;overflow:hidden;box-shadow:var(--shadow)}
+.hero::after{content:"";position:absolute;right:-30px;top:-30px;width:160px;height:160px;background:rgba(255,255,255,.12);clip-path:polygon(50% 0,100% 25%,100% 75%,50% 100%,0 75%,0 25%)}
+.hero h2{font-size:22px;font-weight:900;color:#fff}
+.hero .sub{opacity:.9;font-size:13px;font-weight:700}
+.hero .xp{height:12px;border-radius:999px;background:rgba(255,255,255,.28);overflow:hidden;margin-top:12px}
+.hero .xp i{display:block;height:100%;background:#fff;border-radius:999px;transition:width .8s cubic-bezier(.22,1,.36,1)}
+.hero .chips{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
+.hero .chips span{background:rgba(255,255,255,.2);border-radius:999px;padding:5px 12px;font-size:12.5px;font-weight:800}
+.ring{--p:0;--c:var(--blue);width:92px;height:92px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--p)*1%),var(--paper2) 0);display:grid;place-items:center;flex:none}
+.ring b{width:72px;height:72px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-family:'Inter',sans-serif;font-weight:800;font-size:18px;text-align:center;line-height:1.1}
+.ring b small{display:block;font-size:10px;color:var(--muted);font-weight:700}
+.setcards{display:grid;gap:12px}
+@media (min-width:640px){.setcards{grid-template-columns:repeat(2,1fr)}}
+.setcard{border-radius:18px;padding:16px;background:var(--card);border:1px solid var(--line);border-top:5px solid var(--c);box-shadow:var(--shadow)}
+.setcard .t{font-weight:900;font-family:'Zen Maru Gothic',sans-serif;font-size:16px;display:flex;gap:8px;align-items:center}
+.setchips{display:flex;gap:8px;flex-wrap:wrap}
+.setchips button{font:inherit;font-weight:800;font-size:13.5px;border:2px solid var(--c);background:var(--card);color:var(--c);padding:8px 14px;border-radius:999px;cursor:pointer}
+.setchips button[aria-pressed=true]{background:var(--c);color:#fff}
+.book{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:14px 16px;background:var(--paper)}
+.book .en{font-family:'Zen Maru Gothic',Georgia,serif;font-size:19px;line-height:1.7;border-bottom:2px solid color-mix(in srgb,var(--c) 40%,transparent);padding-bottom:6px}
+.book .ja{margin-top:8px;font-size:15px;line-height:1.8}
+.book .src{font-size:12.5px;color:var(--muted);margin-top:2px}
+.rd{color:#e5253f;font-weight:800;text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+.exblk{border:1.5px dashed var(--line);border-radius:14px;padding:12px;display:grid;gap:10px}
+.cheer{position:fixed;inset:0;pointer-events:none;z-index:70;overflow:hidden}
+.cheer span{position:absolute;bottom:-30px;font-size:26px;animation:rise 1.6s ease-out forwards}
+@keyframes rise{to{transform:translateY(-85vh) rotate(25deg);opacity:0}}
+.banner{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;background:var(--yellow-soft);border:1.5px solid var(--yellow);border-radius:14px;padding:10px 14px;font-weight:800;font-size:13.5px}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted)}
 .live i{width:8px;height:8px;border-radius:50%;background:var(--faint)}
 .live.on i{background:var(--ok);box-shadow:0 0 0 4px var(--ok-soft)}
@@ -200,10 +231,10 @@ const empty = (t) => h('div', { class: 'empty', text: t });
 
 /* ---------- 入力する4つのデータ ---------- */
 const SETS = {
-  SCR:   { label: 'スクランブル', total: 1365, vocab: false },
-  T1900: { label: 'ターゲット1900（例文）', total: 1900, vocab: true },
-  T1200: { label: 'ターゲット1200（例文）', total: 1700, vocab: true },
-  KOBUN: { label: '古文単語（例文）', total: 374, vocab: true }
+  SCR:   { label: 'スクランブル', icon: '🧩', color: '#f34480', total: 1365, vocab: false },
+  T1900: { label: 'ターゲット1900（例文）', icon: '🎯', color: '#3176ee', total: 1900, vocab: true },
+  T1200: { label: 'ターゲット1200（例文）', icon: '🚀', color: '#2a8bd8', total: 1700, vocab: true },
+  KOBUN: { label: '古文単語（例文）', icon: '🏯', color: '#c98a00', total: 374, vocab: true }
 };
 const SET_KEYS = Object.keys(SETS);
 const eid = (book, n) => book + '_' + n;
@@ -212,6 +243,9 @@ let A, F, auth, db, user = null, isOfficial = false, me = null;
 let S = { staff: [], entries: {}, time: [], payouts: [], settings: { pool: 0, wTime: 50 } };
 let V = {};
 let tab = 'home', cur = { book: null, n: 1 };
+let preview = null, realMe = null;   // preview＝開発者が「スタッフの画面」を確認しているとき、その人の情報
+const myUid = () => preview ? preview.id : user.uid;
+const noWrite = () => { if (preview) { toast('プレビュー中は、入力や変更はできません'); return true; } return false; };
 const staffName = (uid) => (S.staff.find(s => s.id === uid) || {}).name || '（不明）';
 const rangeOf = (s, book) => { const r = s && s.ranges && s.ranges[book]; return r && r.a >= 1 && r.b >= r.a ? r : null; };
 const wordsOf = (s) => SET_KEYS.reduce((a, k) => { const r = rangeOf(s, k); return a + (r ? r.b - r.a + 1 : 0); }, 0);
@@ -235,8 +269,10 @@ async function resolve() {
   if (!user) return renderLogin();
   if (user.isAnonymous) return renderGuest();
   view.replaceChildren(h('p', { class: 'muted center', style: 'margin-top:80px', text: '確認中…' }));
+  try { if ((await F.getDoc(F.doc(db, 'banned', user.uid))).exists()) { return view.replaceChildren(gate('利用停止中です', h('p', { class: 'muted', style: 'margin:10px 0 0', text: 'このアカウントは、運営の判断で利用が停止されています。' }))); } } catch (e) {}
   try { await F.getDoc(F.doc(db, 'private', 'invite')); isOfficial = true; } catch (e) {}
   try { const s = await F.getDoc(F.doc(db, 'staff', user.uid)); if (s.exists() && s.data().active === true) me = { id: user.uid, ...s.data() }; } catch (e) {}
+  realMe = me;
   if (isOfficial || me) return load();
   return renderNotStaff();
 }
@@ -280,19 +316,20 @@ async function load() {
   V = {};
   try { (await F.getDocs(F.collection(db, 'protected_vocab'))).docs.forEach(d => { if (['T1900', 'T1200', 'KOBUN'].includes(d.id)) { try { const j = JSON.parse(d.data().json || 'null'); if (Array.isArray(j)) V[d.id] = j; } catch (e) {} } }); } catch (e) {}
   const ts = tabs(); if (!ts.some(t => t[0] === tab)) tab = ts[0][0];
-  if (me) startTracking();
+  if (me && !preview) startTracking();
   draw();
 }
 const STAFF_TABS = [['home', 'ホーム'], ['entry', 'データ入力'], ['pay', '分配']];
 const ADMIN_TABS = [['review', '確認して反映'], ['people', 'スタッフ・担当'], ['progress', '進捗'], ['time', '作業時間'], ['payroll', '分配']];
-const tabs = () => [].concat(me ? STAFF_TABS : [], me && isOfficial ? [['|', '']] : [], isOfficial ? ADMIN_TABS : []);
+const tabs = () => preview ? STAFF_TABS : [].concat(me ? STAFF_TABS : [], me && isOfficial ? [['|', '']] : [], isOfficial ? ADMIN_TABS : []);
 const pendCount = () => entriesIn(null, null, 'pending').length;
 
 /* ---------- タイピング時間（キーを打っている間だけ集計） ---------- */
 const IDLE_MS = 8000;
 let acc = 0, lastKey = 0, flushTimer = null, liveEl = null;
-const mySecToday = () => { const t = S.time.find(x => x.id === user.uid + '_' + today()); return t ? t.sec : 0; };
+const mySecToday = () => { const t = S.time.find(x => x.id === myUid() + '_' + today()); return t ? t.sec : 0; };
 function onKey(e) {
+  if (preview) return;
   if (e.ctrlKey || e.metaKey || e.altKey || ['Shift', 'Control', 'Alt', 'Meta', 'CapsLock', 'Tab', 'Escape'].includes(e.key)) return;
   const now = Date.now(); acc += (lastKey && now - lastKey <= IDLE_MS) ? (now - lastKey) / 1000 : 0.5; lastKey = now; paintLive();
 }
@@ -303,7 +340,7 @@ function paintLive() {
   liveEl.replaceChildren(h('i'), '今日の入力時間 ' + hms(mySecToday() + Math.floor(acc)) + (on ? '（集計中）' : '（入力が止まると、集計も止まります）'));
 }
 async function flush() {
-  if (!me || !user) return; const add = Math.floor(acc); if (add < 1) return;
+  if (!me || !user || preview) return; const add = Math.floor(acc); if (add < 1) return;
   const d = today(), id = user.uid + '_' + d, tm = S.time.find(x => x.id === id), sec = (tm ? tm.sec : 0) + add;
   try {
     if (tm) await F.updateDoc(F.doc(db, 'staff_time', id), { sec, updatedAt: F.serverTimestamp() });
@@ -323,83 +360,126 @@ function draw() {
   const bar_ = h('div', { class: 'tabs', role: 'tablist' }, tabs().map(([k, l]) => k === '|' ? h('span', { class: 'sepv' }) : h('button', { role: 'tab', 'aria-selected': String(tab === k), onclick: async () => { await flush(); tab = k; draw(); } }, l + (k === 'review' && pendCount() ? '（' + pendCount() + '）' : ''))));
   const body = h('div', { class: 'panel' });
   ({ home: pHome, entry: pEntry, pay: pPay, review: pReview, people: pPeople, progress: pProgress, time: pTime, payroll: pPayroll })[tab](body);
-  view.replaceChildren(h('div', null, h('p', { class: 'eyebrow' }, h('span', { class: 'hex', style: 'background:var(--blue)' }), isOfficial && !me ? '開発者' : 'スタッフ'), h('h1', { style: 'font-size:24px', text: me ? me.name + ' さん' : 'スタッフ管理' })), bar_, body);
+  const banner = preview ? h('div', { class: 'banner' }, h('span', { text: '👀 プレビュー中：' + preview.name + ' さんに見える画面です（入力や変更はできません）' }), h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => { preview = null; me = realMe; tab = 'people'; draw(); } }, '開発者の画面に戻る')) : null;
+  view.replaceChildren(banner, h('div', null, h('p', { class: 'eyebrow' }, h('span', { class: 'hex', style: 'background:var(--blue)' }), preview ? 'スタッフ（プレビュー）' : (isOfficial && !me ? '開発者' : 'スタッフ')), h('h1', { style: 'font-size:24px', text: me ? me.name + ' さん' : 'スタッフ管理' })), bar_, body);
   paintLive();
 }
 function liveBadge() { liveEl = h('div', { class: 'live' }); return liveEl; }
 
+/* ---------- 楽しく続けるための仕掛け ---------- */
+const LEVELS = ['見習い', 'ルーキー', 'がんばり屋', 'エース', '達人', 'マスター', '伝説'];
+const levelOf = (n) => { const lv = Math.floor(n / 10) + 1; return { lv, title: LEVELS[Math.min(LEVELS.length - 1, Math.floor((lv - 1) / 2))], into: n % 10, next: 10 }; };
+const CHEERS = ['いい調子！', 'ナイス！', 'その調子です！', 'すごい、進んでる！', 'ばっちり！', 'この勢い！'];
+function confetti(big) { const box = h('div', { class: 'cheer' }); const em = big ? ['🎉', '✨', '🎊', '⭐'] : ['✨', '⭐', '💫']; for (let i = 0; i < (big ? 28 : 12); i++) box.append(h('span', { text: em[i % em.length], style: 'left:' + (Math.random() * 96) + '%;animation-delay:' + (Math.random() * .4) + 's' })); document.body.append(box); setTimeout(() => box.remove(), 2200); }
+const isToday = (e) => e._t === today() || (e.createdAt && e.createdAt.seconds && (() => { const d = new Date(e.createdAt.seconds * 1000); return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) === today(); })());
+function streakOf(uid) { const days = new Set(S.time.filter(t => t.uid === uid && t.sec > 0).map(t => t.date)); let n = 0; const d = new Date(); if (!days.has(today())) d.setDate(d.getDate() - 1); while (true) { const k = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()); if (days.has(k)) { n++; d.setDate(d.getDate() - 1); } else break; } return n; }
+/* 本の紙面のように、赤字・下線を付けて見せる */
+function marked(text, part, cls) { const t = String(text || ''), p = String(part || ''); if (!p) return [t]; const i = t.toLowerCase().indexOf(p.toLowerCase()); if (i < 0) return [t]; return [t.slice(0, i), h('span', { class: cls || 'rd', text: t.slice(i, i + p.length) }), t.slice(i + p.length)]; }
+function bookCard(color, o) {
+  return h('div', { class: 'book', style: '--c:' + color }, o.m ? h('div', { class: 'mini', style: 'font-weight:800;margin-bottom:4px', text: ['', '❶', '❷', '❸', '❹', '❺'][o.m] || '' }) : null,
+    h('div', { class: 'en' }, ...marked(o.full, o.a)), o.t ? h('div', { class: 'ja' }, ...marked(o.t, o.hl)) : null, o.src ? h('div', { class: 'src', text: '（' + o.src + '）' }) : null);
+}
+const fullOf = (e, wd) => e.book === 'T1900' || e.book === 'T1200' ? String(e.s || '').replace('____', e.a || (wd || '____')) : e.s;
+
 /* スタッフ：ホーム（担当・進捗・時間） */
 function pHome(b) {
-  b.append(h('div', { class: 'card stack' }, liveBadge(), h('div', { class: 'kpis' },
-    h('div', { class: 'kpi' }, h('small', { text: '今日の入力時間' }), h('b', { text: hms(mySecToday()) })),
-    h('div', { class: 'kpi' }, h('small', { text: '合計の入力時間' }), h('b', { text: hms(secOf(me.id)) })),
-    h('div', { class: 'kpi' }, h('small', { text: '担当の語数' }), h('b', { text: wordsOf(me) + '語' })),
-    h('div', { class: 'kpi' }, h('small', { text: '承認済み' }), h('b', { text: entriesIn(me.id, null, 'approved').length + '件' }))),
-    h('p', { class: 'small muted', text: '入力時間は、「データ入力」で文字を打っている間だけ集計されます。8秒以上手が止まると、その間は数えません。' })));
+  const uid = myUid(), mineAll = entriesIn(uid), ap = mineAll.filter(e => e.state === 'approved').length, lvl = levelOf(ap);
+  const todayN = mineAll.filter(isToday).length, GOAL = 10, st = streakOf(uid);
+  b.append(h('div', { class: 'hero' }, h('div', { class: 'sub', text: 'こんにちは、' + me.name + ' さん 👋' }), h('h2', { text: 'Lv.' + lvl.lv + '　' + lvl.title }),
+    h('div', { class: 'xp' }, h('i', { style: 'width:' + (lvl.into / lvl.next * 100) + '%' })), h('div', { class: 'sub', style: 'margin-top:6px', text: '次のレベルまで あと ' + (lvl.next - lvl.into) + ' 件（承認された入力で上がります）' }),
+    h('div', { class: 'chips' }, h('span', { text: '🔥 ' + st + '日連続' }), h('span', { text: '✅ 承認済み ' + ap + '件' }), h('span', { text: '⏱ 合計 ' + hms(secOf(uid)) }))));
+  b.append(h('div', { class: 'cols' },
+    h('div', { class: 'card stack' }, liveBadge(), h('div', { style: 'display:flex;gap:16px;align-items:center;flex-wrap:wrap' },
+      h('div', { class: 'ring', style: '--p:' + Math.min(100, todayN / GOAL * 100) + ';--c:var(--pink)' }, h('b', null, h('span', null, todayN + '/' + GOAL, h('small', { text: '今日の入力' })))),
+      h('div', { class: 'kpis', style: 'flex:1;min-width:220px;grid-template-columns:repeat(2,1fr)' }, h('div', { class: 'kpi' }, h('small', { text: '今日の入力時間' }), h('b', { text: hms(mySecToday()) })), h('div', { class: 'kpi' }, h('small', { text: '担当の語数' }), h('b', { text: wordsOf(me) + '語' })))),
+      h('p', { class: 'small muted', text: '入力時間は、「データ入力」で文字を打っている間だけ集計されます。8秒以上手が止まると、その間は数えません。' })),
+    h('div', { class: 'card stack' }, h('b', { text: '🎁 分配' }), (() => { const po = S.payouts.find(p => p.uid === uid); return po ? h('div', { class: 'kpi' }, h('small', { text: '確定した金額' }), h('b', { text: yen(po.amount) })) : h('p', { class: 'small muted', text: 'まだ確定していません。確定すると、ここに金額が出ます。' }); })())));
   const mySets = SET_KEYS.filter(k => rangeOf(me, k));
   if (!mySets.length) return b.append(h('div', { class: 'notice notice-info', text: 'まだ担当の範囲が決まっていません。開発者が割り振ると、ここに出ます。' }));
-  b.append(h('div', { class: 'card' }, h('b', { text: 'わたしの進捗' }), mySets.map(k => { const r = rangeOf(me, k), tot = r.b - r.a + 1, ap = inRangeCount(me.id, k, 'approved'), pe = inRangeCount(me.id, k, 'pending'), rj = inRangeCount(me.id, k, 'rejected');
-    return h('div', { style: 'margin-top:12px' }, h('div', { class: 'mini', text: SETS[k].label + '　' + r.a + '〜' + r.b + '番（' + tot + '語）　承認済み ' + ap + ' ／ 承認待ち ' + pe + (rj ? ' ／ 差し戻し ' + rj : '') + '　（入力済み ' + pct(ap + pe, tot) + '%）' }), barDual(ap, pe, tot)); }),
-    h('p', { class: 'mini', style: 'margin-top:10px', text: '濃い色＝承認済み、薄い色＝承認待ち' })));
+  b.append(h('div', { class: 'setcards' }, mySets.map(k => { const r = rangeOf(me, k), tot = r.b - r.a + 1, a2 = inRangeCount(uid, k, 'approved'), pe = inRangeCount(uid, k, 'pending'), rj = inRangeCount(uid, k, 'rejected');
+    return h('div', { class: 'setcard', style: '--c:' + SETS[k].color }, h('div', { class: 't' }, h('span', { text: SETS[k].icon }), SETS[k].label), h('div', { class: 'mini', style: 'margin-top:4px', text: r.a + '〜' + r.b + '番（' + tot + '語）' }),
+      barDual(a2, pe, tot), h('div', { class: 'mini', style: 'margin-top:6px', text: '承認済み ' + a2 + ' ／ 承認待ち ' + pe + (rj ? ' ／ 差し戻し ' + rj : '') + '　（入力済み ' + pct(a2 + pe, tot) + '%）' }),
+      h('div', { style: 'margin-top:10px' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { cur.book = k; cur.n = r.a; tab = 'entry'; draw(); } }, '入力する →'))); })));
 }
-/* スタッフ：データ入力 */
+/* スタッフ：データ入力（本と同じ形で入力する） */
 function pEntry(b) {
-  const mySets = SET_KEYS.filter(k => rangeOf(me, k));
+  const uid = myUid(), mySets = SET_KEYS.filter(k => rangeOf(me, k));
   if (!mySets.length) return b.append(empty('担当の範囲が、まだ決まっていません。開発者が割り振ると、入力できるようになります。'));
   if (!cur.book || !mySets.includes(cur.book)) { cur.book = mySets[0]; cur.n = rangeOf(me, cur.book).a; }
-  const r = rangeOf(me, cur.book), set = SETS[cur.book];
+  const r = rangeOf(me, cur.book), set = SETS[cur.book], color = set.color;
   if (cur.n < r.a || cur.n > r.b) cur.n = r.a;
-  const entry = S.entries[eid(cur.book, cur.n)], mine = entry && entry.uid === user.uid ? entry : null;
-  const stOf = (n) => { const e = S.entries[eid(cur.book, n)]; return e && e.uid === user.uid ? e.state : ''; };
+  const entry = S.entries[eid(cur.book, cur.n)], mine = entry && entry.uid === uid ? entry : null, locked = !!mine && mine.state === 'approved';
+  const stOf = (n) => { const e = S.entries[eid(cur.book, n)]; return e && e.uid === uid ? e.state : ''; };
   const nextEmpty = (from) => { for (let n = from; n <= r.b; n++) if (!stOf(n) || stOf(n) === 'rejected') return n; for (let n = r.a; n < from; n++) if (!stOf(n) || stOf(n) === 'rejected') return n; return null; };
   const go = (n) => { cur.n = Math.max(r.a, Math.min(r.b, n)); draw(); };
-  const setSel = h('select', { class: 'sm', onchange: (e) => { cur.book = e.target.value; cur.n = rangeOf(me, cur.book).a; const nx = nextEmpty(cur.n); if (nx) cur.n = nx; draw(); } }, mySets.map(k => h('option', { value: k, text: SETS[k].label })));
-  setSel.value = cur.book;
-  const numIn = h('input', { type: 'number', class: 'sm', style: 'width:96px', min: String(r.a), max: String(r.b), value: String(cur.n), inputmode: 'numeric', 'aria-label': '番号', onchange: (e) => go(parseInt(e.target.value) || r.a) });
+  const chips = h('div', { class: 'setchips' }, mySets.map(k => h('button', { type: 'button', 'aria-pressed': String(k === cur.book), style: '--c:' + SETS[k].color, onclick: () => { cur.book = k; cur.n = rangeOf(me, k).a; const nx = (() => { const rr = rangeOf(me, k); for (let n = rr.a; n <= rr.b; n++) { const e = S.entries[eid(k, n)]; if (!e || e.uid !== uid || e.state === 'rejected') return n; } return null; })(); if (nx) cur.n = nx; draw(); } }, SETS[k].icon + ' ' + SETS[k].label.replace('（例文）', ''))));
+  const numIn = h('input', { type: 'number', class: 'sm', style: 'width:100px', min: String(r.a), max: String(r.b), value: String(cur.n), inputmode: 'numeric', 'aria-label': '番号', onchange: (e) => go(parseInt(e.target.value) || r.a) });
   const w = set.vocab ? (V[cur.book] || []).find(x => x.n === cur.n) : null;
-  const locked = mine && mine.state === 'approved';
-  const sx = h('input', { type: 'text', maxlength: '200', value: mine ? mine.s : '', placeholder: cur.book === 'SCR' ? 'I have been studying English for three years.' : (cur.book === 'KOBUN' ? '例：____を見て、いみじう笑ふ。' : 'The ____ of boys to girls is two to one.'), disabled: locked });
-  const tx = h('input', { type: 'text', maxlength: '120', value: mine ? (mine.t || '') : '', placeholder: cur.book === 'KOBUN' ? '現代語訳' : '日本語訳', disabled: locked });
-  const ex = h('input', { type: 'text', maxlength: '60', value: mine ? (mine.extra || '') : '', placeholder: 'ダミー語（任意・スペース区切り）', disabled: locked });
-  [sx, tx, ex].forEach(trackTyping);
-  const err = h('div', { class: 'notice notice-err', hidden: true, role: 'alert' });
-  const prev = h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' });
-  const upd = () => { if (cur.book !== 'SCR') return; prev.replaceChildren(); const ws = sx.value.trim().split(/\s+/).filter(Boolean).concat(ex.value.trim().split(/\s+/).filter(Boolean)); for (let i = ws.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [ws[i], ws[j]] = [ws[j], ws[i]]; } ws.forEach(x => prev.append(h('span', { class: 'st st-todo', text: x }))); };
-  sx.addEventListener('input', upd); ex.addEventListener('input', upd); upd();
-  const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: locked }, '入力して、次へ（承認待ちになります）');
+  const err = h('div', { class: 'notice notice-err', hidden: true, role: 'alert' }), fail = (t) => { err.hidden = false; err.textContent = t; };
+  const inp = (val, ph, max) => { const i = h('input', { type: 'text', maxlength: String(max || 200), value: val || '', placeholder: ph || '', disabled: locked }); trackTyping(i); return i; };
+  let form, collect, previewBox = h('div', { class: 'stack' });
+  const eqi = (hay, part) => String(hay).toLowerCase().indexOf(String(part).toLowerCase());
+
+  if (cur.book === 'T1900' || cur.book === 'T1200') {
+    const full = inp(mine ? fullOf(mine, w && w.w) : '', 'The scientist explored the subject of clean energy in his research.');
+    const a = inp(mine ? mine.a || '' : '', '英文の中の、赤字にする語（活用した形のままでOK）', 60), t = inp(mine ? mine.t || '' : '', 'その科学者は彼の研究においてクリーンエネルギーのテーマを探究した。'), hl = inp(mine ? mine.hl || '' : '', '訳の中の、赤字にする部分（例：探究した）', 60);
+    const paint = () => { previewBox.replaceChildren(h('div', { class: 'mini', text: '本のように表示するとこうなります' }), bookCard(color, { full: full.value || '（英文）', a: a.value, t: t.value, hl: hl.value })); };
+    full.addEventListener('input', () => { if (!a.value && w && /^[A-Za-z][A-Za-z\-]*$/.test(w.w)) { const m = new RegExp('\\b' + w.w + '[a-z]*', 'i').exec(full.value); if (m) a.value = m[0]; } paint(); }); [a, t, hl].forEach(x => x.addEventListener('input', paint)); paint();
+    form = [lab('英文（ふつうの文で書く）', full), lab('赤字にする語', a), lab('日本語訳', t), lab('訳の赤字部分', hl)];
+    collect = () => { const f = full.value.trim().replace(/\s+/g, ' '), av = a.value.trim(), tv = t.value.trim(), hv = hl.value.trim();
+      if (!f) return fail('英文を入れてください'); if (!av) return fail('赤字にする語を入れてください（英文の中に出てくる形のまま）'); const i = eqi(f, av); if (i < 0) return fail('「' + av + '」が、英文の中に見つかりません');
+      if (!tv) return fail('日本語訳を入れてください'); if (hv && eqi(tv, hv) < 0) return fail('訳の赤字部分「' + hv + '」が、日本語訳の中に見つかりません');
+      const s2 = f.slice(0, i) + '____' + f.slice(i + av.length); if (s2.length < 5 || s2.length > 200) return fail('英文は5〜200文字にしてください');
+      return { s: s2, t: tv, a: f.slice(i, i + av.length), hl: hv }; };
+  } else if (cur.book === 'SCR') {
+    const sx = inp(mine ? mine.s : '', 'I have been studying English for three years.'), t = inp(mine ? mine.t : '', '私は3年間、英語を勉強している。'), ex = inp(mine ? mine.extra || '' : '', 'ダミー語（任意・スペース区切り）', 60);
+    const paint = () => { const ws = sx.value.trim().split(/\s+/).filter(Boolean), dm = ex.value.trim().split(/\s+/).filter(Boolean), sh = ws.concat(dm); for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; } previewBox.replaceChildren(h('div', { class: 'mini', text: '英文は ' + ws.length + ' 語。生徒には、こんなふうにバラバラで出ます（見本）' }), h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, sh.map(x => h('span', { class: 'st st-todo', style: 'font-size:14px;padding:6px 12px', text: x })))); };
+    [sx, ex].forEach(x => x.addEventListener('input', paint)); paint();
+    form = [lab('英文（正しい語順）', sx), lab('日本語訳', t), lab('ダミー語（任意）', ex)];
+    collect = () => { const sv = sx.value.trim().replace(/\s+/g, ' '), tv = t.value.trim(), n = sv.split(' ').filter(Boolean).length; if (n < 3 || n > 20) return fail('英文は3〜20語にしてください（いまは' + n + '語）'); if (!tv) return fail('日本語訳を入れてください'); return { s: sv, t: tv, extra: ex.value.trim() }; };
+  } else {   // 古文単語：1語に、意味ごとの例文を最大3つ
+    const blocks = [], init = mine ? [{ m: mine.m || 0, s: mine.s, a: mine.a, t: mine.t, hl: mine.hl, src: mine.src }].concat(mine.more || []) : [{}];
+    const paintAll = () => { previewBox.replaceChildren(h('div', { class: 'mini', text: '本のように表示するとこうなります' }), blocks.map(bk => bookCard(color, { full: bk.s.value || '（古文）', a: bk.a.value, t: bk.t.value, hl: bk.hl.value, src: bk.src.value, m: parseInt(bk.m.value) || 0 }))); };
+    const addBlock = (d, host) => {
+      const bk = { m: h('select', { disabled: locked }, [['0', '意味の番号なし'], ['1', '❶'], ['2', '❷'], ['3', '❸']].map(([v, l]) => h('option', { value: v, text: l }))), s: inp(d.s, '例：薬も食はず。やがて起きもあがらで、病み臥せり。'), a: inp(d.a, '下線を引く語（古文の中の形のまま）', 60), t: inp(d.t, '現代語訳：薬も食べず、そのまま起き上がらないで、病床に臥している。', 200), hl: inp(d.hl, '訳の赤字部分（例：そのまま）', 60), src: inp(d.src, '出典（例：竹取物語・かぐや姫の昇天）', 60) };
+      bk.m.value = String(d.m || 0); Object.values(bk).forEach(x => x.addEventListener('input', paintAll)); blocks.push(bk);
+      return h('div', { class: 'exblk' }, h('div', { class: 'grid2' }, lab('意味', bk.m), lab('出典', bk.src)), lab('古文', bk.s), lab('下線の語', bk.a), lab('現代語訳', bk.t), lab('訳の赤字部分', bk.hl));
+    };
+    const host = h('div', { class: 'stack' }); init.slice(0, 3).forEach(d => host.append(addBlock(d, host)));
+    const addBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', disabled: locked, onclick: () => { if (blocks.length >= 3) return toast('例文は3つまでです'); host.append(addBlock({}, host)); paintAll(); } }, '＋ 例文をもう1つ足す（意味❷など）');
+    paintAll(); form = [host, addBtn];
+    collect = () => { const out = []; for (const bk of blocks) { const sv = bk.s.value.trim(), av = bk.a.value.trim(), tv = bk.t.value.trim(), hv = bk.hl.value.trim(); if (!sv && !tv && !av) continue;
+        if (sv.length < 5) return fail('古文は5文字以上にしてください'); if (!av || eqi(sv, av) < 0) return fail('下線の語が、古文の中に見つかりません'); if (!tv) return fail('現代語訳を入れてください'); if (hv && eqi(tv, hv) < 0) return fail('訳の赤字部分「' + hv + '」が、現代語訳の中に見つかりません');
+        out.push({ m: parseInt(bk.m.value) || 0, s: sv, a: av, t: tv, hl: hv, src: bk.src.value.trim() }); }
+      if (!out.length) return fail('例文を1つ以上入れてください'); const f = out[0]; return { s: f.s, t: f.t, a: f.a, hl: f.hl, src: f.src, m: f.m, more: out.slice(1) }; };
+  }
+  const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: locked, style: 'background:' + color }, '入力して、次へ ▶（承認待ちになります）');
   const submit = async () => {
-    err.hidden = true; const fail = (t) => { err.hidden = false; err.textContent = t; };
-    let s = sx.value.trim().replace(/\s+/g, ' '); const t = tx.value.trim(), extra = ex.value.trim();
-    if (cur.book === 'SCR') { const n = s.split(' ').filter(Boolean).length; if (n < 3 || n > 20) return fail('英文は3〜20語にしてください（いまは' + n + '語）'); }
-    else {
-      if (s.indexOf('____') < 0 && w && /^[A-Za-z][A-Za-z '’\-]*$/.test(w.w)) { const re = new RegExp('\\b' + w.w.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '\\b', 'i'); if (re.test(s)) s = s.replace(re, '____'); }
-      if (s.indexOf('____') < 0) return fail('空所（____ アンダースコア4つ）がありません。単語のところを ____ にしてください。');
-    }
-    if (s.length < 5 || s.length > 200) return fail('文は5〜200文字にしてください');
-    if (!t) return fail('日本語訳（古文は現代語訳）も入れてください');
-    btn.disabled = true;
+    if (noWrite()) return; err.hidden = true; const d = collect(); if (!d) return; btn.disabled = true;
     try {
-      const id = eid(cur.book, cur.n), base = { s, t }; if (extra) base.extra = extra;
-      if (mine) { await F.setDoc(F.doc(db, 'staff_entries', id), { ...base, extra: extra || '', state: 'pending', updatedAt: F.serverTimestamp() }, { merge: true }); Object.assign(S.entries[id], base, { extra: extra || '', state: 'pending' }); }
-      else { const d = { uid: user.uid, book: cur.book, n: cur.n, ...base, state: 'pending', createdAt: F.serverTimestamp() }; await F.setDoc(F.doc(db, 'staff_entries', id), d); S.entries[id] = { id, ...d }; }
-      await flush(); toast('入力しました。開発者が確認すると、アプリに反映されます');
+      const id = eid(cur.book, cur.n);
+      if (mine) { const upd = { ...d, state: 'pending', updatedAt: F.serverTimestamp() }; if (cur.book !== 'KOBUN') { delete upd.src; delete upd.m; delete upd.more; } await F.setDoc(F.doc(db, 'staff_entries', id), upd, { merge: true }); Object.assign(S.entries[id], d, { state: 'pending' }); }
+      else { const base = { uid, book: cur.book, n: cur.n, ...d }; Object.keys(base).forEach(k => { if (base[k] === '' || base[k] == null || (Array.isArray(base[k]) && !base[k].length)) delete base[k]; }); base.state = 'pending'; base.createdAt = F.serverTimestamp(); await F.setDoc(F.doc(db, 'staff_entries', id), base); S.entries[id] = { id, ...base, _t: today() }; }
+      await flush(); const todayN = entriesIn(uid).filter(isToday).length; const big = todayN > 0 && todayN % 10 === 0; confetti(big);
+      toast(big ? '🎉 ' + todayN + '件達成！すごい！' : '✨ ' + CHEERS[Math.floor(Math.random() * CHEERS.length)] + ' 開発者が確認すると、アプリに反映されます');
       const nx = nextEmpty(cur.n + 1); if (nx) cur.n = nx; draw();
     } catch (e) { btn.disabled = false; fail(msgOf(e)); }
   };
   btn.addEventListener('click', submit);
-  [sx, tx, ex].forEach(x => x.addEventListener('keydown', (e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(); }));
-  const grid = h('div', { class: 'ngrid' }); for (let n = r.a; n <= r.b; n++) grid.append(h('button', { type: 'button', class: stOf(n) + (n === cur.n ? ' cur' : ''), onclick: () => go(n), 'aria-label': n + '番', text: String(n) }));
-  b.append(liveBadge(),
-    h('div', { class: 'notice notice-warn', text: '市販の単語帳・問題集の例文や問題文は、そのまま写さないでください。自分で作った文を入力してください。入力は「承認待ち」になり、開発者が確認してOKを押すと、アプリに反映されます。' }),
-    h('div', { class: 'card stack' },
-      h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, setSel, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n - 1) }, '← 前'), numIn, h('span', { class: 'mini', text: '/ ' + r.a + '〜' + r.b }), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n + 1) }, '次 →'), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { const nx = nextEmpty(cur.n + 1); nx ? go(nx) : toast('未入力の番号は、ありません'); } }, '次の未入力へ')),
-      mine ? h('div', { style: 'display:flex;gap:8px;align-items:center' }, chip(mine.state), mine.state === 'rejected' && mine.reason ? h('span', { class: 'mini', style: 'color:var(--err);font-weight:700', text: '差し戻しの理由：' + mine.reason }) : null, locked ? h('span', { class: 'mini', text: '承認済みのため、直せません' }) : null) : null,
-      set.vocab ? h('div', { class: 'notice notice-info', text: w ? ('単語：' + w.w + '　意味：' + w.m) : (V[cur.book] ? 'この番号の単語は見つかりません' : '（単語帳を読み込めないため、単語は表示されません）') }) : null,
-      h('b', { text: set.label + '　' + cur.n + '番' }),
-      lab(cur.book === 'SCR' ? '英文（正しい語順）' : '例文（空所は ____ ）', sx), lab(cur.book === 'KOBUN' ? '現代語訳' : '日本語訳', tx),
-      cur.book === 'SCR' ? [lab('ダミー語（任意）', ex), h('div', { class: 'mini', text: '生徒には、下のようにバラバラで出ます（見本）' }), prev] : null,
-      err, btn, h('p', { class: 'mini', text: 'Ctrl（⌘）＋Enter でも入力できます。' })),
-    h('div', { class: 'card' }, h('b', { text: '番号の一覧（担当の範囲）' }), h('p', { class: 'mini', style: 'margin:4px 0 10px', text: '灰色＝未入力　黄＝承認待ち　緑＝承認済み　赤＝差し戻し' }), grid));
+  const grid = h('div', { class: 'ngrid', style: '--c:' + color }); for (let n = r.a; n <= r.b; n++) grid.append(h('button', { type: 'button', class: stOf(n) + (n === cur.n ? ' cur' : ''), onclick: () => go(n), 'aria-label': n + '番', text: String(n) }));
+  const tot = r.b - r.a + 1, a2 = inRangeCount(uid, cur.book, 'approved'), pe = inRangeCount(uid, cur.book, 'pending');
+  b.append(liveBadge(), chips,
+    h('div', { class: 'cols' },
+      h('div', { class: 'stack' },
+        h('div', { class: 'card stack', style: 'border-top:5px solid ' + color },
+          h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n - 1) }, '← 前'), numIn, h('span', { class: 'mini', text: '/ ' + r.a + '〜' + r.b }), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n + 1) }, '次 →'), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { const nx = nextEmpty(cur.n + 1); nx ? go(nx) : toast('🎉 未入力の番号は、ありません！'); } }, '次の未入力へ')),
+          mine ? h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, chip(mine.state), mine.state === 'rejected' && mine.reason ? h('span', { class: 'mini', style: 'color:var(--err);font-weight:700', text: '差し戻しの理由：' + mine.reason }) : null, locked ? h('span', { class: 'mini', text: '承認済みのため、直せません' }) : null) : null,
+          set.vocab ? h('div', { class: 'notice notice-info', style: 'font-size:15px', text: w ? ('No.' + w.n + '　' + w.w + '　／　' + w.m) : (V[cur.book] ? 'この番号の単語は見つかりません' : '（単語帳を読み込めないため、単語は表示されません）') }) : null,
+          h('b', { style: 'font-size:17px', text: set.icon + ' ' + set.label.replace('（例文）', '') + '　' + cur.n + '番' }), ...form, err, btn),
+        h('div', { class: 'card stack' }, previewBox)),
+      h('div', { class: 'stack' },
+        h('div', { class: 'card' }, h('b', { text: '番号の一覧' }), barDual(a2, pe, tot), h('p', { class: 'mini', style: 'margin:6px 0 10px', text: '灰＝未入力　黄＝承認待ち　緑＝承認済み　赤＝差し戻し' }), grid),
+        h('div', { class: 'notice notice-warn', text: '市販の本の例文は、そのまま写さないでください。自分で作った文を入力してください。入力は「承認待ち」になり、開発者がOKを押すと、アプリに反映されます。' }))));
 }
 function pPay(b) {
   const po = S.payouts.find(p => p.uid === me.id);
@@ -416,7 +496,7 @@ function liveSize(o) { const j = JSON.stringify(o); if (j.length > 950000) throw
 async function syncLive(books) {
   const bt = F.writeBatch(db); const all = Object.values(S.entries).filter(e => e.state === 'approved');
   [...new Set(books)].forEach(book => {
-    if (BOOK_KEYS.includes(book)) { const o = {}; all.filter(e => e.book === book).forEach(e => o[e.n] = { s: e.s, t: e.t || '' }); bt.set(F.doc(db, 'protected_vocab', 'ex_' + book), { json: liveSize(o), count: Object.keys(o).length, updatedAt: F.serverTimestamp() }); }
+    if (BOOK_KEYS.includes(book)) { const o = {}; all.filter(e => e.book === book).forEach(e => { const x = { s: e.s, t: e.t || '' }; ['a', 'hl', 'src'].forEach(k => { if (e[k]) x[k] = e[k]; }); if (e.m) x.m = e.m; if (e.more && e.more.length) x.more = e.more; o[e.n] = x; }); bt.set(F.doc(db, 'protected_vocab', 'ex_' + book), { json: liveSize(o), count: Object.keys(o).length, updatedAt: F.serverTimestamp() }); }
     else if (book === 'SCR') { for (let c = 0; c < 3; c++) { const lo = c * 500 + 1, hi = lo + 499; const arr = all.filter(e => e.book === 'SCR' && e.n >= lo && e.n <= hi).sort((a, z) => a.n - z.n).map(e => ({ n: e.n, s: e.s, t: e.t || '', x: e.extra || '' })); bt.set(F.doc(db, 'protected_vocab', 'sc_' + (c + 1)), { json: liveSize(arr), count: arr.length, updatedAt: F.serverTimestamp() }); } }
   });
   await bt.commit();
@@ -426,6 +506,11 @@ async function decide(list, state, reason) {
   if (state === 'approved') await syncLive(list.map(e => e.book));
 }
 const entryTitle = (e) => SETS[e.book].label + ' ' + e.n + '番' + (SETS[e.book].vocab && (V[e.book] || []).find(x => x.n === e.n) ? '（' + (V[e.book] || []).find(x => x.n === e.n).w + '）' : '');
+function entryCards(e) {
+  const wd = (V[e.book] || []).find(x => x.n === e.n), c = SETS[e.book].color;
+  if (e.book === 'SCR') return [bookCard(c, { full: e.s, t: e.t }), e.extra ? h('div', { class: 'mini', text: 'ダミー語：' + e.extra }) : null];
+  return [bookCard(c, { full: fullOf(e, wd && wd.w), a: e.a, t: e.t, hl: e.hl, src: e.src, m: e.m }), ...(e.more || []).map(x => bookCard(c, { full: x.s, a: x.a, t: x.t, hl: x.hl, src: x.src, m: x.m }))];
+}
 function pReview(b) {
   const list = entriesIn(null, null, 'pending').sort((a, z) => a.book.localeCompare(z.book) || a.n - z.n);
   b.append(h('div', { class: 'notice notice-info', text: 'OKを押すと、その内容が自動でアプリ（限定データ）に反映されます。差し戻すと、理由つきでスタッフに戻ります。' }));
@@ -433,7 +518,7 @@ function pReview(b) {
   const run = async (arr, state, reason, msg) => { try { await decide(arr, state, reason); toast(msg); } catch (e) { toast(msgOf(e) + '（承認は保存済みで、反映だけ失敗した可能性があります。「進捗」の「反映をやり直す」を押してください）'); } draw(); };
   b.append(h('div', { style: 'display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap' }, h('b', { text: '確認待ち ' + list.length + ' 件' }), h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => { if (confirm(list.length + ' 件を、まとめてOKにして、アプリに反映します。')) run(list, 'approved', '', 'OKにして、アプリに反映しました'); } }, '表示中をすべてOK')));
   list.slice(0, 100).forEach(e => b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: entryTitle(e) }), h('span', { class: 'mini', text: staffName(e.uid) })),
-    h('div', { class: 'kv', text: e.s }), h('div', { class: 'mini', text: (e.t || '') + (e.extra ? '　／　ダミー語：' + e.extra : '') }),
+    ...entryCards(e),
     h('div', { class: 'acts' }, h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => run([e], 'approved', '', 'OKにして、アプリに反映しました') }, 'OK（反映する）'),
       h('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: () => { const r = prompt('差し戻しの理由（スタッフに表示されます）', ''); if (r !== null) run([e], 'rejected', r.trim().slice(0, 200), '差し戻しました'); } }, '差し戻す')))));
   if (list.length > 100) b.append(h('p', { class: 'mini', text: '先頭の100件だけ表示しています。OKにすると、残りが出ます。' }));
@@ -455,8 +540,28 @@ function pPeople(b) {
       h('div', { class: 'mini', text: '担当の語数：' + wordsOf(s) + '語　／　合計の入力時間：' + hms(secOf(s.id)) }),
       SET_KEYS.map(k => h('div', { class: 'acts' }, h('span', { class: 'mini', style: 'min-width:9em', text: SETS[k].label + '（全' + SETS[k].total + '）' }), ins[k][0], h('span', { class: 'mini', text: '〜' }), ins[k][1])),
       h('div', { class: 'acts' }, h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: save }, '担当を保存'),
+        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { preview = s; me = s; tab = 'home'; draw(); window.scrollTo(0, 0); } }, '👀 この人の画面を見る'),
+        h('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: () => purgeStaff(s) }, '完全に削除'),
         h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { try { await F.updateDoc(F.doc(db, 'staff', s.id), { active: !s.active }); s.active = !s.active; toast(s.active ? '任命しました' : '解任しました（入力と時間の記録は残ります）'); draw(); } catch (e) { toast(msgOf(e)); } } }, s.active ? '解任する' : '任命し直す'))));
   });
+}
+/* 開発者：スタッフを、入力・作業時間・分配の記録ごと、完全に消す */
+async function purgeStaff(s) {
+  const n = Object.values(S.entries).filter(e => e.uid === s.id).length, t = S.time.filter(x => x.uid === s.id).length;
+  if (!confirm(s.name + ' さんを、完全に削除します。\n\n・スタッフの任命\n・入力した ' + n + ' 件（アプリに反映済みの内容も、アプリから消えます）\n・作業時間の記録 ' + t + ' 日分\n・分配の記録\n\n元に戻せません。入力と時間を残したいときは、削除ではなく「解任する」を使ってください。')) return;
+  if (prompt('確認のため、「' + s.name + '」と入力してください。') !== s.name) return toast('名前が違うので、削除しませんでした');
+  try {
+    const C = (c) => F.collection(db, c), ids = [];
+    (await F.getDocs(F.query(C('staff_entries'), F.where('uid', '==', s.id)))).docs.forEach(d => ids.push(['staff_entries', d.id]));
+    (await F.getDocs(F.query(C('staff_time'), F.where('uid', '==', s.id)))).docs.forEach(d => ids.push(['staff_time', d.id]));
+    ids.push(['staff_payouts', s.id]); ids.push(['staff', s.id]);
+    for (let i = 0; i < ids.length; i += 400) { const bt = F.writeBatch(db); ids.slice(i, i + 400).forEach(([c, id]) => bt.delete(F.doc(db, c, id))); await bt.commit(); }
+    const books = Object.values(S.entries).filter(e => e.uid === s.id).map(e => e.book);
+    Object.keys(S.entries).forEach(k => { if (S.entries[k].uid === s.id) delete S.entries[k]; });
+    S.time = S.time.filter(x => x.uid !== s.id); S.payouts = S.payouts.filter(p => p.uid !== s.id); S.staff = S.staff.filter(x => x.id !== s.id);
+    if (books.length) { try { await syncLive(books); } catch (e) { toast('削除しました（アプリへの反映は、「進捗」の「反映をやり直す」で行ってください）'); draw(); return; } }
+    toast('完全に削除しました'); draw();
+  } catch (e) { toast(msgOf(e)); }
 }
 /* 開発者：進捗 */
 function pProgress(b) {
