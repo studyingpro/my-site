@@ -420,6 +420,7 @@ section>.wrap>h2,.sec-h{font-size:clamp(22px,5.6vw,28px);font-weight:900}
             <div><dt>集める目的</dt><dd>受け渡しの連絡、サポーターの認定、協力金の収支の管理のためだけに使います。</dd></div>
             <div><dt>管理のしかた</dt><dd>フォームの内容は、アプリと同じGoogleのデータベース（Firebase / Firestore）に保存します。見られるのは開発者だけです。協力金の管理のため、開発者のGoogleスプレッドシートにも書き写します。</dd></div>
             <div><dt>利用の範囲</dt><dd>この企画の目的以外には使わず、第三者にも渡しません。公開されるのは、掲載を希望した人のニックネームだけで、表示は協力者限定ページの中に限ります。</dd></div>
+            <div><dt>ページの閲覧記録</dt><dd>このページを開くと、日付・どこから来たか（アプリ／SNS／その他）・端末ごとのランダムなID を記録します。学習ProMasterにログインしている場合だけ、アカウントのIDも記録し、開発者はニックネームで確認できます。ログインしていない人は誰かまでは分かりません。記録は、企画の閲覧数を知る目的だけに使い、企画の報告が終わったら削除します。</dd></div>
             <div><dt>削除</dt><dd>企画の報告が終わったあと、連絡先と受け渡し希望日時は削除します。それより前でも、開発者に伝えてもらえれば削除します。</dd></div>
           </dl>
         </details>
@@ -548,6 +549,33 @@ function conn(){
   });
   return _conn;
 }
+/* ===== 閲覧の記録（1日1回・端末ごと。ログイン中のアプリ利用者だけアカウントIDも残す） ===== */
+(async function(){
+  try {
+    if (preview) return;
+    var jst = new Date(Date.now() + 9*3600*1000).toISOString().slice(0,10);
+    var flag = 'ouenView:' + jst;
+    try { if (localStorage.getItem(flag)) return; } catch(e) {}
+    var q = (location.search.match(/[?&]from=([a-z]+)/) || [])[1];
+    var source = (q === 'app' || q === 'sns') ? q : 'direct';
+    var vid; try { vid = localStorage.getItem('ouenVid'); } catch(e) {}
+    if (!vid || !/^[a-z0-9]{16,32}$/.test(vid)) {
+      var a = new Uint8Array(16); crypto.getRandomValues(a);
+      vid = Array.prototype.map.call(a, function(b){ return (b % 36).toString(36); }).join('');
+      try { localStorage.setItem('ouenVid', vid); } catch(e) {}
+    }
+    var m = await Promise.all([import(CFG.sdk + 'firebase-app.js'), import(CFG.sdk + 'firebase-auth.js'), import(CFG.sdk + 'firebase-firestore.js')]);
+    var A = m[0], AU = m[1], F = m[2];
+    var app = A.getApps().find(function(x){ return x.name === '[DEFAULT]'; }) || A.initializeApp(CFG.fb);
+    var auth = AU.getAuth(app);
+    var user = await new Promise(function(res){ var t = setTimeout(function(){ res(null); }, 3000); var off = AU.onAuthStateChanged(auth, function(u){ clearTimeout(t); off(); res(u); }); });
+    var data = { day: jst, source: source, vid: vid, createdAt: F.serverTimestamp() };
+    var id = jst + '_' + vid;
+    if (user && !user.isAnonymous) { data.uid = user.uid; id = jst + '_' + user.uid; }
+    await F.setDoc(F.doc(F.getFirestore(app), 'support_views', id), data);
+    try { localStorage.setItem(flag, '1'); } catch(e) {}
+  } catch(e) { /* 記録できなくても、ページの表示には影響させません */ }
+})();
 /* ===== 開発者メッセージ（協力者限定ページの「管理」から書き換えられます。読み込めないときは、元の文のまま） ===== */
 (async function(){
   try {
