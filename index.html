@@ -4486,6 +4486,7 @@ window.pmReloadWithSkeleton = function () {
                     <p class="text-[10px] text-slate-400 leading-relaxed">1日1端末につき1回だけ数えます。ログインしていない人は人数だけで、誰かは分かりません。SNSに貼るリンクは「ouen.html?from=sns」にすると、経路別に数えられます。</p>
                 </div>
                 <a href="ouen-supporters.html" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-black text-white" style="background:var(--pm-accent)">管理画面を開く</a>
+                <a href="staff.html" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-black text-white" style="background:var(--pm-accent)">スタッフ管理を開く</a>
                 <a href="ouen.html" target="_blank" rel="noopener" class="inline-flex items-center justify-center px-4 py-2 rounded-full text-xs font-black border border-slate-300 dark:border-slate-600 text-slate-700 dark:text-slate-200 ml-1">募集ページを見る</a>
                 <p class="text-[10px] text-slate-400 leading-relaxed">管理画面は、開発者アカウントでログインして、「管理」タブから使います。申し込みの確認・受取額の記録・協力者コードの発行・協力者ページの投稿はそこで行います。</p>
             </div>
@@ -6371,11 +6372,12 @@ window.pmReloadWithSkeleton = function () {
             },
             // 開発者ボタンの赤い点用：未対応の件数（フィードバック・ワンタイムコードの依頼・応援プロジェクトの申し込み）
             async devAlertCounts() {
-                const out = { feedback: 0, invites: 0, pledges: 0 };
+                const out = { feedback: 0, invites: 0, pledges: 0, staffLogs: 0 };
                 const jobs = [
                     getDocs(query(collection(db, 'feedback'), orderBy('createdAt', 'desc'), limit(100))).then(s => { out.feedback = s.docs.filter(d => (d.data().status || 'new') === 'new').length; }),
                     getDocs(query(collection(db, 'inviteRequests'), limit(100))).then(s => { out.invites = s.docs.filter(d => (d.data().status || 'pending') === 'pending').length; }),
                     getDocs(query(collection(db, 'support_pledges'), limit(200))).then(s => { out.pledges = s.docs.filter(d => (d.data().status || 'pending') === 'pending').length; }),
+                    getDocs(query(collection(db, 'staff_logs'), where('state', '==', 'pending'), limit(200))).then(s => { out.staffLogs = s.size; }),
                 ];
                 const r = await Promise.allSettled(jobs);
                 if (r.every(x => x.status === 'rejected')) throw r[0].reason;   // 公式アカウントでないときなど
@@ -20942,8 +20944,8 @@ async function devAutoEnter() {
         // ===== 開発者の赤い点 =====
         //  赤い点が出るとき：未公開の変更がある／未対応のフィードバック／ワンタイムコードの依頼／応援プロジェクトの新しい申し込み
         //  出る場所：開発者ボタン（折りたたみ中の小さなボタンにも）と、開発者ページのメニュー
-        const devAlerts = { feedback: 0, invites: 0, pledges: 0, dirty: false };
-        const DEV_ALERT_LABELS = { feedback: '未対応のフィードバック', invites: 'ワンタイムコードの依頼', pledges: '応援プロジェクトの新しい申し込み' };
+        const devAlerts = { feedback: 0, invites: 0, pledges: 0, pledgesOnly: 0, staffLogs: 0, dirty: false };
+        const DEV_ALERT_LABELS = { feedback: '未対応のフィードバック', invites: 'ワンタイムコードの依頼', pledges: '応援プロジェクトの対応待ち（申し込み・スタッフの勤務記録）' };
         const DEV_ALERT_PANEL = { feedback: 'feedback', invites: 'protect', pledges: 'ouen' };
         function devAlertsPaint() {
             try {
@@ -20968,7 +20970,7 @@ async function devAutoEnter() {
             _devAlertsBusy = true;
             try {
                 const c = await window.AppFirebase.devAlertCounts();
-                devAlerts.feedback = c.feedback; devAlerts.invites = c.invites; devAlerts.pledges = c.pledges;
+                devAlerts.feedback = c.feedback; devAlerts.invites = c.invites; devAlerts.pledgesOnly = c.pledges; devAlerts.staffLogs = c.staffLogs || 0; devAlerts.pledges = c.pledges + (c.staffLogs || 0);
                 _devAlertsLast = Date.now();
             } catch (e) { /* 公式アカウントでログインしていないときなどは、何もしない */ }
             _devAlertsBusy = false;
@@ -20983,7 +20985,7 @@ async function devAutoEnter() {
         async function devOuenRefresh() {
             const el = document.getElementById('dev-ouen-status'); if (!el) return;
             await devAlertsRefresh(true);
-            el.textContent = devAlerts.pledges ? ('新しい申し込みが ' + devAlerts.pledges + ' 件あります（未受け取り）') : '新しい申し込みはありません';
+            el.textContent = (devAlerts.pledgesOnly ? ('新しい申し込みが ' + devAlerts.pledgesOnly + ' 件あります（未受け取り）') : '新しい申し込みはありません') + '　／　' + (devAlerts.staffLogs ? ('スタッフの承認待ちが ' + devAlerts.staffLogs + ' 件あります') : 'スタッフの承認待ちはありません');
             const vEl = document.getElementById('dev-ouen-views'), vList = document.getElementById('dev-ouen-viewers');
             if (!vEl || !vList) return;
             try {
