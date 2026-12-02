@@ -3708,6 +3708,7 @@ body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { displa
                                     <p class="text-2xl font-black t19-accent-btn-text leading-snug" id="t19f-meaning2"></p>
                                     <div class="w-12 h-0.5 bg-white/30 mx-auto my-2"></div>
                                     <p class="text-lg font-black t19-accent-btn-text opacity-90" id="t19f-word2-en"></p>
+                                    <div id="t19f-ex2" class="hidden w-full mt-3 pt-3 border-t border-white/25 text-left space-y-2"></div>
                                 </div>
                                 <p class="absolute bottom-4 text-[10px] text-white/60 font-semibold">もう一度タップで表に戻る</p>
                             </div>
@@ -16526,6 +16527,19 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 if (mEl)     mEl.textContent     = w.m;
                 if (word2El) word2El.textContent = w.w;
             }
+            // 例文（スタッフが入力して承認されたもの）を、裏面に出す。古文は、意味ごとの例文を最大3つ
+            const exEl = document.getElementById('t19f-ex2');
+            if (exEl) {
+                const ov = T19_EXAMPLES[t19_currentBook] && T19_EXAMPLES[t19_currentBook][w.n];
+                if (ov && typeof ov.s === 'string' && ov.s) {
+                    const CIR = ['', '❶', '❷', '❸', '❹', '❺', '❻', '❼', '❽', '❾'];
+                    const mark = (txt, part, style) => { const t = escapeHtml(txt || ''); if (!part) return t; const p = escapeHtml(part), k = t.toLowerCase().indexOf(p.toLowerCase()); return k < 0 ? t : t.slice(0, k) + '<span style="' + style + '">' + t.slice(k, k + p.length) + '</span>' + t.slice(k + p.length); };
+                    const one = (x) => { const s0 = String(x.s || ''); const en = s0.indexOf('____') >= 0 ? escapeHtml(s0).replace('____', '<u style="text-underline-offset:3px">' + escapeHtml(x.a || w.w) + '</u>') : mark(s0, x.a, 'text-decoration:underline;text-underline-offset:3px');
+                        return '<div><p class="text-sm font-bold leading-relaxed t19-accent-btn-text">' + (x.m ? CIR[x.m] + ' ' : '') + en + '</p>' + (x.t ? '<p class="text-xs font-semibold leading-relaxed t19-accent-btn-text opacity-90">' + mark(x.t, x.hl, 'color:#fecdd3;font-weight:900') + '</p>' : '') + (x.src ? '<p class="text-[10px] t19-accent-btn-text opacity-70">' + escapeHtml(x.src) + '</p>' : '') + '</div>'; };
+                    exEl.innerHTML = [ov].concat(Array.isArray(ov.more) ? ov.more.slice(0, 2) : []).map(one).join('');
+                    exEl.classList.remove('hidden');
+                } else { exEl.classList.add('hidden'); exEl.textContent = ''; }
+            }
 
             if (scene && dir) {
                 scene.classList.remove('t19-slide-in-right','t19-slide-in-left','t19-slide-out-right','t19-slide-out-left');
@@ -16815,7 +16829,8 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 fb.className = 'py-2 px-3 rounded-xl text-sm font-black space-y-1 ' + (ok
                     ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400'
                     : 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400');
-                fb.innerHTML = (ok ? '◯ 正解' : '✕ 不正解…正解は「' + escapeHtml(q.w) + '」') + (full ? '<p class="text-xs font-bold opacity-90">' + full + '</p>' : '');
+                const _exo = isEx ? t19ExampleOf(q) : null, _tj = _exo && _exo.t ? (_exo.hl && _exo.t.indexOf(_exo.hl) >= 0 ? escapeHtml(_exo.t).replace(escapeHtml(_exo.hl), '<span style="color:#dc2626">' + escapeHtml(_exo.hl) + '</span>') : escapeHtml(_exo.t)) : '';
+                fb.innerHTML = (ok ? '◯ 正解' : '✕ 不正解…正解は「' + escapeHtml(q.w) + '」') + (full ? '<p class="text-xs font-bold opacity-90">' + full + '</p>' : '') + (_tj ? '<p class="text-xs font-bold opacity-90">' + _tj + '</p>' : '');
             }
             t19SaveData();
             if (ok) {

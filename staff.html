@@ -271,21 +271,92 @@ table.pay th{font-weight:500}
 .sticky-sub .btn{width:100%;padding:15px;font-size:16px}
 .sticky-sub .hint{margin:0}
 
-.prevcard{padding:22px}
 .prevcol{position:sticky;top:70px}
-.prevcard{max-height:calc(100vh - 90px);overflow:auto}
-.prevcard .book{padding:20px 22px}
-.prevcard .book .en{font-size:26px;line-height:1.75}
-.prevcard .book .ja{font-size:19px;line-height:1.9}
-.prevcard .book .src{font-size:14px}
 .prevcard .st{font-size:16px!important;padding:8px 14px!important}
-@media (min-width:900px){.cols{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}}
-@media (max-width:899px){
+@media (min-width:900px) and (orientation:landscape){
+  .cols{grid-template-columns:minmax(0,1fr);gap:20px}
+  .prevcol{position:fixed!important;right:28px;top:76px;width:372px;z-index:30;display:none}
+  body.showprev .prevcol{display:block}
+  body.showprev .cols{padding-right:412px}
+}
+@media (max-width:899px),(orientation:portrait){.prevtoggle{display:none!important}}
+.phone{width:372px;max-width:100%;box-sizing:border-box;margin:0 auto;border:11px solid #2a2c2e;border-radius:44px;background:#2a2c2e;padding:0;overflow:hidden;height:min(760px,calc(100vh - 96px));max-height:none!important}
+.phone .screen{background:var(--paper);height:100%;border-radius:32px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.phone .notch{position:absolute;top:8px;left:50%;transform:translateX(-50%);width:84px;height:20px;border-radius:12px;background:#2a2c2e;z-index:2}
+.phone .appbar{padding:36px 18px 10px;font-size:13px;font-weight:500;color:var(--muted);border-bottom:1px solid var(--line);background:var(--card);text-align:center}
+.phone .scr-body{padding:18px 16px;overflow:auto;flex:1}
+.phone .scr-body .book{padding:16px 16px}
+.phone .scr-body .book .en{font-size:18px!important;line-height:1.75!important}
+.phone .scr-body .book .ja{font-size:14.5px!important;line-height:1.85!important}
+.phone .scr-body .book .src{font-size:12px!important}
+.wrap{max-width:1560px!important}
+body.fs .wrap{max-width:none!important;padding-left:28px;padding-right:28px}
+body.fs main{padding-top:14px}
+body.fs .pgtitle,body.fs footer{display:none}
+.pvtabs{display:flex;gap:6px;margin-bottom:10px}
+.pvtabs button{flex:1;font:inherit;font-size:12px;padding:6px 0;border:1px solid #cbd5e1;background:#fff;color:#475569;border-radius:999px;cursor:pointer}
+.pvtabs button[aria-pressed=true]{background:#34436b;color:#fff;border-color:#34436b}
+.phone .screen{background:#f1f5f9!important;color:#0f172a}
+.phone .appbar{background:#fff!important;color:#64748b!important}
+.ap{font-family:'Noto Sans JP',system-ui,sans-serif;color:#0f172a}
+.ap-top{display:flex;justify-content:space-between;font-size:12px;font-weight:700;color:#64748b;margin-bottom:6px}
+.ap-bar{height:5px;background:#e2e8f0;border-radius:9px;overflow:hidden;margin-bottom:12px}.ap-bar i{display:block;height:100%;background:#34436b}
+.ap-card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:18px 14px;text-align:center;display:grid;gap:8px}
+.ap-card.left{text-align:left}
+.ap-no{font-size:10px;font-weight:700;color:#94a3b8;margin:0}
+.ap-sub{font-size:12px;font-weight:700;color:#64748b;margin:0}.ap-sub.b{margin-bottom:6px}
+.ap-sent{font-size:18px;font-weight:900;line-height:1.7;margin:4px 0;word-break:break-word}
+.ap-blank{display:inline-block;min-width:4.5em;border-bottom:2px solid #94a3b8;color:transparent;user-select:none}
+.ap-mask{font-size:14px;font-weight:900;color:#94a3b8;letter-spacing:.15em;margin:4px 0;word-break:break-all}
+.ap-fb{background:#d1fae5;color:#059669;border-radius:12px;padding:8px 10px;font-size:13px;font-weight:900;display:grid;gap:4px}.ap-fb p{margin:0;font-size:12px;font-weight:700;color:#065f46;line-height:1.7}.ap-fb u{text-underline-offset:3px}
+.ap-red{color:#dc2626;font-weight:900}
+.ap-input{background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:12px 14px;text-align:left;font-size:15px;font-weight:700;color:#94a3b8}.ap-input.dis{color:#0f172a;background:#f1f5f9}
+.ap-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ap-btns.two{grid-template-columns:repeat(2,auto);justify-content:start}
+.ap-btns span{padding:9px 0;border-radius:12px;font-size:12px;font-weight:900;background:#f1f5f9;border:1px solid #e2e8f0;color:#475569}.ap-btns.two span{padding:9px 18px;border-radius:999px}
+.ap-btns span.on{background:#34436b;border-color:#34436b;color:#fff}
+.ap-sheet{background:#fff;border-radius:22px 22px 0 0;padding:16px 14px 20px;display:grid;gap:10px;border:1px solid #e2e8f0}
+.ap-pill{border:1px solid #cbd5e1;border-radius:999px;padding:5px 12px;font-size:12px;color:#475569}
+.ap-ja{font-size:15px;font-weight:900;margin:0 0 4px;line-height:1.7}
+.ap-ans{min-height:56px;border:2px dashed #cbd5e1;border-radius:16px;padding:10px;display:flex;flex-wrap:wrap;gap:8px}
+.ap-bank{display:flex;flex-wrap:wrap;gap:8px}
+.ap-tk{padding:6px 12px;border-radius:999px;font-size:14px;font-weight:700;background:#f1f5f9}.ap-tk.out{background:#fff;border:1px solid #cbd5e1}
+.ap-okmsg{font-size:13px;font-weight:900;color:#059669}
+.ap-word{font-size:15px;font-weight:900;margin:0}
+.ap-kb{border-top:1px solid #e2e8f0;padding-top:10px;display:grid;gap:4px}.ap-m{font-size:14px;font-weight:900;color:#34436b}
+.ap-ko{font-family:'Noto Serif JP',serif;font-size:17px;line-height:1.9;margin:0}.ap-ul{text-decoration:underline;text-underline-offset:4px}
+.ap-gendai{font-size:13.5px;line-height:1.8;margin:0}.ap-src{font-size:11.5px;color:#64748b;margin:0}
+.phone .scr-body .book{all:unset}
+.ap-nav{display:flex;justify-content:space-between;margin-top:12px}.ap-nav span{padding:10px 16px;border-radius:16px;background:#fff;border:1px solid #e2e8f0;font-size:12px;font-weight:900;color:#475569}
+.fc-card{position:relative;min-height:330px;border-radius:20px;padding:34px 18px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
+.fc-front{background:#e6ebf5;border:2px solid #34436b}
+.fc-back{background:linear-gradient(135deg,#34436b,#4a5d91);border:2px solid #263250;color:#fff}
+.fc-no{position:absolute;top:12px;left:16px;font-size:10px;font-weight:900;color:#34436b;opacity:.6}
+.fc-lab{font-size:10px;font-weight:900;letter-spacing:.15em;color:#34436b;opacity:.65;margin:0}.fc-lab.w{color:#fff;opacity:.7}
+.fc-word{font-size:32px;font-weight:900;margin:0;line-height:1.25;color:#0f172a;word-break:break-word}
+.fc-tap{position:absolute;bottom:14px;left:0;right:0;font-size:10px;font-weight:600;color:#94a3b8;margin:0}.fc-tap.w{color:rgba(255,255,255,.6)}
+.fc-mean{font-size:22px;font-weight:900;margin:0;line-height:1.5}.fc-w2{font-size:17px;font-weight:900;margin:0;opacity:.9}
+.fc-line{width:48px;height:2px;background:rgba(255,255,255,.3)}
+.fc-ex{width:100%;margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25);text-align:left;display:grid;gap:10px}
+.fc-en{font-size:14px;font-weight:700;line-height:1.7;margin:0}.fc-ja{font-size:12px;font-weight:600;line-height:1.7;margin:0;opacity:.92}.fc-src{font-size:10.5px;margin:0;opacity:.7}
+.fc-ul{text-decoration:underline;text-underline-offset:3px}.fc-red{color:#fecdd3;font-weight:900}
+.fc-mode{font-weight:700}
+.predinfo{margin-top:6px;color:var(--navy)}
+.dwrap{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:6px;background:var(--card)}
+.dtable{border-collapse:collapse;width:100%;font-size:13.5px}
+.dtable th{position:sticky;top:0;background:var(--paper);text-align:left;font-weight:500;padding:9px 12px;border-bottom:1px solid var(--line);white-space:nowrap;z-index:1}
+.dtable td{padding:8px 12px;border-bottom:1px solid var(--line);vertical-align:top;line-height:1.7;min-width:56px}
+.dtable td.num{text-align:right;color:var(--muted)}
+.dtable tr:hover td{background:rgba(0,0,0,.025)}
+
+.askbox summary{cursor:pointer;font-weight:500}
+.entry input[type=text]{font-size:18px}
+@media (max-width:899px),(orientation:portrait){
   .cols{display:flex;flex-direction:column}
   .cols>.stack:not(.prevcol){display:contents}
   .prevcol{order:-1;position:sticky;top:58px;z-index:20;display:block}
-  .prevcard{max-height:36vh;padding:12px;background:var(--card);box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
-  .prevcard .book .en{font-size:19px}.prevcard .book .ja{font-size:15px}
+  .phone{width:auto;border:1px solid var(--line);border-radius:6px;background:var(--card);height:auto;max-height:36vh!important;overflow:auto;box-shadow:0 6px 12px -8px rgba(0,0,0,.25)}
+  .phone .screen{height:auto;border-radius:0;background:var(--card)}.phone .notch,.phone .appbar{display:none}
+  .phone .scr-body{padding:12px}
 }
 </style>
 </head>
@@ -423,8 +494,8 @@ async function load() {
   if (me && !preview) startTracking();
   draw();
 }
-const STAFF_TABS = [['home', 'ホーム'], ['entry', 'データ入力'], ['ask', '質問'], ['pay', '分配']];
-const ADMIN_TABS = [['review', '確認して反映'], ['qa', 'スタッフの質問'], ['people', 'スタッフ・担当'], ['progress', '進捗'], ['time', '作業時間'], ['payroll', '分配']];
+const STAFF_TABS = [['home', 'ホーム'], ['entry', 'データ入力'], ['pay', '分配']];
+const ADMIN_TABS = [['review', '確認して反映'], ['data', '承認済みの一覧'], ['qa', 'スタッフの質問'], ['people', 'スタッフ・担当'], ['progress', '進捗'], ['time', '作業時間'], ['payroll', '分配']];
 const tabs = () => preview ? STAFF_TABS : [].concat(me ? STAFF_TABS : [], me && isOfficial ? [['|', '']] : [], isOfficial ? ADMIN_TABS : []);
 const pendCount = () => entriesIn(null, null, 'pending').length;
 S.questions = [];
@@ -438,20 +509,28 @@ function qBlock(q, extra) {
     h('div', { style: 'white-space:pre-wrap;line-height:1.8', text: q.text }),
     q.state === 'answered' ? h('div', { class: 'notice notice-info', style: 'white-space:pre-wrap' }, h('b', { text: '開発者からの返事　' }), q.answer || '') : h('span', { class: 'st st-pending', text: '返事待ち' }), extra || null);
 }
-function pAsk(b) {
-  const uid = myUid(), list = S.questions.filter(q => q.uid === uid).sort(qSort);
-  const ta = h('textarea', { rows: '5', maxlength: '500', placeholder: '分からないこと、困っていることを書いてください。', style: 'width:100%;box-sizing:border-box;font-size:16px;line-height:1.7' }); trackTyping(ta);
-  const sel = h('select', {}, h('option', { value: '', text: '番号は指定しない' }), cur.book ? h('option', { value: cur.book + '|' + cur.n, text: SETS[cur.book].label.replace('（例文）', '') + ' ' + cur.n + '番について' }) : null);
+let askOpen = false, prevOn = false;
+function askCard() {
+  const uid = myUid(), list = S.questions.filter(q => q.uid === uid).sort(qSort), unread = qUnread();
+  const ta = h('textarea', { rows: '4', maxlength: '500', placeholder: '分からないこと、困っていることを書いてください。', style: 'width:100%;box-sizing:border-box;font-size:16px;line-height:1.7' }); trackTyping(ta);
+  const withNo = h('input', { type: 'checkbox', checked: true }), refTxt = cur.book ? SETS[cur.book].label.replace('（例文）', '') + ' ' + cur.n + '番について' : '';
   const send = async () => {
     if (noWrite()) return; const text = ta.value.trim(); if (!text) return toast('質問を書いてください');
     const d = { uid, name: String((me && me.name) || '').slice(0, 40), text, state: 'open', createdAt: F.serverTimestamp() };
-    if (sel.value) { const [bk, n] = sel.value.split('|'); d.book = bk; d.n = parseInt(n); }
-    try { const ref = await F.addDoc(F.collection(db, 'staff_questions'), d); S.questions.push({ ...d, id: ref.id, createdAt: { seconds: Math.floor(Date.now() / 1000) } }); toast('送りました。返事が来ると、「質問」の横に数字が出ます'); draw(); } catch (e) { toast(msgOf(e)); }
+    if (cur.book && withNo.checked) { d.book = cur.book; d.n = cur.n; }
+    try { const ref = await F.addDoc(F.collection(db, 'staff_questions'), d); S.questions.push({ ...d, id: ref.id, createdAt: { seconds: Math.floor(Date.now() / 1000) } }); askOpen = true; toast('送りました。返事が来ると、タブに数字が出ます'); draw(); } catch (e) { toast(msgOf(e)); }
   };
-  b.append(h('div', { class: 'card stack' }, h('b', { text: '開発者に質問する' }), ta, lab('どの番号についてですか', sel), h('button', { class: 'btn btn-primary', type: 'button', onclick: send }, '質問を送る')));
-  if (!list.length) return b.append(empty('まだ質問はありません。'));
-  b.append(h('b', { text: 'これまでの質問' })); list.forEach(q => b.append(qBlock(q, q.uid === uid && !preview ? h('div', { class: 'acts' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { if (!confirm('この質問を消します。')) return; try { await F.deleteDoc(F.doc(db, 'staff_questions', q.id)); S.questions = S.questions.filter(x => x.id !== q.id); draw(); } catch (e) { toast(msgOf(e)); } } }, '消す')) : null)));
-  if (!preview) list.filter(q => q.state === 'answered' && !q.read).forEach(q => { q.read = true; F.updateDoc(F.doc(db, 'staff_questions', q.id), { read: true }).catch(() => { q.read = false; }); });
+  const markRead = () => { if (preview) return; S.questions.filter(q => q.uid === uid && q.state === 'answered' && !q.read).forEach(q => { q.read = true; F.updateDoc(F.doc(db, 'staff_questions', q.id), { read: true }).catch(() => { q.read = false; }); }); };
+  const del = (q) => async () => { if (!confirm('この質問を消します。')) return; try { await F.deleteDoc(F.doc(db, 'staff_questions', q.id)); S.questions = S.questions.filter(x => x.id !== q.id); askOpen = true; draw(); } catch (e) { toast(msgOf(e)); } };
+  const d = h('details', { class: 'card askbox', open: (askOpen || unread > 0) ? true : null },
+    h('summary', { text: '開発者に質問する' + (unread ? '（返事が' + unread + '件あります）' : list.length ? '（これまで ' + list.length + ' 件）' : '') }),
+    h('div', { class: 'stack', style: 'margin-top:12px' }, ta,
+      refTxt ? h('label', { class: 'mini', style: 'display:flex;gap:8px;align-items:center' }, withNo, refTxt) : null,
+      h('button', { class: 'btn btn-primary btn-sm', type: 'button', style: 'justify-self:start', onclick: send }, '質問を送る'),
+      list.map(q => qBlock(q, !preview ? h('div', { class: 'acts' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: del(q) }, '消す')) : null))));
+  d.addEventListener('toggle', () => { askOpen = d.open; if (d.open) markRead(); });
+  if (d.open) markRead();
+  return d;
 }
 function pQA(b) {
   const list = (S.questions || []).slice().sort((a, z) => (a.state === 'open' ? 0 : 1) - (z.state === 'open' ? 0 : 1) || qSort(a, z));
@@ -496,11 +575,12 @@ function startTracking() {
 
 /* ---------- 画面 ---------- */
 function draw() {
-  const bar_ = h('div', { class: 'tabs', role: 'tablist' }, tabs().map(([k, l]) => k === '|' ? h('span', { class: 'sepv' }) : h('button', { role: 'tab', 'aria-selected': String(tab === k), onclick: async () => { await flush(); tab = k; draw(); } }, l + (k === 'review' && pendCount() ? '（' + pendCount() + '）' : '') + (k === 'qa' && qOpen() ? '（' + qOpen() + '）' : '') + (k === 'ask' && qUnread() ? '（' + qUnread() + '）' : ''))));
+  const bar_ = h('div', { class: 'tabs', role: 'tablist' }, tabs().map(([k, l]) => k === '|' ? h('span', { class: 'sepv' }) : h('button', { role: 'tab', 'aria-selected': String(tab === k), onclick: async () => { await flush(); tab = k; draw(); } }, l + (k === 'review' && pendCount() ? '（' + pendCount() + '）' : '') + (k === 'qa' && qOpen() ? '（' + qOpen() + '）' : '') + (k === 'entry' && qUnread() ? '（返事' + qUnread() + '）' : ''))));
   const body = h('div', { class: 'panel' });
-  ({ home: pHome, entry: pEntry, ask: pAsk, qa: pQA, pay: pPay, review: pReview, people: pPeople, progress: pProgress, time: pTime, payroll: pPayroll })[tab](body);
+  ({ home: pHome, entry: pEntry, qa: pQA, pay: pPay, review: pReview, data: pData, people: pPeople, progress: pProgress, time: pTime, payroll: pPayroll })[tab](body);
   const banner = preview ? h('div', { class: 'banner' }, h('span', { text: 'プレビュー中：' + preview.name + ' さんに見える画面です（入力や変更はできません）' }), h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: () => { preview = null; me = realMe; tab = 'people'; draw(); } }, '開発者の画面に戻る')) : null;
-  view.replaceChildren(...[banner].filter(Boolean), h('div', null, h('p', { class: 'eyebrow' }, preview ? 'スタッフ（プレビュー）' : (isOfficial && !me ? '開発者' : 'スタッフ')), h('h1', { style: 'font-size:24px', text: me ? me.name + ' さん' : 'スタッフ管理' })), bar_, body);
+  document.body.classList.toggle('fs', tab === 'entry'); document.body.classList.toggle('showprev', prevOn);
+  view.replaceChildren(...[banner].filter(Boolean), h('div', { class: 'pgtitle' }, h('p', { class: 'eyebrow' }, preview ? 'スタッフ（プレビュー）' : (isOfficial && !me ? '開発者' : 'スタッフ')), h('h1', { style: 'font-size:24px', text: me ? me.name + ' さん' : 'スタッフ管理' })), bar_, body);
   paintLive();
 }
 function liveBadge() { liveEl = h('div', { class: 'live' }); return liveEl; }
@@ -535,7 +615,77 @@ function pHome(b) {
       barDual(a2, pe, tot), h('div', { class: 'mini', style: 'margin-top:8px', text: '承認済み ' + a2 + '　承認待ち ' + pe + (rj ? '　差し戻し ' + rj : '') + '　入力済み ' + pct(a2 + pe, tot) + '%' }),
       h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { cur.book = k; cur.n = r.a; tab = 'entry'; draw(); } }, '入力する'))); })));
 }
+/* ---------- 赤字・下線の予測（英文・古文を打っている間に、単語が活用しているか、そのままかを見つける） ---------- */
+const IRR = { be: 'am is are was were been being', have: 'has had having', do: 'does did done doing', go: 'goes went gone going', make: 'made making', take: 'took taken taking', give: 'gave given giving', see: 'saw seen seeing', come: 'came coming', get: 'got gotten getting', know: 'knew known knowing', think: 'thought', find: 'found', tell: 'told', say: 'said', buy: 'bought', bring: 'brought', build: 'built', catch: 'caught', choose: 'chose chosen choosing', draw: 'drew drawn', drive: 'drove driven driving', eat: 'ate eaten', fall: 'fell fallen', feel: 'felt', fight: 'fought', forget: 'forgot forgotten forgetting', hold: 'held', keep: 'kept', leave: 'left', lead: 'led', lose: 'lost losing', mean: 'meant', meet: 'met', pay: 'paid', read: 'read', rise: 'rose risen rising', run: 'ran running', sell: 'sold', send: 'sent', show: 'showed shown', sing: 'sang sung', sit: 'sat sitting', speak: 'spoke spoken', spend: 'spent', stand: 'stood', teach: 'taught', understand: 'understood', wear: 'wore worn', win: 'won winning', write: 'wrote written writing', begin: 'began begun beginning', break: 'broke broken', grow: 'grew grown', hide: 'hid hidden hiding', hear: 'heard', lie: 'lay lain lying', lay: 'laid', seek: 'sought', steal: 'stole stolen', throw: 'threw thrown', wake: 'woke woken', bear: 'bore borne', bind: 'bound', blow: 'blew blown', deal: 'dealt', dig: 'dug', fly: 'flew flown', hang: 'hung', light: 'lit', ride: 'rode ridden', ring: 'rang rung', shake: 'shook shaken', shoot: 'shot', sleep: 'slept', slide: 'slid', swim: 'swam swum', tear: 'tore torn', wind: 'wound', arise: 'arose arisen', forgive: 'forgave forgiven', undertake: 'undertook undertaken', overcome: 'overcame', become: 'became', withdraw: 'withdrew withdrawn', lend: 'lent', bend: 'bent', spread: 'spread', strike: 'struck stricken', swear: 'swore sworn', sweep: 'swept', weep: 'wept', creep: 'crept', flee: 'fled', feed: 'fed', breed: 'bred', bleed: 'bled', child: 'children', man: 'men', woman: 'women', person: 'people', foot: 'feet', tooth: 'teeth', life: 'lives', knife: 'knives', leaf: 'leaves', wife: 'wives', half: 'halves', self: 'selves', analysis: 'analyses', crisis: 'crises', phenomenon: 'phenomena', datum: 'data', criterion: 'criteria', good: 'better best', well: 'better best', bad: 'worse worst', far: 'farther further farthest furthest', little: 'less least', many: 'more most', much: 'more most', late: 'later latest last', old: 'elder eldest' };
+const enForms = (b) => { b = b.toLowerCase(); const F = new Set([b]), v = /[aeiou]/, last = b.slice(-1), c1 = /[^aeiou]$/.test(b) && /[aeiou][^aeiouwxy]$/.test(b);
+  F.add(b + 's'); F.add(b + 'es'); F.add(b + 'ed'); F.add(b + 'd'); F.add(b + 'ing'); F.add(b + 'er'); F.add(b + 'est'); F.add(b + 'ly'); F.add(b + 'r'); F.add(b + 'st');
+  if (last === 'y' && b.length > 2 && !v.test(b.slice(-2, -1))) { const s = b.slice(0, -1); ['ies', 'ied', 'ier', 'iest', 'ily'].forEach(x => F.add(s + x)); }
+  if (last === 'e') { const s = b.slice(0, -1); F.add(s + 'ing'); F.add(s + 'ed'); F.add(s + 'ation'); }
+  if (last === 'f') F.add(b.slice(0, -1) + 'ves'); if (/fe$/.test(b)) F.add(b.slice(0, -2) + 'ves');
+  if (c1) { F.add(b + last + 'ed'); F.add(b + last + 'ing'); F.add(b + last + 'er'); F.add(b + last + 'est'); }
+  if (/ic$/.test(b)) F.add(b + 'ally'); if (/le$/.test(b)) F.add(b.slice(0, -1) + 'y');
+  (IRR[b] || '').split(' ').filter(Boolean).forEach(x => F.add(x)); return F; };
+const enTokens = (s) => { const out = [], re = /[A-Za-z]+(?:['’][A-Za-z]+)*/g; let m; while ((m = re.exec(s))) out.push({ t: m[0], i: m.index, e: m.index + m[0].length }); return out; };
+function predictEn(word, sentence) {
+  const ws = String(word || '').replace(/（[^）]*）|\([^)]*\)|\[[^\]]*\]|〔[^〕]*〕/g, ' ').replace(/[~〜～…]/g, ' ').split(/[^A-Za-z'’]+/).filter(x => x && !/^(one|oneself|someone|something|a|the)$/i.test(x) || false);
+  const wl = ws.filter(Boolean); if (!wl.length) return null; const tk = enTokens(sentence); if (!tk.length) return null;
+  const clean = wl.join(' ').toLowerCase(); let best = null;
+  for (let i = 0; i < tk.length; i++) {
+    const f0 = enForms(wl[0]); if (!f0.has(tk[i].t.toLowerCase())) continue;
+    let end = i, ok = true;
+    for (let j = 1; j < wl.length; j++) { let found = -1; for (let k = end + 1; k <= Math.min(tk.length - 1, end + 3); k++) if (tk[k].t.toLowerCase() === wl[j].toLowerCase() || enForms(wl[j]).has(tk[k].t.toLowerCase())) { found = k; break; } if (found < 0) { ok = false; break; } end = found; }
+    if (!ok) continue; const text = sentence.slice(tk[i].i, tk[end].e); best = { text, exact: text.toLowerCase() === clean }; break;
+  }
+  if (!best && wl[0].length >= 5) { const stem = wl[0].toLowerCase().replace(/(e|y)$/, ''); for (const t of tk) { const x = t.t.toLowerCase(); if (x.length >= stem.length && x.startsWith(stem) && x.length - stem.length <= 4) { best = { text: t.t, exact: false }; break; } } }
+  return best;
+}
+const KA = 'あいうえおかきくけこさしすせそたちつてとなにぬねのはひふへほまみむめもやゆよらりるれろわゐゑをんっ';
+const koStems = (v) => { const out = []; v = String(v || '').replace(/[〜～]/g, '').trim(); if (!v) return out;
+  const adj = ['しかる', 'しかり', 'しから', 'しけれ', 'しく', 'しき', 'し', 'かる', 'かり', 'から', 'けれ', 'く', 'き', 'じかる', 'じかり', 'じく', 'じき', 'じ'];
+  if (/(なり|たり)$/.test(v)) { const s = v.slice(0, -2); ['なら', 'なり', 'なる', 'なれ', 'に', 'と', 'たら', 'たり', 'たる', 'たれ'].forEach(x => out.push([s, x])); out.push([v, ''], [s, '']); }
+  else if (/[しじ]$/.test(v) && v.length > 1) { const s = v.slice(0, -1); adj.forEach(x => out.push([s, x])); out.push([v, '']); }
+  else if (/[うくぐすずつづぬふぶむゆる]$/.test(v) && v.length > 1) { const s = v.slice(0, -1); out.push([v, '']); for (const ch of KA) out.push([s, ch]); out.push([s, '']); }
+  else out.push([v, '']);
+  return out; };
+function predictKo(word, sentence) {
+  const raw = String(word || ''), main = raw.split(/[（(〔]/)[0], vars = [main]; const m = raw.match(/[（(〔]([^）)〕]*)[）)〕]/); if (m) m[1].split(/[、，,・]/).forEach(x => x.trim() && vars.push(x.trim()));
+  let best = null;
+  for (const v of vars) for (const [s, suf] of koStems(v)) { if (!s) continue; const i = sentence.indexOf(s + suf); if (i < 0) continue; const text = s + suf; if (!best || text.length > best.text.length || (text.length === best.text.length && i < best.i)) best = { text, i, exact: text === v }; }
+  return best;
+}
+function predictHl(meaning, ja, pickNo) {
+  const parts = String(meaning || '').split(/[；;、，,／/]/).map(x => x.replace(/[〜～()（）\[\]]/g, '').replace(/^(を|に|が|は|と|で|の)/, '').trim()).filter(x => x.length >= 2); if (!parts.length || !ja) return '';
+  const order = pickNo > 0 && parts[pickNo - 1] ? [parts[pickNo - 1]].concat(parts.filter((_, i) => i !== pickNo - 1)) : parts;
+  for (const p of order) { const cands = [p]; if (/[だう]$|[るくぐすつぬぶむゆい]$/.test(p)) cands.push(p.slice(0, -1)); if (/な$/.test(p)) cands.push(p.slice(0, -1)); if (/する$/.test(p)) cands.push(p.slice(0, -2));
+    for (const c of cands) { if (c.length < 2) continue; const i = ja.indexOf(c); if (i < 0) continue; let e = i + c.length; if (c !== p) while (e < ja.length && e - i - c.length < 4 && /[したてでいなかっれるすませんうよくきけ]/.test(ja[e])) e++; return ja.slice(i, e); } }
+  return '';
+}
+const setAuto = (el, v) => { if (el.value === '' || el.value === el.dataset.auto) { el.value = v || ''; el.dataset.auto = v || ''; } };
 /* スタッフ：データ入力（本と同じ形で入力する） */
+/* ---------- 実際のProMasterの画面を、そのまま再現して見せる ---------- */
+const pvSt = { fc: 'a', scr: 'q' };   // fc＝フラッシュカード（q＝表／a＝裏） ／ scr＝スクランブル（q＝出題／a＝答え合わせ後）
+const pvTabs = (kind, labels, again) => h('div', { class: 'pvtabs' }, [['q', labels[0]], ['a', labels[1]]].map(([k, l]) => h('button', { type: 'button', 'aria-pressed': String(pvSt[kind] === k), onclick: () => { pvSt[kind] = k; again(); } }, l)));
+const maskOf = (w) => String(w || '').replace(/[A-Za-z]/g, '＿').replace(/ /g, '　');
+const seedShuffle = (arr, seed) => { let x = 0; for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) >>> 0; const r = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+function appFlash(o) {
+  const front = pvSt.fc === 'q', word = o.w ? o.w.w : (o.blocks[0] && o.blocks[0].a) || '（単語）', mean = o.w ? o.w.m : '（意味）', M = ['', '❶', '❷', '❸', '❹', '❺', '❻', '❼', '❽', '❾'];
+  const blocks = o.blocks.filter(b => (b.s || '').trim() || (b.t || '').trim());
+  const ex = blocks.length ? h('div', { class: 'fc-ex' }, blocks.map(b => h('div', { class: 'fc-eb' }, h('p', { class: 'fc-en' }, b.m ? M[b.m] + ' ' : '', ...marked(b.s || '', b.a, 'fc-ul')), b.t ? h('p', { class: 'fc-ja' }, ...marked(b.t, b.hl, 'fc-red')) : null, b.src ? h('p', { class: 'fc-src', text: b.src }) : null))) : h('div', { class: 'fc-ex' }, h('p', { class: 'fc-ja', text: '（例文を入れると、ここに出ます）' }));
+  return h('div', { class: 'ap' },
+    h('div', { class: 'ap-top' }, h('span', { text: '‹ セクション' }), h('span', { class: 'fc-mode', text: o.n + ' / ' + o.total + '　英→日' })), h('div', { class: 'ap-bar' }, h('i', { style: 'width:' + Math.max(3, o.n / o.total * 100) + '%' })),
+    front ? h('div', { class: 'fc-card fc-front' }, h('span', { class: 'fc-no', text: 'No.' + o.n }), h('p', { class: 'fc-lab', text: '英語' }), h('p', { class: 'fc-word', text: word }), h('p', { class: 'fc-tap', text: 'タップで裏返す' }))
+      : h('div', { class: 'fc-card fc-back' }, h('p', { class: 'fc-lab w', text: '意味' }), h('p', { class: 'fc-mean', text: mean }), h('div', { class: 'fc-line' }), h('p', { class: 'fc-w2', text: word }), ex, h('p', { class: 'fc-tap w', text: 'もう一度タップで表に戻る' })),
+    h('div', { class: 'ap-nav' }, h('span', { text: '← 前へ' }), h('span', { text: '♪' }), h('span', { text: '次へ →' })));
+}
+function appScramble(o) {
+  const q = pvSt.scr === 'q', ws = String(o.s || '').trim().split(/\s+/).filter(Boolean), dm = String(o.x || '').trim().split(/\s+/).filter(Boolean), bank = seedShuffle(ws.concat(dm), o.s + '|' + o.x);
+  return h('div', { class: 'ap' }, h('div', { class: 'ap-sheet' },
+    h('div', { class: 'ap-top' }, h('b', { text: 'スクランブル　1 / 10' }), h('span', { class: 'ap-pill', text: '閉じる' })),
+    h('p', { class: 'ap-sub b', text: '日本語に合う英文に並べ替えましょう' }), h('p', { class: 'ap-ja', text: o.t || '（日本語訳を入れると、ここに出ます）' }),
+    h('div', { class: 'ap-ans' }, q ? null : ws.map(x => h('span', { class: 'ap-tk', text: x }))),
+    h('div', { class: 'ap-bank' }, (q ? bank : dm).map(x => h('span', { class: 'ap-tk out', text: x }))),
+    q ? h('div', { class: 'ap-btns two' }, h('span', { class: 'on', text: '確認する' }), h('span', { text: 'やり直す' })) : h('div', { class: 'ap-okmsg', text: '正解です' })));
+}
 function pEntry(b) {
   const uid = myUid(), mySets = SET_KEYS.filter(k => rangeOf(me, k));
   if (!mySets.length) return b.append(empty('担当の範囲が、まだ決まっていません。開発者が割り振ると、入力できるようになります。'));
@@ -553,38 +703,50 @@ function pEntry(b) {
   const fields = [], useDraft = !preview, dkey = 'pm_draft_' + uid + '_' + cur.book + '_' + cur.n; let doSubmit = () => {}, nbFn = () => 1, saveT;
   const draft = (() => { if (!useDraft) return null; try { return JSON.parse(localStorage.getItem(dkey) || 'null'); } catch (e) { return null; } })();
   const saveDraft = () => { if (!useDraft) return; clearTimeout(saveT); saveT = setTimeout(() => { try { if (fields.some(f => f.tagName === 'INPUT' && f.value.trim())) localStorage.setItem(dkey, JSON.stringify({ nb: nbFn(), v: fields.map(f => f.value) })); else localStorage.removeItem(dkey); } catch (e) {} }, 400); };
-  const inp = (val, ph, max) => { const i = h('input', { type: 'text', maxlength: String(max || 200), value: val || '', placeholder: ph || '', disabled: locked, autocomplete: 'off', spellcheck: 'false' }); trackTyping(i); fields.push(i); i.addEventListener('input', saveDraft);
+  const toAscii = (v) => String(v).replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ').replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
+  const fixAscii = (el) => { const before = el.value, v = toAscii(before), v2 = v.replace(/[^\x20-\x7E]/g, ''); if (v2 === before) return; const pos = Math.max(0, (el.selectionStart || 0) - (before.length - v2.length)); el.value = v2; try { el.setSelectionRange(pos, pos); } catch (e) {} if (v2 !== v) toast('英文は、半角の英字で入力してください（日本語は入れられません）'); };
+  const inp = (val, ph, max, ascii) => { const i = h('input', { type: 'text', maxlength: String(max || 200), value: val || '', placeholder: ph || '', disabled: locked, autocomplete: 'off', spellcheck: 'false' }); trackTyping(i); fields.push(i);
+    if (ascii) { i.setAttribute('lang', 'en'); i.setAttribute('inputmode', 'latin'); i.addEventListener('input', (ev) => { if (!ev.isComposing) fixAscii(i); }); i.addEventListener('compositionend', () => { fixAscii(i); i.dispatchEvent(new Event('input')); }); }
+    i.addEventListener('input', saveDraft);
     i.addEventListener('keydown', (ev) => { if (ev.key !== 'Enter' || ev.isComposing || ev.keyCode === 229) return; ev.preventDefault(); if (ev.ctrlKey || ev.metaKey) return doSubmit(); const nx = fields.slice(fields.indexOf(i) + 1).find(f => f.tagName === 'INPUT' && !f.disabled); nx ? nx.focus() : doSubmit(); }); return i; };
   const pick = (src, dst, text) => h('button', { class: 'btn btn-ghost btn-sm pickbtn', type: 'button', disabled: locked, onmousedown: (e) => e.preventDefault(), onclick: () => { const a0 = src.selectionStart, b0 = src.selectionEnd; if (a0 == null || b0 <= a0) return toast('先に、上の文の中で、対象の部分をドラッグして選んでください'); dst.value = src.value.slice(a0, b0).trim().replace(/^[\s"'“”‘’.,!?;:()（）、。]+|[\s"'“”‘’.,!?;:()（）、。]+$/g, ''); dst.dispatchEvent(new Event('input')); dst.focus(); } }, text);
   let form, collect, previewBox = h('div', { class: 'stack' });
   const eqi = (hay, part) => String(hay).toLowerCase().indexOf(String(part).toLowerCase());
 
   if (cur.book === 'T1900' || cur.book === 'T1200') {
-    const full = inp(mine ? fullOf(mine, w && w.w) : '', 'The scientist explored the subject of clean energy in his research.');
-    const a = inp(mine ? mine.a || '' : '', '英文の中の、赤字にする語（活用した形のままでOK）', 60), t = inp(mine ? mine.t || '' : '', 'その科学者は彼の研究においてクリーンエネルギーのテーマを探究した。'), hl = inp(mine ? mine.hl || '' : '', '訳の中の、赤字にする部分（例：探究した）', 60);
-    const paint = () => { previewBox.replaceChildren(h('div', { class: 'mini', text: '本のように表示するとこうなります' }), bookCard(color, { full: full.value || '（英文）', a: a.value, t: t.value, hl: hl.value })); };
-    full.addEventListener('input', () => { if (!a.value && w && /^[A-Za-z][A-Za-z\-]*$/.test(w.w)) { const m = new RegExp('\\b' + w.w + '[a-z]*', 'i').exec(full.value); if (m) a.value = m[0]; } paint(); }); [a, t, hl].forEach(x => x.addEventListener('input', paint)); paint();
+    const full = inp(mine ? fullOf(mine, w && w.w) : '', 'The scientist explored the subject of clean energy in his research.', 200, true);
+    const a = inp(mine ? mine.a || '' : '', '英文の中の、赤字にする語（活用した形のままでOK）', 60, true), t = inp(mine ? mine.t || '' : '', 'その科学者は彼の研究においてクリーンエネルギーのテーマを探究した。'), hl = inp(mine ? mine.hl || '' : '', '訳の中の、赤字にする部分（例：探究した）', 60);
+    const paint = () => { previewBox.replaceChildren(pvTabs('fc', ['表（単語）', '裏（意味と例文）'], paint), appFlash({ n: cur.n, total: r.b - r.a + 1, w, blocks: [{ s: full.value, a: a.value, t: t.value, hl: hl.value }] })); };
+    const info = h('div', { class: 'mini predinfo' }), info2 = h('div', { class: 'mini predinfo' });
+    const refresh = () => { const pr = w ? predictEn(w.w, full.value) : null; setAuto(a, pr && pr.text); setAuto(hl, w ? predictHl(w.m, t.value, 0) : '');
+      info.textContent = !full.value.trim() ? '英文を打つと、「' + (w ? w.w : '単語') + '」が活用しているか、そのままかを見つけて、赤字を自動で入れます。' : pr ? '予測：「' + pr.text + '」　' + (pr.exact ? 'そのままの形です。' : '活用した形です。') + '違うときは、下の欄で直してください。' : '「' + (w ? w.w : '単語') + '」が英文の中に見つかりません。下の欄に、手で入れてください。';
+      info2.textContent = hl.value && hl.value === hl.dataset.auto ? '訳の赤字は、意味「' + (w ? w.m : '') + '」から予測しました。違うときは直してください。' : ''; };
+    full.addEventListener('input', () => { refresh(); paint(); }); t.addEventListener('input', () => { refresh(); paint(); }); [a, hl].forEach(x => x.addEventListener('input', paint)); refresh(); paint();
     full.addEventListener('dblclick', () => setTimeout(() => { const x = full.value.slice(full.selectionStart, full.selectionEnd).trim().replace(/[.,!?;:"')(]+$/g, ''); if (x) { a.value = x; a.dispatchEvent(new Event('input')); } }, 0));
-    form = [lab('英文（ふつうの文で書く）', full), lab('赤字にする語（英文の語をダブルクリックでも入ります）', a, pick(full, a, '英文で選んだ部分を使う')), lab('日本語訳', t), lab('訳の赤字部分', hl, pick(t, hl, '訳で選んだ部分を使う'))];
+    form = [lab('英文（半角の英字だけで書く）', full), lab('赤字にする語（自動で入ります。ダブルクリックでも選べます）', a, info, pick(full, a, '英文で選んだ部分を使う')), lab('日本語訳', t), lab('訳の赤字部分（自動で入ります）', hl, info2, pick(t, hl, '訳で選んだ部分を使う'))];
     collect = () => { const f = full.value.trim().replace(/\s+/g, ' '), av = a.value.trim(), tv = t.value.trim(), hv = hl.value.trim();
-      if (!f) return fail('英文を入れてください'); if (!av) return fail('赤字にする語を入れてください（英文の中に出てくる形のまま）'); const i = eqi(f, av); if (i < 0) return fail('「' + av + '」が、英文の中に見つかりません');
+      if (!f) return fail('英文を入れてください'); if (!/^[\x20-\x7E]+$/.test(f) || !/^[\x20-\x7E]+$/.test(av)) return fail('英文は、半角の英字・数字・記号だけで入力してください'); if (!av) return fail('赤字にする語を入れてください（英文の中に出てくる形のまま）'); const i = eqi(f, av); if (i < 0) return fail('「' + av + '」が、英文の中に見つかりません');
       if (!tv) return fail('日本語訳を入れてください'); if (hv && eqi(tv, hv) < 0) return fail('訳の赤字部分「' + hv + '」が、日本語訳の中に見つかりません');
       const s2 = f.slice(0, i) + '____' + f.slice(i + av.length); if (s2.length < 5 || s2.length > 200) return fail('英文は5〜200文字にしてください');
       return { s: s2, t: tv, a: f.slice(i, i + av.length), hl: hv }; };
   } else if (cur.book === 'SCR') {
-    const sx = inp(mine ? mine.s : '', 'I have been studying English for three years.'), t = inp(mine ? mine.t : '', '私は3年間、英語を勉強している。'), ex = inp(mine ? mine.extra || '' : '', 'ダミー語（任意・スペース区切り）', 60);
-    const paint = () => { const ws = sx.value.trim().split(/\s+/).filter(Boolean), dm = ex.value.trim().split(/\s+/).filter(Boolean), sh = ws.concat(dm); for (let i = sh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [sh[i], sh[j]] = [sh[j], sh[i]]; } previewBox.replaceChildren(h('div', { class: 'mini', text: '英文は ' + ws.length + ' 語。生徒には、こんなふうにバラバラで出ます（見本）' }), h('div', { style: 'display:flex;flex-wrap:wrap;gap:6px' }, sh.map(x => h('span', { class: 'st st-todo', style: 'font-size:14px;padding:6px 12px', text: x })))); };
-    [sx, ex].forEach(x => x.addEventListener('input', paint)); paint();
-    form = [lab('英文（正しい語順）', sx), lab('日本語訳', t), lab('ダミー語（任意）', ex)];
-    collect = () => { const sv = sx.value.trim().replace(/\s+/g, ' '), tv = t.value.trim(), n = sv.split(' ').filter(Boolean).length; if (n < 3 || n > 20) return fail('英文は3〜20語にしてください（いまは' + n + '語）'); if (!tv) return fail('日本語訳を入れてください'); return { s: sv, t: tv, extra: ex.value.trim() }; };
+    const sx = inp(mine ? mine.s : '', 'I have been studying English for three years.', 200, true), t = inp(mine ? mine.t : '', '私は3年間、英語を勉強している。'), ex = inp(mine ? mine.extra || '' : '', 'ダミー語（任意・スペース区切り）', 60, true);
+    const paint = () => { previewBox.replaceChildren(pvTabs('scr', ['出題画面', '答え合わせ後'], paint), appScramble({ s: sx.value, t: t.value, x: ex.value })); };
+    [sx, t, ex].forEach(x => x.addEventListener('input', paint)); paint();
+    form = [lab('英文（正しい語順・半角の英字だけ）', sx), lab('日本語訳', t), lab('ダミー語（任意・半角の英字だけ）', ex)];
+    collect = () => { const sv = sx.value.trim().replace(/\s+/g, ' '), tv = t.value.trim(), n = sv.split(' ').filter(Boolean).length; if (!/^[\x20-\x7E]+$/.test(sv) || !/^[\x20-\x7E]*$/.test(ex.value)) return fail('英文とダミー語は、半角の英字・数字・記号だけで入力してください'); if (n < 3 || n > 20) return fail('英文は3〜20語にしてください（いまは' + n + '語）'); if (!tv) return fail('日本語訳を入れてください'); return { s: sv, t: tv, extra: ex.value.trim() }; };
   } else {   // 古文単語：1語に、意味ごとの例文を最大3つ
     const blocks = []; nbFn = () => blocks.length; let init = mine ? [{ m: mine.m || 0, s: mine.s, a: mine.a, t: mine.t, hl: mine.hl, src: mine.src }].concat(mine.more || []) : [{}];
     if (draft && draft.nb > init.length) init = init.concat(Array(Math.min(3, draft.nb) - init.length).fill({}));
-    const paintAll = () => { previewBox.replaceChildren(h('div', { class: 'mini', text: '本のように表示するとこうなります' }), blocks.map(bk => bookCard(color, { full: bk.s.value || '（古文）', a: bk.a.value, t: bk.t.value, hl: bk.hl.value, src: bk.src.value, m: parseInt(bk.m.value) || 0 }))); };
+    const paintAll = () => { previewBox.replaceChildren(pvTabs('fc', ['表（単語）', '裏（意味と例文）'], paintAll), appFlash({ n: cur.n, total: r.b - r.a + 1, w, blocks: blocks.map(bk => ({ s: bk.s.value, a: bk.a.value, t: bk.t.value, hl: bk.hl.value, src: bk.src.value, m: parseInt(bk.m.value) || 0 })) })); };
     const addBlock = (d, host) => {
       const bk = { m: h('select', { disabled: locked }, [['0', '意味の番号なし']].concat(['❶','❷','❸','❹','❺','❻','❼','❽','❾'].map((c, i) => [String(i + 1), c])).map(([v, l]) => h('option', { value: v, text: l }))), s: inp(d.s, '例：薬も食はず。やがて起きもあがらで、病み臥せり。'), a: inp(d.a, '下線を引く語（古文の中の形のまま）', 60), t: inp(d.t, '現代語訳：薬も食べず、そのまま起き上がらないで、病床に臥している。', 200), hl: inp(d.hl, '訳の赤字部分（例：そのまま）', 60), src: inp(d.src, '出典（例：竹取物語・かぐや姫の昇天）', 60) };
       bk.m.value = String(d.m || 0); fields.push(bk.m); Object.values(bk).forEach(x => x.addEventListener('input', paintAll)); blocks.push(bk);
-      return h('div', { class: 'exblk' }, h('div', { class: 'grid2' }, lab('意味', bk.m), lab('出典', bk.src)), lab('古文', bk.s), lab('下線の語', bk.a, pick(bk.s, bk.a, '古文で選んだ部分を使う')), lab('現代語訳', bk.t), lab('訳の赤字部分', bk.hl, pick(bk.t, bk.hl, '訳で選んだ部分を使う')));
+      bk.info = h('div', { class: 'mini predinfo' });
+      const refresh = () => { const pr = w ? predictKo(w.w, bk.s.value) : null; setAuto(bk.a, pr && pr.text); setAuto(bk.hl, w ? predictHl(w.m, bk.t.value, parseInt(bk.m.value) || 0) : '');
+        bk.info.textContent = !bk.s.value.trim() ? '古文を打つと、「' + (w ? w.w.split(/[（(]/)[0] : '単語') + '」が活用しているか、そのままかを見つけて、下線を自動で入れます。' : pr ? '予測：「' + pr.text + '」　' + (pr.exact ? 'そのままの形です。' : '活用した形です。') + '違うときは、下の欄で直してください。' : '古文の中に見つかりません。下の欄に、手で入れてください。'; };
+      bk.s.addEventListener('input', () => { refresh(); paintAll(); }); bk.t.addEventListener('input', () => { refresh(); paintAll(); }); bk.m.addEventListener('change', () => { refresh(); paintAll(); }); refresh();
+      return h('div', { class: 'exblk' }, h('div', { class: 'grid2' }, lab('意味', bk.m), lab('出典', bk.src)), lab('古文', bk.s), lab('下線の語（自動で入ります）', bk.a, bk.info, pick(bk.s, bk.a, '古文で選んだ部分を使う')), lab('現代語訳', bk.t), lab('訳の赤字部分（自動で入ります）', bk.hl, pick(bk.t, bk.hl, '訳で選んだ部分を使う')));
     };
     const host = h('div', { class: 'stack' }); init.slice(0, 3).forEach(d => host.append(addBlock(d, host)));
     const addBtn = h('button', { class: 'btn btn-ghost btn-sm', type: 'button', disabled: locked, onclick: () => { if (blocks.length >= 3) return toast('例文は3つまでです'); host.append(addBlock({}, host)); paintAll(); } }, '＋ 例文をもう1つ足す（意味❷など）');
@@ -613,16 +775,17 @@ function pEntry(b) {
     h('div', { class: 'cols' },
       h('div', { class: 'stack' },
         h('div', { class: 'card stack', style: 'border-top:5px solid ' + color },
-          h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n - 1) }, '← 前'), numIn, h('span', { class: 'mini', text: '/ ' + r.a + '〜' + r.b }), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n + 1) }, '次 →'), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { const nx = nextEmpty(cur.n + 1); nx ? go(nx) : toast('未入力の番号は、ありません'); } }, '次の未入力へ')),
+          h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, h('button', { class: 'btn btn-ghost btn-sm prevtoggle', type: 'button', style: 'margin-left:auto;order:8', onclick: (ev) => { prevOn = !prevOn; document.body.classList.toggle('showprev', prevOn); ev.currentTarget.textContent = prevOn ? '実際の画面を閉じる' : '実際の画面を見る'; } }, prevOn ? '実際の画面を閉じる' : '実際の画面を見る'), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', style: 'order:9', onclick: () => { if (document.fullscreenElement) document.exitFullscreen(); else if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen().catch(() => toast('このブラウザでは、全画面表示にできません')); } }, '全画面表示'), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n - 1) }, '← 前'), numIn, h('span', { class: 'mini', text: '/ ' + r.a + '〜' + r.b }), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => go(cur.n + 1) }, '次 →'), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { const nx = nextEmpty(cur.n + 1); nx ? go(nx) : toast('未入力の番号は、ありません'); } }, '次の未入力へ')),
           mine ? h('div', { style: 'display:flex;gap:8px;align-items:center;flex-wrap:wrap' }, chip(mine.state), mine.state === 'rejected' && mine.reason ? h('span', { class: 'mini', style: 'color:var(--err);font-weight:700', text: '差し戻しの理由：' + mine.reason }) : null, locked ? h('span', { class: 'mini', text: '承認済みのため、直せません' }) : null) : null,
           set.vocab ? h('div', { class: 'notice notice-info', style: 'font-size:15px', text: w ? ('No.' + w.n + '　' + w.w + '　／　' + w.m) : (V[cur.book] ? 'この番号の単語は見つかりません' : '（単語帳を読み込めないため、単語は表示されません）') }) : null,
           h('b', { style: 'font-size:17px', text: set.label.replace('（例文）', '') + '　' + cur.n + '番' }),
           restored ? h('div', { class: 'notice notice-info', style: 'display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap' }, h('span', { text: '書きかけの内容を、元に戻しました。' }), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { try { localStorage.removeItem(dkey); } catch (e) {} draw(); } }, '破棄する')) : null,
           h('div', { class: 'entry stack' }, ...form),
           h('div', { class: 'sticky-sub' }, err, btn, h('p', { class: 'mini hint', text: 'Enterで次の欄へ進みます。最後の欄でEnter、またはCtrl+Enter（Macは⌘+Enter）で入力して次の番号へ進みます。書きかけは自動で保存されます。' }))),
+        askCard(),
         h('div', { class: 'card' }, h('b', { text: '番号の一覧' }), barDual(a2, pe, tot), h('p', { class: 'mini', style: 'margin:6px 0 10px', text: '灰＝未入力　黄＝承認待ち　緑＝承認済み　赤＝差し戻し' }), grid),
         h('div', { class: 'notice notice-warn', text: '市販の本の例文は、そのまま写さないでください。自分で作った文を入力してください。入力は「承認待ち」になり、開発者がOKを押すと、アプリに反映されます。' })),
-      h('div', { class: 'stack prevcol' }, h('div', { class: 'card stack prevcard' }, previewBox))));
+      h('div', { class: 'stack prevcol' }, h('div', { class: 'prevcard phone' }, h('div', { class: 'screen' }, h('div', { class: 'notch' }), h('div', { class: 'appbar', text: '学習ProMaster' }), h('div', { class: 'scr-body' }, previewBox))))));
   if (!locked && !preview) { const f0 = fields.find(f => f.tagName === 'INPUT'); if (f0) setTimeout(() => f0.focus({ preventScroll: true }), 0); }
 }
 function pPay(b) {
@@ -654,6 +817,40 @@ function entryCards(e) {
   const wd = (V[e.book] || []).find(x => x.n === e.n), c = SETS[e.book].color;
   if (e.book === 'SCR') return [bookCard(c, { full: e.s, t: e.t }), e.extra ? h('div', { class: 'mini', text: 'ダミー語：' + e.extra }) : null];
   return [bookCard(c, { full: fullOf(e, wd && wd.w), a: e.a, t: e.t, hl: e.hl, src: e.src, m: e.m }), ...(e.more || []).map(x => bookCard(c, { full: x.s, a: x.a, t: x.t, hl: x.hl, src: x.src, m: x.m }))];
+}
+
+/* 開発者：承認済みのデータを表で見る／スプレッドシート用のファイルにする */
+let dataBook = 'T1900', dataQ = '';
+const fmtD = (ts) => { const t = ts && ts.seconds ? new Date(ts.seconds * 1000) : null; return t ? t.getFullYear() + '/' + pad(t.getMonth() + 1) + '/' + pad(t.getDate()) : ''; };
+function dataTable(book) {
+  const M = ['', '❶', '❷', '❸', '❹', '❺', '❻', '❼', '❽', '❾'], list = entriesIn(null, book, 'approved').sort((a, z) => a.n - z.n), wd = (n) => (V[book] || []).find(x => x.n === n) || {};
+  const head = book === 'SCR' ? ['番号', '英文', '日本語訳', 'ダミー語', '入力者', '承認日']
+    : book === 'KOBUN' ? ['番号', '単語', '意味', '例', '意味番号', '古文', '下線の語', '現代語訳', '訳の赤字', '出典', '入力者', '承認日']
+    : ['番号', '単語', '意味', '英文', '赤字の語', '日本語訳', '訳の赤字', '入力者', '承認日'];
+  const rows = [];
+  list.forEach(e => { const nm = staffName(e.uid), d = fmtD(e.updatedAt || e.createdAt), w = wd(e.n);
+    if (book === 'SCR') rows.push([e.n, e.s, e.t, e.extra || '', nm, d]);
+    else if (book === 'KOBUN') [e].concat(e.more || []).forEach((x, k) => rows.push([e.n, w.w || '', w.m || '', k + 1, x.m ? M[x.m] : '', x.s || '', x.a || '', x.t || '', x.hl || '', x.src || '', nm, d]));
+    else rows.push([e.n, w.w || '', w.m || '', fullOf(e, w.w), e.a || '', e.t || '', e.hl || '', nm, d]); });
+  return { head, rows };
+}
+const csvCell = (v) => { let x = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return /[",\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
+function pData(b) {
+  const books = SET_KEYS, T = dataTable(dataBook), q = dataQ.trim().toLowerCase(), rows = q ? T.rows.filter(r => r.some(c => String(c).toLowerCase().includes(q))) : T.rows, name = SETS[dataBook].label.replace('（例文）', '');
+  const chips = h('div', { class: 'setchips' }, books.map(k => h('button', { type: 'button', 'aria-pressed': String(k === dataBook), style: '--c:' + SETS[k].color, onclick: () => { dataBook = k; draw(); } }, SETS[k].label.replace('（例文）', '') + '（' + entriesIn(null, k, 'approved').length + '）')));
+  const search = h('input', { type: 'text', placeholder: '検索（単語・英文・入力者など）', value: dataQ, style: 'max-width:340px' });
+  search.addEventListener('input', () => { dataQ = search.value; clearTimeout(search._t); search._t = setTimeout(() => { const pos = search.selectionStart; draw(); const n = document.querySelector('.datasearch'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }, 250); }); search.classList.add('datasearch');
+  const stamp = () => { const t = new Date(); return t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()); };
+  const csv = () => '﻿' + [T.head].concat(rows).map(r => r.map(csvCell).join(',')).join('\r\n');
+  const download = () => { if (!rows.length) return toast('まだ承認済みのデータがありません'); const a = h('a', { href: URL.createObjectURL(new Blob([csv()], { type: 'text/csv;charset=utf-8' })), download: name + '_承認済み_' + stamp() + '.csv' }); document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast('ファイルを保存しました（Excel・Googleスプレッドシートで開けます）'); };
+  const copy = async () => { if (!rows.length) return toast('まだ承認済みのデータがありません'); const tsv = [T.head].concat(rows).map(r => r.map(c => { let x = String(c == null ? '' : c).replace(/[\t\r\n]+/g, ' '); return /^[=+\-@]/.test(x) ? "'" + x : x; }).join('\t')).join('\n');
+    try { await navigator.clipboard.writeText(tsv); toast('コピーしました。スプレッドシートのA1に貼り付けてください'); } catch (e) { const ta = h('textarea', { style: 'position:fixed;left:-999px' }); ta.value = tsv; document.body.append(ta); ta.select(); try { document.execCommand('copy'); toast('コピーしました。スプレッドシートのA1に貼り付けてください'); } catch (e2) { toast('コピーできませんでした。CSVを保存してください'); } ta.remove(); } };
+  const SHOW = 500;
+  b.append(h('div', { class: 'card stack' }, chips,
+    h('div', { style: 'display:flex;gap:10px;flex-wrap:wrap;align-items:center' }, search, h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: download }, 'ファイル（CSV）を保存'), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: copy }, '表をコピー（貼り付け用）')),
+    h('p', { class: 'mini', text: name + '：承認済み ' + T.rows.length + '行' + (q ? '　絞り込み ' + rows.length + '行' : '') + (rows.length > SHOW ? '　（画面には先頭の' + SHOW + '行を表示。ファイルには全部入ります）' : '') + '　／　CSVは、ExcelやGoogleスプレッドシートでそのまま開けます。' })));
+  if (!rows.length) return b.append(empty(T.rows.length ? '検索に合うデータがありません。' : 'この本は、まだ承認済みのデータがありません。'));
+  b.append(h('div', { class: 'dwrap' }, h('table', { class: 'dtable' }, h('thead', {}, h('tr', {}, T.head.map(x => h('th', { text: x })))), h('tbody', {}, rows.slice(0, SHOW).map(r => h('tr', {}, r.map((c, i) => h('td', { class: typeof c === 'number' ? 'num' : '', text: String(c == null ? '' : c) }))))))));
 }
 function pReview(b) {
   const list = entriesIn(null, null, 'pending').sort((a, z) => a.book.localeCompare(z.book) || a.n - z.n);
