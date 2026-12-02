@@ -6394,6 +6394,7 @@ body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { displa
                     getDocs(query(collection(db, 'inviteRequests'), limit(100))).then(s => { out.invites = s.docs.filter(d => (d.data().status || 'pending') === 'pending').length; }),
                     getDocs(query(collection(db, 'support_pledges'), limit(200))).then(s => { out.pledges = s.docs.filter(d => (d.data().status || 'pending') === 'pending').length; }),
                     getDocs(query(collection(db, 'staff_entries'), where('state', '==', 'pending'), limit(200))).then(s => { out.staffLogs += s.size; }),
+                    getDocs(query(collection(db, 'staff_questions'), where('state', '==', 'open'), limit(100))).then(s => { out.staffLogs += s.size; }),
                 ];
                 const r = await Promise.allSettled(jobs);
                 if (r.every(x => x.status === 'rejected')) throw r[0].reason;   // 公式アカウントでないときなど
