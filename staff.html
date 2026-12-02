@@ -171,7 +171,7 @@ select.sm,input.sm{padding:8px 10px;font-size:14px;border-radius:10px;width:auto
 .setcard .t{font-weight:900;font-family:'Zen Maru Gothic',sans-serif;font-size:16px;display:flex;gap:8px;align-items:center}
 .setchips{display:flex;gap:8px;flex-wrap:wrap}
 .setchips button{font:inherit;font-weight:800;font-size:13.5px;border:2px solid var(--c);background:var(--card);color:var(--c);padding:8px 14px;border-radius:999px;cursor:pointer}
-.setchips button[aria-pressed=true]{background:var(--c);color:#fff}
+.setchips button[aria-pressed=true]{background:var(--c);color:var(--t,#fff)}
 .book{border:1px solid var(--line);border-left:6px solid var(--c);border-radius:14px;padding:14px 16px;background:var(--paper)}
 .book .en{font-family:'Zen Maru Gothic',Georgia,serif;font-size:19px;line-height:1.7;border-bottom:2px solid color-mix(in srgb,var(--c) 40%,transparent);padding-bottom:6px}
 .book .ja{margin-top:8px;font-size:15px;line-height:1.8}
@@ -242,7 +242,7 @@ input:focus,select:focus,textarea:focus{border-color:var(--navy);outline:none}
 .setchips{gap:0;border:1px solid var(--line);border-radius:4px;overflow:hidden;width:max-content;max-width:100%;flex-wrap:wrap;background:var(--card)}
 .setchips button{border:0;border-right:1px solid var(--line);border-radius:0;background:none;color:var(--muted);font-weight:500;font-size:13.5px;padding:10px 18px}
 .setchips button:last-child{border-right:0}
-.setchips button[aria-pressed=true]{background:var(--c);color:#fff}
+.setchips button[aria-pressed=true]{background:var(--c);color:var(--t,#fff)}
 .setcards{gap:16px}
 .setcard{border-radius:6px;box-shadow:none;border:1px solid var(--line);border-top:3px solid var(--c);padding:20px}
 .setcard .t{font-size:15.5px}
@@ -328,17 +328,17 @@ body.fs .pgtitle,body.fs footer{display:none}
 .phone .scr-body .book{all:unset}
 .ap-nav{display:flex;justify-content:space-between;margin-top:12px}.ap-nav span{padding:10px 16px;border-radius:16px;background:#fff;border:1px solid #e2e8f0;font-size:12px;font-weight:900;color:#475569}
 .fc-card{position:relative;min-height:330px;border-radius:20px;padding:34px 18px 40px;text-align:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px}
-.fc-front{background:#e6ebf5;border:2px solid #34436b}
-.fc-back{background:linear-gradient(135deg,#34436b,#4a5d91);border:2px solid #263250;color:#fff}
-.fc-no{position:absolute;top:12px;left:16px;font-size:10px;font-weight:900;color:#34436b;opacity:.6}
-.fc-lab{font-size:10px;font-weight:900;letter-spacing:.15em;color:#34436b;opacity:.65;margin:0}.fc-lab.w{color:#fff;opacity:.7}
+.fc-front{background:color-mix(in srgb,var(--ac,#34436b) 13%,#fff);border:2px solid var(--ac,#34436b)}
+.fc-back{background:linear-gradient(135deg,var(--ac,#34436b),var(--ad,#4a5d91));border:2px solid var(--ad,#263250);color:var(--tx,#fff)}
+.fc-no{position:absolute;top:12px;left:16px;font-size:10px;font-weight:900;color:var(--ad,#34436b);opacity:.7}
+.fc-lab{font-size:10px;font-weight:900;letter-spacing:.15em;color:var(--ad,#34436b);opacity:.75;margin:0}.fc-lab.w{color:var(--tx,#fff);opacity:.7}
 .fc-word{font-size:32px;font-weight:900;margin:0;line-height:1.25;color:#0f172a;word-break:break-word}
 .fc-tap{position:absolute;bottom:14px;left:0;right:0;font-size:10px;font-weight:600;color:#94a3b8;margin:0}.fc-tap.w{color:rgba(255,255,255,.6)}
 .fc-mean{font-size:22px;font-weight:900;margin:0;line-height:1.5}.fc-w2{font-size:17px;font-weight:900;margin:0;opacity:.9}
 .fc-line{width:48px;height:2px;background:rgba(255,255,255,.3)}
 .fc-ex{width:100%;margin-top:6px;padding-top:10px;border-top:1px solid rgba(255,255,255,.25);text-align:left;display:grid;gap:10px}
 .fc-en{font-size:14px;font-weight:700;line-height:1.7;margin:0}.fc-ja{font-size:12px;font-weight:600;line-height:1.7;margin:0;opacity:.92}.fc-src{font-size:10.5px;margin:0;opacity:.7}
-.fc-ul{text-decoration:underline;text-underline-offset:3px}.fc-red{color:#fecdd3;font-weight:900}
+.fc-ul{text-decoration:underline;text-underline-offset:3px}.fc-red{color:#fecdd3;font-weight:900}.fc-back.is-light .fc-red{color:#b91c1c}
 .fc-mode{font-weight:700}
 .predinfo{margin-top:6px;color:var(--navy)}
 .dwrap{overflow:auto;max-height:72vh;border:1px solid var(--line);border-radius:6px;background:var(--card)}
@@ -404,10 +404,10 @@ const empty = (t) => h('div', { class: 'empty', text: t });
 
 /* ---------- 入力する4つのデータ ---------- */
 const SETS = {
-  SCR:   { label: 'スクランブル', color: '#a5674f', total: 1365, vocab: false },
-  T1900: { label: 'ターゲット1900（例文）', color: '#4f6f8a', total: 1900, vocab: true },
-  T1200: { label: 'ターゲット1200（例文）', color: '#5f8a85', total: 1700, vocab: true },
-  KOBUN: { label: '古文単語（例文）', color: '#9a7f45', total: 374, vocab: true }
+  SCR:   { label: 'スクランブル', color: '#b86f8f', dark: '#9a566f', text: '#ffffff', total: 1365, vocab: false },
+  T1900: { label: 'ターゲット1900（例文）', color: '#5a77a3', dark: '#455f86', text: '#ffffff', total: 1900, vocab: true },
+  T1200: { label: 'ターゲット1200（例文）', color: '#c4a04c', dark: '#a0813a', text: '#ffffff', total: 1700, vocab: true },
+  KOBUN: { label: 'Look＠古文単語337改訂版（例文）', color: '#b5645f', dark: '#93524e', text: '#ffffff', total: 374, vocab: true }
 };
 const SET_KEYS = Object.keys(SETS);
 const eid = (book, n) => book + '_' + n;
@@ -611,7 +611,7 @@ function pHome(b) {
   const mySets = SET_KEYS.filter(k => rangeOf(me, k));
   if (!mySets.length) return b.append(h('div', { class: 'notice notice-info', text: 'まだ担当の範囲が決まっていません。開発者が割り振ると、ここに出ます。' }));
   b.append(h('div', { class: 'setcards' }, mySets.map(k => { const r = rangeOf(me, k), tot = r.b - r.a + 1, a2 = inRangeCount(uid, k, 'approved'), pe = inRangeCount(uid, k, 'pending'), rj = inRangeCount(uid, k, 'rejected');
-    return h('div', { class: 'setcard', style: '--c:' + SETS[k].color }, h('div', { class: 't' }, SETS[k].label), h('div', { class: 'mini', style: 'margin-top:4px', text: r.a + '〜' + r.b + '番（' + tot + '語）' }),
+    return h('div', { class: 'setcard', style: '--c:' + SETS[k].color + ';--t:' + SETS[k].text }, h('div', { class: 't' }, SETS[k].label), h('div', { class: 'mini', style: 'margin-top:4px', text: r.a + '〜' + r.b + '番（' + tot + '語）' }),
       barDual(a2, pe, tot), h('div', { class: 'mini', style: 'margin-top:8px', text: '承認済み ' + a2 + '　承認待ち ' + pe + (rj ? '　差し戻し ' + rj : '') + '　入力済み ' + pct(a2 + pe, tot) + '%' }),
       h('div', { style: 'margin-top:14px' }, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { cur.book = k; cur.n = r.a; tab = 'entry'; draw(); } }, '入力する'))); })));
 }
@@ -668,13 +668,13 @@ const pvTabs = (kind, labels, again) => h('div', { class: 'pvtabs' }, [['q', lab
 const maskOf = (w) => String(w || '').replace(/[A-Za-z]/g, '＿').replace(/ /g, '　');
 const seedShuffle = (arr, seed) => { let x = 0; for (const c of String(seed)) x = (x * 31 + c.charCodeAt(0)) >>> 0; const r = () => (x = (x * 1664525 + 1013904223) >>> 0) / 4294967296; const a = arr.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(r() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 function appFlash(o) {
-  const front = pvSt.fc === 'q', word = o.w ? o.w.w : (o.blocks[0] && o.blocks[0].a) || '（単語）', mean = o.w ? o.w.m : '（意味）', M = ['', '❶', '❷', '❸', '❹', '❺', '❻', '❼', '❽', '❾'];
+  const SB = SETS[cur.book] || SETS.T1900, fcVars = '--ac:' + SB.color + ';--ad:' + SB.dark + ';--tx:' + SB.text, front = pvSt.fc === 'q', word = o.w ? o.w.w : (o.blocks[0] && o.blocks[0].a) || '（単語）', mean = o.w ? o.w.m : '（意味）', M = ['', '❶', '❷', '❸', '❹', '❺', '❻', '❼', '❽', '❾'];
   const blocks = o.blocks.filter(b => (b.s || '').trim() || (b.t || '').trim());
   const ex = blocks.length ? h('div', { class: 'fc-ex' }, blocks.map(b => h('div', { class: 'fc-eb' }, h('p', { class: 'fc-en' }, b.m ? M[b.m] + ' ' : '', ...marked(b.s || '', b.a, 'fc-ul')), b.t ? h('p', { class: 'fc-ja' }, ...marked(b.t, b.hl, 'fc-red')) : null, b.src ? h('p', { class: 'fc-src', text: b.src }) : null))) : h('div', { class: 'fc-ex' }, h('p', { class: 'fc-ja', text: '（例文を入れると、ここに出ます）' }));
   return h('div', { class: 'ap' },
     h('div', { class: 'ap-top' }, h('span', { text: '‹ セクション' }), h('span', { class: 'fc-mode', text: o.n + ' / ' + o.total + '　英→日' })), h('div', { class: 'ap-bar' }, h('i', { style: 'width:' + Math.max(3, o.n / o.total * 100) + '%' })),
-    front ? h('div', { class: 'fc-card fc-front' }, h('span', { class: 'fc-no', text: 'No.' + o.n }), h('p', { class: 'fc-lab', text: '英語' }), h('p', { class: 'fc-word', text: word }), h('p', { class: 'fc-tap', text: 'タップで裏返す' }))
-      : h('div', { class: 'fc-card fc-back' }, h('p', { class: 'fc-lab w', text: '意味' }), h('p', { class: 'fc-mean', text: mean }), h('div', { class: 'fc-line' }), h('p', { class: 'fc-w2', text: word }), ex, h('p', { class: 'fc-tap w', text: 'もう一度タップで表に戻る' })),
+    front ? h('div', { class: 'fc-card fc-front', style: fcVars }, h('span', { class: 'fc-no', text: 'No.' + o.n }), h('p', { class: 'fc-lab', text: '英語' }), h('p', { class: 'fc-word', text: word }), h('p', { class: 'fc-tap', text: 'タップで裏返す' }))
+      : h('div', { class: 'fc-card fc-back' + (SB.text === '#ffffff' ? '' : ' is-light'), style: fcVars }, h('p', { class: 'fc-lab w', text: '意味' }), h('p', { class: 'fc-mean', text: mean }), h('div', { class: 'fc-line' }), h('p', { class: 'fc-w2', text: word }), ex, h('p', { class: 'fc-tap w', text: 'もう一度タップで表に戻る' })),
     h('div', { class: 'ap-nav' }, h('span', { text: '← 前へ' }), h('span', { text: '♪' }), h('span', { text: '次へ →' })));
 }
 function appScramble(o) {
@@ -696,7 +696,7 @@ function pEntry(b) {
   const stOf = (n) => { const e = S.entries[eid(cur.book, n)]; return e && e.uid === uid ? e.state : ''; };
   const nextEmpty = (from) => { for (let n = from; n <= r.b; n++) if (!stOf(n) || stOf(n) === 'rejected') return n; for (let n = r.a; n < from; n++) if (!stOf(n) || stOf(n) === 'rejected') return n; return null; };
   const go = (n) => { cur.n = Math.max(r.a, Math.min(r.b, n)); draw(); };
-  const chips = h('div', { class: 'setchips' }, mySets.map(k => h('button', { type: 'button', 'aria-pressed': String(k === cur.book), style: '--c:' + SETS[k].color, onclick: () => { cur.book = k; cur.n = rangeOf(me, k).a; const nx = (() => { const rr = rangeOf(me, k); for (let n = rr.a; n <= rr.b; n++) { const e = S.entries[eid(k, n)]; if (!e || e.uid !== uid || e.state === 'rejected') return n; } return null; })(); if (nx) cur.n = nx; draw(); } }, SETS[k].label.replace('（例文）', ''))));
+  const chips = h('div', { class: 'setchips' }, mySets.map(k => h('button', { type: 'button', 'aria-pressed': String(k === cur.book), style: '--c:' + SETS[k].color + ';--t:' + SETS[k].text, onclick: () => { cur.book = k; cur.n = rangeOf(me, k).a; const nx = (() => { const rr = rangeOf(me, k); for (let n = rr.a; n <= rr.b; n++) { const e = S.entries[eid(k, n)]; if (!e || e.uid !== uid || e.state === 'rejected') return n; } return null; })(); if (nx) cur.n = nx; draw(); } }, SETS[k].label.replace('（例文）', ''))));
   const numIn = h('input', { type: 'number', class: 'sm', style: 'width:100px', min: String(r.a), max: String(r.b), value: String(cur.n), inputmode: 'numeric', 'aria-label': '番号', onchange: (e) => go(parseInt(e.target.value) || r.a) });
   const w = set.vocab ? (V[cur.book] || []).find(x => x.n === cur.n) : null;
   const err = h('div', { class: 'notice notice-err', hidden: true, role: 'alert' }), fail = (t) => { err.hidden = false; err.textContent = t; };
@@ -837,7 +837,7 @@ function dataTable(book) {
 const csvCell = (v) => { let x = String(v == null ? '' : v); if (/^[=+\-@\t\r]/.test(x)) x = "'" + x; return /[",\n\r]/.test(x) ? '"' + x.replace(/"/g, '""') + '"' : x; };
 function pData(b) {
   const books = SET_KEYS, T = dataTable(dataBook), q = dataQ.trim().toLowerCase(), rows = q ? T.rows.filter(r => r.some(c => String(c).toLowerCase().includes(q))) : T.rows, name = SETS[dataBook].label.replace('（例文）', '');
-  const chips = h('div', { class: 'setchips' }, books.map(k => h('button', { type: 'button', 'aria-pressed': String(k === dataBook), style: '--c:' + SETS[k].color, onclick: () => { dataBook = k; draw(); } }, SETS[k].label.replace('（例文）', '') + '（' + entriesIn(null, k, 'approved').length + '）')));
+  const chips = h('div', { class: 'setchips' }, books.map(k => h('button', { type: 'button', 'aria-pressed': String(k === dataBook), style: '--c:' + SETS[k].color + ';--t:' + SETS[k].text, onclick: () => { dataBook = k; draw(); } }, SETS[k].label.replace('（例文）', '') + '（' + entriesIn(null, k, 'approved').length + '）')));
   const search = h('input', { type: 'text', placeholder: '検索（単語・英文・入力者など）', value: dataQ, style: 'max-width:340px' });
   search.addEventListener('input', () => { dataQ = search.value; clearTimeout(search._t); search._t = setTimeout(() => { const pos = search.selectionStart; draw(); const n = document.querySelector('.datasearch'); if (n) { n.focus(); try { n.setSelectionRange(pos, pos); } catch (e) {} } }, 250); }); search.classList.add('datasearch');
   const stamp = () => { const t = new Date(); return t.getFullYear() + pad(t.getMonth() + 1) + pad(t.getDate()); };

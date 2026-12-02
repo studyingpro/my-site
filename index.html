@@ -3124,6 +3124,12 @@ body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { displa
                         <span class="pm-sub">フラッシュカード・単語テスト・苦手復習</span>
                         <span class="pm-go">開く →</span>
                     </button>
+                    <button onclick="pmScrLaunch()" class="pm-subj" style="--c:#b86f8f">
+                        <span class="pm-badge"><i data-lucide="shuffle" class="w-5 h-5"></i></span>
+                        <span class="pm-name">英文スクランブル</span>
+                        <span class="pm-sub">日本語に合う英文に並べ替える練習</span>
+                        <span class="pm-go">開く →</span>
+                    </button>
                 </div>
 
                 <div class="bg-white dark:bg-[#0c1220]/95 border border-slate-200 dark:border-slate-800 rounded-2xl p-5">
@@ -4467,7 +4473,7 @@ body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { displa
                         <button onclick="cmsMigrateProtected()" class="w-full py-2.5 rounded-lg text-xs font-bold text-white" style="background:var(--pm-accent)">限定データを Firestore へ移行する</button>
                         <p class="text-[10px] text-slate-400 leading-relaxed">移行の前に、Firestoreのルールの更新（下の「ルール」）が必要です。移行が済むと、ワンタイムコードで認められていない人には、限定の機能が表示されなくなります。</p>
                         <div class="space-y-2 pt-3 border-t border-slate-200 dark:border-slate-700">
-                            <p class="text-[11px] font-black text-slate-700 dark:text-slate-200">単語帳（英単語帳 A・B・古文単語帳）</p>
+                            <p class="text-[11px] font-black text-slate-700 dark:text-slate-200">単語帳（ターゲット1900・ターゲット1200・Look＠古文単語337改訂版）</p>
                             <p class="text-[10px] text-slate-400 leading-relaxed">単語データは、公開のサイトには入っていません。ワンタイムコードで認められた人だけが、Firestoreから読み込みます。データは、vocab-upload.json を選んで取り込みます（このファイルは、GitHubに置かないでください）。</p>
                             <p id="dev-vocab-status" class="text-[11px] font-bold text-slate-500 dark:text-slate-400"></p>
                             <input type="file" id="dev-vocab-file" accept="application/json,.json" class="hidden" onchange="devVocabImport(this)">
@@ -15911,6 +15917,18 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             if (!b) { b = document.createElement('button'); b.id = 'pm-scr-btn'; b.type = 'button'; b.className = 'w-full mb-3 py-3 rounded-2xl text-sm font-black border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white active:scale-[.98] transition'; b.onclick = pmScrOpen; panel.insertBefore(b, panel.firstChild); }
             b.textContent = '英文スクランブル練習（' + n + '問）';
         }
+        // ホームの「英文スクランブル」から開く：単語帳と同じく、認められた人だけが使える
+        async function pmScrLaunch() {
+            if (window.PM_VIEW_AS === 'user') { showToast('英文スクランブルは、ワンタイムコードで認められた人だけが使えます'); return; }
+            let st = 'ok';
+            if (!(window.PM_SCRAMBLE || []).length) {
+                showToast('読み込んでいます…');
+                try { st = await pmVocabEnsure(); } catch (e) { st = 'error'; }
+            }
+            if (st === 'denied') { showToast('英文スクランブルは、ワンタイムコードで認められた人だけが使えます。マイページからコードを入力してください'); return; }
+            if (!(window.PM_SCRAMBLE || []).filter(q => q && q.s).length) { showToast(st === 'error' ? '読み込めませんでした。通信を確認して、もう一度開いてください' : 'スクランブルの問題が、まだ登録されていません'); return; }
+            pmScrOpen();
+        }
         function pmScrOpen() {
             const all = (window.PM_SCRAMBLE || []).filter(q => q && q.s); if (!all.length) return;
             const pool = all.slice().sort(() => Math.random() - 0.5).slice(0, 10);
@@ -15990,9 +16008,9 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
 
         const T19_SECTION_SIZE = 100;
         const T19_BOOKS = {
-            T1900: { label: '英単語帳 A', data: TARGET1900, icon: 'book-marked', color: '#5a77a3', dark: '#455f86', text: '#ffffff', lang: 'en', wordLabel: '英単語', meaningLabel: '意味', group: 'english', badge: '19' },
-            T1200: { label: '英単語帳 B', data: TARGET1200, icon: 'book-open', color: '#c4a04c', dark: '#a0813a', text: '#4a3300', lang: 'en', wordLabel: '英単語', meaningLabel: '意味', group: 'english', badge: '12' },
-            KOBUN: { label: '古文単語帳', data: KOBUN_TANGO, icon: 'scroll-text', color: '#b5645f', dark: '#93524e', text: '#ffffff', lang: 'ja', wordLabel: '古語', meaningLabel: '意味', group: 'kobun', noVoice: true, badge: '古' },
+            T1900: { label: 'ターゲット1900', data: TARGET1900, icon: 'book-marked', color: '#5a77a3', dark: '#455f86', text: '#ffffff', lang: 'en', wordLabel: '英単語', meaningLabel: '意味', group: 'english', badge: '19' },
+            T1200: { label: 'ターゲット1200', data: TARGET1200, icon: 'book-open', color: '#c4a04c', dark: '#a0813a', text: '#ffffff', lang: 'en', wordLabel: '英単語', meaningLabel: '意味', group: 'english', badge: '12' },
+            KOBUN: { label: 'Look＠古文単語337改訂版', data: KOBUN_TANGO, icon: 'scroll-text', color: '#b5645f', dark: '#93524e', text: '#ffffff', lang: 'ja', wordLabel: '古語', meaningLabel: '意味', group: 'kobun', noVoice: true, badge: '古' },
         };
         let t19_currentGroup = 'english';
         let t19_currentBook = safeStorage.get('pm_t19_book') || 'T1900';
@@ -16535,7 +16553,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                     const CIR = ['', '❶', '❷', '❸', '❹', '❺', '❻', '❼', '❽', '❾'];
                     const mark = (txt, part, style) => { const t = escapeHtml(txt || ''); if (!part) return t; const p = escapeHtml(part), k = t.toLowerCase().indexOf(p.toLowerCase()); return k < 0 ? t : t.slice(0, k) + '<span style="' + style + '">' + t.slice(k, k + p.length) + '</span>' + t.slice(k + p.length); };
                     const one = (x) => { const s0 = String(x.s || ''); const en = s0.indexOf('____') >= 0 ? escapeHtml(s0).replace('____', '<u style="text-underline-offset:3px">' + escapeHtml(x.a || w.w) + '</u>') : mark(s0, x.a, 'text-decoration:underline;text-underline-offset:3px');
-                        return '<div><p class="text-sm font-bold leading-relaxed t19-accent-btn-text">' + (x.m ? CIR[x.m] + ' ' : '') + en + '</p>' + (x.t ? '<p class="text-xs font-semibold leading-relaxed t19-accent-btn-text opacity-90">' + mark(x.t, x.hl, 'color:#fecdd3;font-weight:900') + '</p>' : '') + (x.src ? '<p class="text-[10px] t19-accent-btn-text opacity-70">' + escapeHtml(x.src) + '</p>' : '') + '</div>'; };
+                        return '<div><p class="text-sm font-bold leading-relaxed t19-accent-btn-text">' + (x.m ? CIR[x.m] + ' ' : '') + en + '</p>' + (x.t ? '<p class="text-xs font-semibold leading-relaxed t19-accent-btn-text opacity-90">' + mark(x.t, x.hl, 'color:' + ((T19_BOOKS[t19_currentBook] && T19_BOOKS[t19_currentBook].text === '#ffffff') ? '#fecdd3' : '#991b1b') + ';font-weight:900') + '</p>' : '') + (x.src ? '<p class="text-[10px] t19-accent-btn-text opacity-70">' + escapeHtml(x.src) + '</p>' : '') + '</div>'; };
                     exEl.innerHTML = [ov].concat(Array.isArray(ov.more) ? ov.more.slice(0, 2) : []).map(one).join('');
                     exEl.classList.remove('hidden');
                 } else { exEl.classList.add('hidden'); exEl.textContent = ''; }
