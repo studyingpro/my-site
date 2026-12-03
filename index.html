@@ -1655,14 +1655,16 @@ body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { displa
 (function(){
 var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
 var el=document.getElementById('pm-splash');if(!el)return;
-var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false;
-try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);}catch(e){}
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='3c87181e68';
+try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);
+force=localStorage.getItem('pm_splash_force')==='1';localStorage.removeItem('pm_splash_force');
+var pb=localStorage.getItem('pm_build_seen');updated=!!pb&&pb!==BUILD;localStorage.setItem('pm_build_seen',BUILD);}catch(e){}
 function stamp(){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}
 function run(n){var d=false;function end(){if(d)return;d=true;n.classList.add('out');setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n);},500);}
 setTimeout(end,1900);n.addEventListener('click',end);}
 function show(){if(pane||document.getElementById('pm-splash')||!document.body)return;var w=document.createElement('div');w.innerHTML=TPL;var n=w.firstChild;document.body.insertBefore(n,document.body.firstChild);run(n);}
 var stale=last&&Date.now()-last>TH;
-if(pane||(seen&&!stale)){el.parentNode.removeChild(el);}
+if(pane||(seen&&!stale&&!force&&!updated)){el.parentNode.removeChild(el);}
 else{try{sessionStorage.setItem(SK,'1');}catch(e){}run(el);}
 stamp();
 var hiddenAt=0;
@@ -10448,7 +10450,7 @@ const dk = isDocked(d);
                     const d = new Date(ms + 9 * 3600 * 1000), pad = n => String(n).padStart(2, '0');
                     info.publishedAt = (d.getUTCMonth() + 1) + '月' + d.getUTCDate() + '日 ' + pad(d.getUTCHours()) + ':' + pad(d.getUTCMinutes());
                 }
-                const v = html.match(/const TERMS_DEFAULT_VERSION = '([^']+)'/);
+                const v = html.match(/const TERMS_DEFAULT_VERSION\s*=\s*'([A-Za-z0-9._-]+)'/);
                 info.termsChanged = !!(v && v[1] !== TERMS_DEFAULT_VERSION);
                 const m = html.match(/<meta\s+name="pm-update-note"\s+content="([^"]*)"/);
                 if (m) {
@@ -10480,6 +10482,7 @@ const dk = isDocked(d);
             _newVersionAvailable = false;
         }
         function reloadForNewVersion() {
+            try { localStorage.setItem('pm_splash_force', '1'); } catch (e) {}
             pmReloadWithSkeleton();
         }
         async function checkTermsConfigUpdate() { if (window.__PM_PANE) return;
