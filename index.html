@@ -1632,6 +1632,70 @@ window.pmReloadWithSkeleton = function () {
 #target1900-panel.pm-vocab-wait > *:not(#pm-vocab-gate) { display: none !important; }
 body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { display: none !important; }
 </style>
+<style id="pm-grades-css">
+/* ===== grades renewal ===== */
+#grades-panel{--gr-ink:var(--nd-ink);--gr-sub:var(--nd-sub);--gr-line:var(--nd-line)}
+#grades-panel .gr-card{background:var(--nd-surface);border:1px solid var(--nd-line);border-radius:var(--nd-r-l);box-shadow:var(--nd-shadow)}
+#grades-panel .gr-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 2px 2px}
+#grades-panel .gr-title{font-size:1.25rem;font-weight:800;color:var(--nd-ink);line-height:1.3}
+#grades-panel .gr-lead{font-size:11px;color:var(--nd-sub);font-weight:600;margin-top:2px}
+.gr-primary{display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--nd-accent);color:#fff;font-weight:800;font-size:12px;padding:10px 16px;border-radius:var(--nd-r-m);transition:background-color .2s,transform .15s;border:0}
+.gr-primary:hover{background:var(--nd-accent-deep)}
+.gr-primary:active{transform:scale(.97)}
+html.dark .gr-primary{color:#10201f}
+#grade-summary{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.gr-tile{background:var(--nd-surface);border:1px solid var(--nd-line);border-radius:var(--nd-r-l);padding:12px 14px;box-shadow:var(--nd-shadow);min-width:0}
+.gr-tile-l{font-size:10px;font-weight:700;color:var(--nd-sub);letter-spacing:.04em}
+.gr-tile-v{font-size:1.5rem;font-weight:800;color:var(--nd-ink);line-height:1.2;margin-top:4px;font-variant-numeric:tabular-nums}
+.gr-tile-v small{font-size:11px;font-weight:700;color:var(--nd-sub);margin-left:2px}
+.gr-tile-d{font-size:10px;font-weight:700;margin-top:3px;color:var(--nd-sub)}
+.gr-up{color:var(--nd-moss)}.gr-down{color:var(--nd-clay)}
+html.dark .gr-up{color:#9cc07c}html.dark .gr-down{color:#e0937e}
+#grade-subject-filter-tabs{padding:2px 0}
+.gr-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;font-size:11px;font-weight:700;white-space:nowrap;background:var(--nd-surface);color:var(--nd-sub);border:1px solid var(--nd-line);transition:background-color .2s,color .2s,border-color .2s}
+.gr-chip i{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.gr-chip:hover{border-color:var(--nd-accent)}
+.gr-chip.on{background:var(--nd-ink);color:var(--nd-surface);border-color:var(--nd-ink)}
+.gr-sec{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+.gr-sec h3{font-size:13px;font-weight:800;color:var(--nd-ink)}
+.gr-seg{display:inline-flex;background:var(--nd-paper2);border-radius:999px;padding:3px}
+.gr-seg button{padding:5px 11px;border-radius:999px;font-size:10px;font-weight:700;color:var(--nd-sub);transition:background-color .2s,color .2s}
+.gr-seg button.on{background:var(--nd-surface);color:var(--nd-accent-deep);box-shadow:0 1px 2px rgba(60,48,30,.12)}
+html.dark .gr-seg button.on{color:var(--nd-accent)}
+#grade-chart-svg{color:var(--nd-ink)}
+.gr-leg{display:inline-flex;align-items:center;gap:6px;font-size:10px;font-weight:700;color:var(--nd-sub)}
+.gr-leg i{width:14px;height:3px;border-radius:2px;display:inline-block}
+.gr-empty{text-align:center;padding:36px 12px}
+.gr-empty-ic{width:52px;height:52px;border-radius:50%;background:var(--nd-accent-soft);color:var(--nd-accent-deep);display:flex;align-items:center;justify-content:center;margin:0 auto 10px}
+.gr-empty p{font-size:12px;font-weight:700;color:var(--nd-sub)}
+.gr-empty .gr-primary{margin-top:14px}
+.gr-month{font-size:11px;font-weight:800;color:var(--nd-sub);letter-spacing:.06em;padding:14px 4px 6px}
+.gr-month:first-child{padding-top:2px}
+.gr-row{display:flex;align-items:stretch;gap:12px;background:var(--nd-surface);border:1px solid var(--nd-line);border-radius:var(--nd-r-m);padding:12px 14px 12px 12px;margin-bottom:8px;cursor:pointer;transition:border-color .2s,transform .15s;position:relative}
+.gr-row:hover{border-color:var(--nd-accent)}
+.gr-row:active{transform:scale(.995)}
+.gr-bar{width:3px;border-radius:3px;flex:none}
+.gr-name{font-size:13px;font-weight:800;color:var(--nd-ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gr-meta{font-size:10px;font-weight:600;color:var(--nd-sub);margin-top:2px;line-height:1.6}
+.gr-pill{display:inline-block;font-size:9px;font-weight:800;padding:1px 7px;border-radius:999px;margin-right:6px;vertical-align:1px}
+.gr-subs{display:flex;flex-wrap:wrap;gap:4px;margin-top:7px}
+.gr-sub{font-size:10px;font-weight:700;padding:2px 8px;border-radius:999px;color:var(--c);background:color-mix(in srgb,var(--c) 12%,transparent)}
+.gr-val{text-align:right;flex:none;display:flex;flex-direction:column;justify-content:center}
+.gr-val b{font-size:1.25rem;font-weight:800;color:var(--nd-ink);line-height:1.1;font-variant-numeric:tabular-nums}
+.gr-val b small{font-size:10px;font-weight:700;margin-left:1px;color:var(--nd-sub)}
+.gr-val span{font-size:10px;font-weight:700;color:var(--nd-sub);margin-top:3px}
+.gr-more{display:block;width:100%;padding:10px;font-size:11px;font-weight:800;color:var(--nd-accent-deep);border:1px dashed var(--nd-line);border-radius:var(--nd-r-m);margin-top:2px}
+html.dark .gr-more{color:var(--nd-accent)}
+.gr-more:hover{background:var(--nd-accent-soft)}
+@media(max-width:380px){.gr-tile-v{font-size:1.25rem}.gr-tile{padding:10px}}
+#grade-chart-wrap{overflow-x:auto;width:100%}
+#grade-chart-svg{display:block;width:100%;min-width:460px;height:auto;max-height:340px}
+.gr-seg button,.gr-chip,.gr-more{background-clip:padding-box}
+.gr-seg button{border:0;background:transparent;cursor:pointer}
+.gr-seg button.on{background:var(--nd-surface)}
+.gr-sub{color:color-mix(in srgb,var(--c) 62%,var(--nd-ink))}
+.gr-more{background:transparent}
+</style>
 </head>
 <body class="bg-white dark:bg-black text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-500 antialiased relative overflow-x-hidden w-full" style="padding-bottom: 72px;">
 <div id="pm-splash" role="img" aria-label="学習ProMaster">
@@ -1655,7 +1719,7 @@ body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { displa
 (function(){
 var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
 var el=document.getElementById('pm-splash');if(!el)return;
-var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='2fa40f4a3b';
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='b94a731738';
 try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);
 force=localStorage.getItem('pm_splash_force')==='1';localStorage.removeItem('pm_splash_force');
 var pb=localStorage.getItem('pm_build_seen');updated=!!pb&&pb!==BUILD;localStorage.setItem('pm_build_seen',BUILD);}catch(e){}
@@ -1807,8 +1871,8 @@ window.addEventListener('pagehide',stamp);
         <div aria-hidden="true" class="pm-sknav fixed bottom-0 left-0 right-0 z-20 bg-white dark:bg-[#0c1220] border-t border-slate-200 dark:border-slate-800 flex items-stretch justify-around px-1 pb-[env(safe-area-inset-bottom)]">
             <div class="pm-sktab flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500"><span class="relative inline-flex"><span class="pm-tab-bubble"><span class="pm-skb w-5 h-5 rounded-full"></span></span></span><span class="pm-tab-label text-[10px] font-bold"><span class="pm-skt">マイページ</span></span></div>
             <div class="pm-sktab flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500"><span class="relative inline-flex"><span class="pm-tab-bubble"><span class="pm-skb w-5 h-5 rounded-full"></span></span></span><span class="pm-tab-label text-[10px] font-bold"><span class="pm-skt">カレンダー</span></span></div>
-            <div class="pm-sktab flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500"><span class="relative inline-flex"><span class="pm-tab-bubble"><span class="pm-skb w-5 h-5 rounded-full"></span></span></span><span class="pm-tab-label text-[10px] font-bold"><span class="pm-skt">成績管理</span></span></div>
             <div class="pm-sktab flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500"><span class="relative inline-flex"><span class="pm-tab-bubble"><span class="pm-skb w-5 h-5 rounded-full"></span></span></span><span class="pm-tab-label text-[10px] font-bold"><span class="pm-skt">学習コンテンツ</span></span></div>
+            <div class="pm-sktab flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500"><span class="relative inline-flex"><span class="pm-tab-bubble"><span class="pm-skb w-5 h-5 rounded-full"></span></span></span><span class="pm-tab-label text-[10px] font-bold"><span class="pm-skt">成績管理</span></span></div>
             <div class="pm-sktab flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500"><span class="relative inline-flex"><span class="pm-tab-bubble"><span class="pm-skb w-5 h-5 rounded-full"></span></span></span><span class="pm-tab-label text-[10px] font-bold"><span class="pm-skt">期間限定</span></span></div>
             <span class="pm-skind"><svg aria-hidden="true"><line class="base" x1="0" x2="100%" y1="14.5" y2="14.5"/><g class="bump"><path class="fill" d="M0 14.5C22 14.5 38 1 60 1S98 14.5 120 14.5V17H0Z"/><path class="line" d="M0 14.5C22 14.5 38 1 60 1S98 14.5 120 14.5"/></g></svg></span>
         </div>
@@ -1821,12 +1885,14 @@ window.addEventListener('pagehide',stamp);
     function route() {
         var h = (location.hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
         v = 'mypage'; tab = 0;
+        var seg = h.split('/'), h0 = seg[0];
         if (h && h !== 'mypage') {
-            if (h === 'study' || h === 'kobun-vocab') { v = 'study'; tab = 3; }
-            else if (h === 'calendar') { v = 'calendar'; tab = 1; }
-            else if (h === 'grades') { v = 'grades'; tab = 2; }
-            else if (/seasonal/.test(h)) { v = 'seasonal'; tab = 4; }
-            else if (/^(english|japanese|math|science|social)$/.test(h)) { v = 'subject'; tab = 3; }
+            if (h0 === 'study') { v = 'study'; tab = 2; }
+            else if (h0 === 'calendar') { v = 'calendar'; tab = 1; }
+            else if (h0 === 'grades') { v = 'grades'; tab = 3; }
+            else if (h0 === 'seasonal') { v = 'seasonal'; tab = 4; }
+            else if (/^(english|japanese|math|science|social)$/.test(h0)) { v = seg.length === 1 ? 'subject' : 'other'; tab = 2; }
+            else if (/^(scan|ronri-hyogen|ronri-section-list|ronri-scan|essay|target|kobun-vocab)$/.test(h0)) { v = 'other'; tab = 2; }
             else { v = 'other'; tab = -1; }
         }
         el.setAttribute('data-sk', v);
@@ -2823,58 +2889,42 @@ window.addEventListener('pagehide',stamp);
             </div>
 
             <section id="grades-panel" class="hidden w-full max-w-4xl mx-auto space-y-4 animate-fade-in">
-
-                <div class="bg-white dark:bg-[#0c1220]/95 border border-slate-200 dark:border-slate-800 rounded-2xl px-4 sm:px-5 py-4 flex items-center justify-between">
-                                        <div class="flex items-center space-x-2">
-                        <div class="w-7 h-7 rounded-xl bg-gradient-to-br from-amber-400 to-orange-500 flex items-center justify-center text-white shrink-0">
-                            <i data-lucide="line-chart" class="w-4 h-4"></i>
-                        </div>
-                        <span class="text-sm font-extrabold text-slate-900 dark:text-white">成績管理</span>
+                <div class="gr-head">
+                    <div>
+                        <h1 class="gr-title">成績管理</h1>
+                        <p class="gr-lead">テストの記録から、成長の流れを見つけよう</p>
                     </div>
-                    <button onclick="openGradeInputModal()" class="flex items-center space-x-1.5 px-3 py-2 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-xl text-xs font-black hover:opacity-90 transition-all">
-                        <i data-lucide="plus" class="w-4 h-4"></i>
-                        <span class="hidden sm:inline">成績を記録</span>
-                    </button>
+                    <button onclick="openGradeInputModal()" class="gr-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>記録する</span></button>
                 </div>
 
-                <div class="bg-white dark:bg-[#0c1220]/95 border border-slate-200 dark:border-slate-800 rounded-2xl p-3">
-                    <div class="flex items-center gap-1.5 overflow-x-auto scrollbar-none" id="grade-subject-filter-tabs">
-                    </div>
-                </div>
+                <div id="grade-summary"></div>
 
-                <div class="bg-white dark:bg-[#0c1220]/95 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-6">
-                    <div class="flex items-center justify-between mb-3">
-                        <h3 class="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center space-x-1.5">
-                            <i data-lucide="trending-up" class="w-4 h-4 text-amber-500"></i>
-                            <span>点数推移</span>
-                        </h3>
-                        <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800 rounded-lg p-1">
-                            <button onclick="setGradeMetric('score')" id="grade-metric-score" class="px-2.5 py-1 rounded-md text-[10px] font-black transition-all">点数</button>
-                            <button onclick="setGradeMetric('percent')" id="grade-metric-percent" class="px-2.5 py-1 rounded-md text-[10px] font-black transition-all">得点率%</button>
-                            <button onclick="setGradeMetric('deviation')" id="grade-metric-deviation" class="px-2.5 py-1 rounded-md text-[10px] font-black transition-all">偏差値</button>
+                <div class="overflow-x-auto scrollbar-none"><div class="flex items-center gap-1.5" id="grade-subject-filter-tabs"></div></div>
+
+                <div class="gr-card p-4 sm:p-5">
+                    <div class="gr-sec">
+                        <h3>推移</h3>
+                        <div class="gr-seg">
+                            <button onclick="setGradeMetric('score')" id="grade-metric-score">点数</button>
+                            <button onclick="setGradeMetric('percent')" id="grade-metric-percent">得点率</button>
+                            <button onclick="setGradeMetric('deviation')" id="grade-metric-deviation">偏差値</button>
                         </div>
                     </div>
                     <div id="grade-chart-wrap" class="w-full overflow-x-auto scrollbar-none">
-                        <svg id="grade-chart-svg" viewBox="0 0 600 280" class="w-full" style="min-width:480px; height:auto;" preserveAspectRatio="xMinYMid meet"></svg>
+                        <svg id="grade-chart-svg" viewBox="0 0 600 280" class="w-full" style="min-width:460px; height:auto;" preserveAspectRatio="xMinYMid meet"></svg>
                     </div>
                     <div id="grade-chart-legend" class="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 px-1"></div>
-                    <div id="grade-chart-empty" class="hidden text-center py-10">
-                        <i data-lucide="bar-chart-3" class="w-8 h-8 text-slate-300 dark:text-slate-700 mx-auto mb-2"></i>
-                        <p class="text-xs font-bold text-slate-400 dark:text-slate-600">まだ成績が記録されていません</p>
-                        <button onclick="openGradeInputModal()" class="mt-3 text-xs font-black text-amber-500 hover:text-amber-600 transition-colors">＋ 最初の成績を記録する</button>
+                    <div id="grade-chart-empty" class="hidden gr-empty">
+                        <div class="gr-empty-ic"><i data-lucide="sprout" class="w-6 h-6"></i></div>
+                        <p>まだ成績が記録されていません</p>
+                        <button onclick="openGradeInputModal()" class="gr-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>最初の成績を記録する</span></button>
                     </div>
                 </div>
 
-                <div class="bg-white dark:bg-[#0c1220]/95 border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden">
-                    <div class="px-4 sm:px-5 py-3 border-b border-slate-100 dark:border-slate-800">
-                        <h3 class="text-xs font-black text-slate-700 dark:text-slate-200 flex items-center space-x-1.5">
-                            <i data-lucide="list" class="w-4 h-4 text-amber-500"></i>
-                            <span>記録一覧</span>
-                        </h3>
-                    </div>
-                    <div id="grade-list" class="divide-y divide-slate-100 dark:divide-slate-800/60 max-h-[50vh] overflow-y-auto scrollbar-none"></div>
+                <div>
+                    <div class="gr-sec" style="margin-bottom:2px;padding:0 4px"><h3>記録一覧</h3></div>
+                    <div id="grade-list"></div>
                 </div>
-
             </section>
 
             <section id="mypage-panel" class="hidden w-full max-w-2xl mx-auto animate-fade-in">
@@ -5126,15 +5176,15 @@ window.addEventListener('pagehide',stamp);
             <span id="bottom-tab-icon-calendar" class="relative inline-flex"><span class="pm-tab-bubble"><i data-lucide="calendar-days" class="w-5 h-5"></i><span id="tab-dot-calendar" class="pm-tab-dot hidden"></span></span></span>
             <span class="pm-tab-label text-[10px] font-bold">カレンダー</span>
         </button>
-        <button id="bottom-tab-grades" onclick="_navigateTo('grades')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500 transition-colors">
-            <span id="bottom-tab-icon-grades" class="relative inline-flex"><span class="pm-tab-bubble"><i data-lucide="line-chart" class="w-5 h-5"></i></span></span>
-            <span class="pm-tab-label text-[10px] font-bold">成績管理</span>
-        </button>
         <button id="bottom-tab-study" onclick="_navigateTo('top')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500 transition-colors">
             <span id="bottom-tab-icon-study" class="relative inline-flex"><span class="pm-tab-bubble"><i data-lucide="book-open" class="w-5 h-5"></i><span id="tab-dot-study" class="pm-tab-dot hidden"></span></span></span>
             <span class="pm-tab-label text-[10px] font-bold">学習コンテンツ</span>
         </button>
-        <button data-pm-restricted id="bottom-tab-seasonal" onclick="showSeasonalCornerScreen()" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500 transition-colors">
+        <button id="bottom-tab-grades" onclick="_navigateTo('grades')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500 transition-colors">
+            <span id="bottom-tab-icon-grades" class="relative inline-flex"><span class="pm-tab-bubble"><i data-lucide="line-chart" class="w-5 h-5"></i></span></span>
+            <span class="pm-tab-label text-[10px] font-bold">成績管理</span>
+        </button>
+        <button data-pm-restricted id="bottom-tab-seasonal" onclick="_navigateTo('seasonal')" class="flex-1 flex flex-col items-center justify-center gap-0.5 py-2.5 text-slate-400 dark:text-slate-500 transition-colors">
             <span id="bottom-tab-icon-seasonal" class="relative inline-flex"><span class="pm-tab-bubble"><i data-lucide="calendar-clock" class="w-5 h-5"></i><span id="tab-dot-seasonal" class="pm-tab-dot hidden"></span></span></span>
             <span class="pm-tab-label text-[10px] font-bold">期間限定</span>
         </button>
@@ -5537,7 +5587,7 @@ window.addEventListener('pagehide',stamp);
 
                 <p id="grade-input-error" class="hidden text-xs text-rose-500 font-bold"></p>
 
-                <button onclick="saveGradeEntry()" class="w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 hover:opacity-90 text-white rounded-xl text-sm font-black transition-all">
+                <button onclick="saveGradeEntry()" class="gr-primary w-full py-3 text-sm">
                     記録する
                 </button>
                 <button onclick="deleteGradeEntry()" id="grade-delete-btn" class="hidden w-full py-2.5 bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/30 dark:hover:bg-rose-900/40 text-rose-600 dark:text-rose-300 rounded-xl text-xs font-black transition-all">
@@ -9091,7 +9141,8 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
             updateScanUI();
             const limTomEl = document.getElementById('limit-tomorrow');
             if (limTomEl) limTomEl.textContent = getTomorrowStr();
-            let initialScreen = (location.hash && hashToScreen(location.hash)) || null;
+            const _pmSub0 = pmHashSub(location.hash);
+            let initialScreen = (location.hash && pmStartScreen(location.hash)) || null;
             let pmRestore = null;
             if (!initialScreen && !window.__PM_PANE) {   // URLに画面の指定がなければ、前回の続きから開く
                 const o = pmLoadLast();
@@ -9114,6 +9165,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                     else if (pmRestore.v) pmRestoreView(pmRestore.v);
                 }, 700);
             }
+            if (_pmSub0 && initialScreen !== 'mypage') setTimeout(() => pmRestoreSub(initialScreen, _pmSub0), 800);
             if (typeof pmPaneReady === 'function') pmPaneReady();   // 画面分割の中：最初の画面が開いたことを、親へ知らせる（アイコンの処理で失敗しても届くよう、先に送る）
             lucide.createIcons();
         });
@@ -17103,21 +17155,85 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             math: 'math',
             science: 'science',
             social: 'social',
-            scan: 'scan',
-            'ronri-hyogen': 'ronri-hyogen',
-            'ronri-section-list': 'ronri-section-list',
-            'ronri-scan': 'ronri-scan',
-            target: 'target',
+            scan: 'english/scan',
+            'ronri-hyogen': 'english/ronri',
+            'ronri-section-list': 'english/ronri/sections',
+            'ronri-scan': 'english/ronri/scan',
+            target: 'english/target',
+            essay: 'english/essay',
+            'kobun-vocab': 'japanese/kobun/vocab',
             grades: 'grades',
             calendar: 'calendar',
-            essay: 'essay',
-            'kobun-vocab': 'kobun-vocab',
+            seasonal: 'seasonal',
         };
-        function hashToScreen(hash) {
+        // 旧URL（階層にする前の形）も、これまでどおり開けるようにする
+        const PM_LEGACY_HASH = { 'scan': 'scan', 'ronri-hyogen': 'ronri-hyogen', 'ronri-section-list': 'ronri-section-list', 'ronri-scan': 'ronri-scan', 'target': 'target', 'essay': 'essay', 'kobun-vocab': 'kobun-vocab', 'top': 'top' };
+        // URL（#/japanese/kobun/reader など）を、「画面」と「その中の場所」に分ける。いちばん長く合うものが画面
+        function pmParseHash(hash) {
             const clean = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
-            const found = Object.keys(SCREEN_HASH_MAP).find(k => SCREEN_HASH_MAP[k] === clean);
-            if (!found) return null;
-            return found === 'kobun-vocab' ? 'top' : found;
+            if (!clean) return null;
+            const keys = Object.keys(SCREEN_HASH_MAP).sort((x, y) => SCREEN_HASH_MAP[y].length - SCREEN_HASH_MAP[x].length);
+            for (const k of keys) {
+                const h = SCREEN_HASH_MAP[k];
+                if (clean === h || clean.indexOf(h + '/') === 0) return { screen: k, sub: clean.slice(h.length + 1) };
+            }
+            if (Object.prototype.hasOwnProperty.call(PM_LEGACY_HASH, clean)) return { screen: PM_LEGACY_HASH[clean], sub: '' };
+            return null;
+        }
+        function hashToScreen(hash) {
+            const p = pmParseHash(hash);
+            if (!p) return null;
+            return p.screen === 'kobun-vocab' ? 'top' : p.screen;
+        }
+        function pmStartScreen(hash) { const p = pmParseHash(hash); return p ? p.screen : null; }   // 起動時：古典の単語帳も、そのまま開く
+        function pmHashSub(hash) { const p = pmParseHash(hash); return p ? p.sub : ''; }
+
+        // 画面の中の階層（パネル）を開いたときの、URLの続き
+        function pmLayerSub(g, d) {
+            const vis = id => pmIsShown(document.getElementById(id));
+            if (g === 'eng') return ['entry', 'section', 'result'][d - 1] || '';
+            if (g === 'kob') return d === 1 ? 'kobun' : (vis('kobun-katsuyou-panel') ? 'kobun/katsuyou' : 'kobun/reader');
+            if (g === 'soc') return vis('geo-puzzle-panel') ? 'geo-puzzle' : 'qa';
+            if (g === 'frm') return 'formula';
+            if (g === 't19') return vis('t19-quiz-screen') ? 'quiz' : (vis('t19-wordlist-screen') ? 'wordlist' : 'flash');
+            return '';
+        }
+        function pmLayerUrl(sub, onlyBase) {
+            try {
+                if (!sub) return location.href;
+                const scr = (history.state && history.state.screen) || (pmLast && pmLast.s);
+                if (onlyBase && scr !== onlyBase) return location.href;
+                const base = SCREEN_HASH_MAP[scr];
+                return base ? '#/' + base + '/' + sub : location.href;
+            } catch (e) { return location.href; }
+        }
+        // URLから開き直したとき：画面の中の場所まで開く（開けないものは、その手前の画面のまま）
+        function pmRestoreSub(screen, sub) {
+            if (!sub) return;
+            const T = {
+                'entry':          { ids: ['english-entry-selector'], go: () => showEnglishEntrySelector() },
+                'section':        { ids: ['preset-section-selector'], go: () => showEnglishSectionMode() },
+                'result':         { ids: ['preset-section-selector'], go: () => showEnglishSectionMode() },
+                'history':        { ids: ['english-home'], go: () => pmOpenEnglishHistory() },
+                'kobun':          { ids: ['kobun-home'], go: () => openKobunHome() },
+                'kobun/reader':   { ids: ['kobun-home'], go: () => openKobunHome() },
+                'kobun/katsuyou': { ids: ['kobun-katsuyou-panel'], go: () => openKobunKatsuyou() },
+                'qa':             { ids: ['social-qa-panel'], go: () => openSocialQA('nihonshi') },
+                'geo-puzzle':     { ids: ['geo-puzzle-panel'], go: () => openCountryPuzzle() },
+                'formula':        { ids: ['formula-panel'], go: () => openFormulaMode(screen === 'science' ? 'physics' : (typeof formulaSubjectKey === 'string' && formulaSubjectKey !== 'physics' && FORMULA_DATA[formulaSubjectKey] ? formulaSubjectKey : 'math1')) },
+                'long':           { ids: ['summer-task-modal'], go: () => openSummerTaskModal() },
+                'summer':         { ids: ['summer-task-modal'], go: () => openSummerTaskModal() },   // 以前の形のURLも開ける
+                'exam':           { ids: ['exam-board-sheet'], go: () => openExamBoard() },
+            };
+            const t = T[sub];
+            if (!t) return;
+            try { t.go(); } catch (e) { return; }
+            setTimeout(() => {   // 開けていたら、URLも続きまで揃える
+                try {
+                    const base = SCREEN_HASH_MAP[screen];
+                    if (base && t.ids.some(id => pmIsShown(document.getElementById(id)))) history.replaceState(history.state, '', '#/' + base + '/' + sub);
+                } catch (e) {}
+            }, 450);
         }
         function screenToHash(screen) {
             const h = SCREEN_HASH_MAP[screen];
@@ -17139,6 +17255,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             target: 'ターゲットモード - 学習ProMaster',
             grades: '成績管理 - 学習ProMaster',
             calendar: 'カレンダー - 学習ProMaster',
+            seasonal: '期間限定 - 学習ProMaster',
         };
 
         // ===== 戻る操作の階層化（レイヤー履歴）／最後の画面の記憶／マイページでの終了確認 =====
@@ -17163,14 +17280,14 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             const done = () => { if (fin) return; fin = true; pmHistNext(); };
             try { fn(done); } catch (e) { done(); }
         }
-        function pmLayerOpen(name, closeFn, group) {
+        function pmLayerOpen(name, closeFn, group, sub, onlyBase) {
             if (window.__PM_PANE || pmNavBusy()) return false;
             const ex = pmLayers.find(l => l.name === name);
             if (ex) { ex.close = closeFn; return false; }
             const id = ++pmLayerSeq;
             pmLayers.push({ id: id, name: name, group: group || '', close: closeFn });
             pmHistRun(done => {
-                try { history.pushState(Object.assign({}, history.state || {}, { pmLayer: id }), '', location.href); } catch (e) {}
+                try { history.pushState(Object.assign({}, history.state || {}, { pmLayer: id }), '', pmLayerUrl(sub, onlyBase)); } catch (e) {}
                 done();
             });
             return true;
@@ -17277,7 +17394,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 for (let d = mine.length + 1; d <= info.target; d++) {
                     const fn = PM_GROUP_CLOSERS[g][d - 1];
                     if (!fn) break;
-                    if (!pmLayerOpen(g + d, () => fn(base), g)) break;
+                    if (!pmLayerOpen(g + d, () => fn(base), g, pmLayerSub(g, d))) break;
                 }
             } else if (info.target < mine.length) {
                 pmLayerDrop(g + (info.target + 1));
@@ -17306,7 +17423,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                         if (now === prev) return;
                         shownMap.set(el, now);
                         const name = 'ov:' + el.id;
-                        if (now) pmLayerOpen(name, () => { const f = CLOSERS[el.id]; if (f) f(); else pmCloseOverlay(el); });
+                        if (now) pmLayerOpen(name, () => { const f = CLOSERS[el.id]; if (f) f(); else pmCloseOverlay(el); }, '', (el.id === 'summer-task-modal' ? 'long' : (el.id === 'exam-board-sheet' ? 'exam' : '')), 'seasonal');
                         else pmLayerDrop(name);
                     });
                 });
@@ -17482,6 +17599,9 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 case 'calendar':
                     _navigateTo('calendar', false);
                     break;
+                case 'seasonal':
+                    _navigateTo('seasonal', false);
+                    break;
                 case 'kobun-vocab':
                     openKobunVocab();
                     break;
@@ -17550,6 +17670,11 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 case 'grades':
                     if (addHistory) pushState({ screen: 'grades' }, '成績管理 - 学習ProMaster');
                     _showGrades();
+                    break;
+                case 'seasonal':
+                    if (!pmRequireMember()) return;
+                    if (addHistory) pushState({ screen: 'seasonal' }, '期間限定 - 学習ProMaster');
+                    showSeasonalCornerScreen();
                     break;
                 case 'calendar':
                     if (addHistory) pushState({ screen: 'calendar' }, 'カレンダー - 学習ProMaster');
@@ -20164,30 +20289,68 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             return { key, label: gradeSubjectLabel(key) || 'その他', color: gradeSubjectColor(key) };
         }
 
+        /* ===== 成績管理 UI 刷新 ===== */
+        const GR_EXAM_TONE = { benesse:'#bb8b36', kawaijuku:'#6a6f9a', teiki:'#587040' };
+        let gradeListExpanded = false;
+        function grExamColor(k){ return GR_EXAM_TONE[k] || '#8a8478'; }
+
         function renderGradesPanel() {
+            renderGradeSummary();
             renderGradeSubjectFilterTabs();
             renderGradeChart();
             renderGradeList();
             updateGradeMetricButtons();
+            if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
+        }
+
+        function grRecValues(r) {
+            let pct = null, dev = null;
+            if (gradeFilterSubject === 'all') {
+                if (r.score != null && r.maxScore) pct = r.score / r.maxScore * 100;
+                if (r.deviation != null) dev = Number(r.deviation);
+            } else if (Array.isArray(r.subjects)) {
+                const ms = r.subjects.filter(s => gradeSubjectCategoryKey(s.key) === gradeFilterSubject);
+                const ps = ms.filter(s => s.score != null && s.maxScore).map(s => s.score / s.maxScore * 100);
+                const ds = ms.filter(s => s.deviation != null).map(s => Number(s.deviation));
+                if (ps.length) pct = ps.reduce((a, b) => a + b, 0) / ps.length;
+                if (ds.length) dev = ds.reduce((a, b) => a + b, 0) / ds.length;
+            }
+            return { pct, dev };
+        }
+
+        function renderGradeSummary() {
+            const el = document.getElementById('grade-summary');
+            if (!el) return;
+            const recs = getFilteredGradeRecords();
+            const vals = recs.map(grRecValues);
+            const pcts = vals.map(v => v.pct).filter(v => v != null && !isNaN(v));
+            const devs = vals.map(v => v.dev).filter(v => v != null && !isNaN(v));
+            const delta = (arr, unit) => {
+                if (arr.length < 2) return `<div class="gr-tile-d">前回比 —</div>`;
+                const d = arr[arr.length - 1] - arr[arr.length - 2];
+                const cls = d > 0.05 ? 'gr-up' : (d < -0.05 ? 'gr-down' : '');
+                const mark = d > 0.05 ? '▲' : (d < -0.05 ? '▼' : '±');
+                return `<div class="gr-tile-d ${cls}">前回比 ${mark} ${Math.abs(d).toFixed(1)}${unit}</div>`;
+            };
+            const tile = (label, body, sub) => `<div class="gr-tile"><div class="gr-tile-l">${label}</div><div class="gr-tile-v">${body}</div>${sub}</div>`;
+            el.innerHTML =
+                tile('記録', `${recs.length}<small>件</small>`, `<div class="gr-tile-d">${recs.length ? escapeHtml((recs[recs.length - 1].date || '').slice(5).replace('-', '/')) + ' まで' : 'まだありません'}</div>`) +
+                tile('直近の得点率', pcts.length ? `${pcts[pcts.length - 1].toFixed(0)}<small>%</small>` : '—', delta(pcts, 'pt')) +
+                tile('直近の偏差値', devs.length ? `${devs[devs.length - 1].toFixed(1)}` : '—', delta(devs, ''));
         }
 
         function renderGradeSubjectFilterTabs() {
             const wrap = document.getElementById('grade-subject-filter-tabs');
             if (!wrap) return;
-            const tabs = [{ key: 'all', label: 'すべて', color: '#64748b' }, ...GRADE_SUBJECTS];
+            const tabs = [{ key: 'all', label: 'すべて', color: '' }, ...GRADE_SUBJECTS];
             wrap.innerHTML = tabs.map(t => {
                 const active = gradeFilterSubject === t.key;
-                return `<button onclick="setGradeFilterSubject('${t.key}')"
-                    class="px-3 py-1.5 rounded-lg text-[11px] font-black whitespace-nowrap transition-all border"
-                    style="${active
-                        ? `background:${t.color};color:#fff;border-color:${t.color};`
-                        : `background:transparent;border-color:${t.color}55;color:${t.color};`}">
-                    ${t.label}
-                </button>`;
+                return `<button onclick="setGradeFilterSubject('${t.key}')" class="gr-chip${active ? ' on' : ''}">${t.color ? `<i style="background:${t.color}"></i>` : ''}${t.label}</button>`;
             }).join('');
         }
         function setGradeFilterSubject(key) {
             gradeFilterSubject = key;
+            gradeListExpanded = false;
             renderGradesPanel();
         }
 
@@ -20200,10 +20363,196 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             ['score', 'percent', 'deviation'].forEach(m => {
                 const btn = document.getElementById('grade-metric-' + m);
                 if (!btn) return;
-                btn.className = m === gradeMetric
-                    ? 'px-2.5 py-1 rounded-md text-[10px] font-black transition-all bg-white dark:bg-slate-700 text-amber-600 dark:text-amber-400'
-                    : 'px-2.5 py-1 rounded-md text-[10px] font-black transition-all text-slate-500 dark:text-slate-400';
+                btn.className = m === gradeMetric ? 'on' : '';
             });
+        }
+
+        function grSmoothPath(pts) {
+            if (pts.length < 2) return '';
+            let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
+            for (let i = 0; i < pts.length - 1; i++) {
+                const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
+                const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
+                const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
+                d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+            }
+            return d;
+        }
+
+        function renderGradeChart() {
+            const svg = document.getElementById('grade-chart-svg');
+            const emptyEl = document.getElementById('grade-chart-empty');
+            const legendEl = document.getElementById('grade-chart-legend');
+            const wrapEl = document.getElementById('grade-chart-wrap');
+            if (!svg) return;
+
+            const records = getFilteredGradeRecords();
+            if (records.length === 0) {
+                svg.innerHTML = '';
+                if (wrapEl) wrapEl.classList.add('hidden');
+                if (emptyEl) emptyEl.classList.remove('hidden');
+                if (legendEl) legendEl.innerHTML = '';
+                return;
+            }
+            if (wrapEl) wrapEl.classList.remove('hidden');
+            if (emptyEl) emptyEl.classList.add('hidden');
+
+            const bySubject = getGradeSeriesBySubject(records);
+            if (gradeFilterSubject !== 'all') {
+                Object.keys(bySubject).forEach(k => {
+                    if (k === 'overall') return;
+                    if (gradeSubjectCategoryKey(k) !== gradeFilterSubject) delete bySubject[k];
+                });
+            }
+            function getValue(r) {
+                if (gradeMetric === 'percent') return (r.maxScore && r.maxScore > 0 && r.score != null) ? (r.score / r.maxScore) * 100 : null;
+                if (gradeMetric === 'deviation') return (r.deviation !== null && r.deviation !== undefined) ? Number(r.deviation) : null;
+                return (r.score !== null && r.score !== undefined) ? r.score : null;
+            }
+            const allDates = [...new Set(records.map(r => r.date))].sort();
+            if (allDates.length === 0) { svg.innerHTML = ''; return; }
+            const allValues = [];
+            Object.values(bySubject).forEach(arr => arr.forEach(r => {
+                const v = getValue(r);
+                if (v !== null && v !== undefined && !isNaN(v)) allValues.push(v);
+            }));
+            if (allValues.length === 0) {
+                svg.innerHTML = `<text x="300" y="140" text-anchor="middle" font-size="13" style="fill:var(--nd-sub)">${gradeMetric === 'deviation' ? '偏差値が入力された記録がありません' : 'データがありません'}</text>`;
+                if (legendEl) legendEl.innerHTML = '';
+                return;
+            }
+            let yMin, yMax;
+            if (gradeMetric === 'percent') { yMin = 0; yMax = 100; }
+            else if (gradeMetric === 'deviation') {
+                yMin = Math.floor(Math.min(...allValues, 40) / 5) * 5 - 5;
+                yMax = Math.ceil(Math.max(...allValues, 60) / 5) * 5 + 5;
+            } else {
+                yMin = 0;
+                yMax = Math.ceil(Math.max(...allValues, 10) / 10) * 10 + 10;
+            }
+            const W = 600, H = 280, padL = 40, padR = 28, padT = 22, padB = 36;
+            const plotW = W - padL - padR, plotH = H - padT - padB;
+            const xPos = d => {
+                const i = allDates.indexOf(d);
+                return allDates.length === 1 ? padL + plotW / 2 : padL + (i / (allDates.length - 1)) * plotW;
+            };
+            const yPos = v => padT + plotH - ((v - yMin) / (yMax - yMin)) * plotH;
+            const fmt = v => (gradeMetric === 'score') ? String(Math.round(v)) : v.toFixed(1);
+            const parts = [];
+            for (let i = 0; i <= 4; i++) {
+                const val = yMin + (yMax - yMin) * (i / 4), y = yPos(val);
+                parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="${i === 0 ? .18 : .08}" stroke-width="1"${i === 0 ? '' : ' stroke-dasharray="3 5"'}/>`);
+                parts.push(`<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="10.5" style="fill:var(--nd-sub)">${Math.round(val)}</text>`);
+            }
+            const labelStep = Math.max(1, Math.ceil(allDates.length / 6));
+            allDates.forEach((d, i) => {
+                if (i % labelStep !== 0 && i !== allDates.length - 1) return;
+                parts.push(`<text x="${xPos(d)}" y="${H - padB + 20}" text-anchor="middle" font-size="10" style="fill:var(--nd-sub)">${d ? d.slice(5).replace('-', '/') : ''}</text>`);
+            });
+            const legendItems = [];
+            const seriesKeys = Object.keys(bySubject);
+            const labelLast = seriesKeys.length <= 3;
+            seriesKeys.forEach(sk => {
+                const info = sk === 'overall' ? { key: 'overall', label: '総合', color: '#4f7f8b' } : gradeSubjectInfo(sk);
+                const pts = bySubject[sk].filter(r => { const v = getValue(r); return v != null && !isNaN(v); })
+                    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+                if (!pts.length) return;
+                const xy = pts.map(r => [xPos(r.date), yPos(getValue(r))]);
+                if (pts.length > 1) {
+                    parts.push(`<path d="${grSmoothPath(xy)}" fill="none" stroke="${info.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+                }
+                pts.forEach((r, i) => {
+                    const isLast = i === pts.length - 1;
+                    parts.push(`<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="${isLast ? 5 : 3.8}" fill="${info.color}" stroke="var(--nd-surface)" stroke-width="2"><title>${escapeHtml(info.label)} - ${escapeHtml(r.name)}: ${fmt(getValue(r))}${gradeMetric === 'percent' ? '%' : ''}</title></circle>`);
+                });
+                if (labelLast) {
+                    const lv = getValue(pts[pts.length - 1]), p = xy[xy.length - 1];
+                    parts.push(`<text x="${Math.min(p[0], W - padR + 8)}" y="${p[1] - 11}" text-anchor="middle" font-size="11" font-weight="800" fill="${info.color}">${fmt(lv)}</text>`);
+                }
+                legendItems.push(info);
+            });
+            svg.innerHTML = parts.join('');
+            if (legendEl) {
+                legendEl.innerHTML = legendItems.map(i => `<span class="gr-leg"><i style="background:${i.color}"></i>${escapeHtml(i.label)}</span>`).join('');
+            }
+        }
+
+        function toggleGradeListExpanded() {
+            gradeListExpanded = !gradeListExpanded;
+            renderGradeList();
+        }
+
+        function renderGradeList() {
+            const list = document.getElementById('grade-list');
+            if (!list) return;
+            const all = [...getFilteredGradeRecords()].reverse();
+            if (all.length === 0) {
+                list.innerHTML = `<div class="gr-empty"><p>記録がありません</p></div>`;
+                return;
+            }
+            const LIMIT = 8;
+            const records = gradeListExpanded ? all : all.slice(0, LIMIT);
+            let lastMonth = '', html = '';
+            records.forEach(r => {
+                const m = (r.date || '').slice(0, 7);
+                if (m !== lastMonth) {
+                    lastMonth = m;
+                    html += `<div class="gr-month">${m ? m.slice(0, 4) + '年' + parseInt(m.slice(5, 7), 10) + '月' : '日付なし'}</div>`;
+                }
+                const examInfo = GRADE_EXAM_TYPES.find(t => t.key === r.examType);
+                const ec = grExamColor(r.examType);
+                const examLabel = examInfo ? (examInfo.sub || examInfo.label) : '';
+                const v = grRecValues(r);
+                const subjectsToShow = Array.isArray(r.subjects)
+                    ? (gradeFilterSubject === 'all' ? r.subjects : r.subjects.filter(s => gradeSubjectCategoryKey(s.key) === gradeFilterSubject))
+                    : [];
+                const chips = subjectsToShow.map(s => {
+                    const parts = [];
+                    if (s.score != null) parts.push(`${s.score}${s.maxScore != null ? '/' + s.maxScore : ''}`);
+                    if (s.deviation != null) parts.push(`偏${s.deviation}`);
+                    return `<span class="gr-sub" style="--c:${gradeSubjectColor(s.key)}">${gradeSubjectLabel(s.key)}${parts.length ? ' ' + parts.join(' ') : ''}</span>`;
+                }).join('');
+                const meta = [];
+                if (r.date) meta.push(escapeHtml(r.date.slice(5).replace('-', '/')));
+                if (r.rank && r.total) meta.push(`${r.rank}/${r.total}位`);
+                if (r.deviation != null) meta.push(`偏差値${r.deviation}`);
+                let valHtml = '';
+                if (gradeFilterSubject === 'all' && r.score != null) {
+                    valHtml = `<div class="gr-val"><b>${r.score}${r.maxScore != null ? `<small>/${r.maxScore}</small>` : ''}</b>${v.pct != null ? `<span>${Math.round(v.pct)}%</span>` : ''}</div>`;
+                } else if (v.pct != null) {
+                    valHtml = `<div class="gr-val"><b>${Math.round(v.pct)}<small>%</small></b>${v.dev != null ? `<span>偏差値${v.dev.toFixed(1)}</span>` : ''}</div>`;
+                } else if (v.dev != null) {
+                    valHtml = `<div class="gr-val"><b>${v.dev.toFixed(1)}</b><span>偏差値</span></div>`;
+                }
+                html += `<div class="gr-row" onclick="openGradeInputModal(${r.id})">
+                    <span class="gr-bar" style="background:${ec}"></span>
+                    <div style="min-width:0;flex:1">
+                        <div class="gr-name">${escapeHtml(r.name)}</div>
+                        <div class="gr-meta">${examLabel ? `<span class="gr-pill" style="color:${ec};background:color-mix(in srgb,${ec} 14%,transparent)">${escapeHtml(examLabel)}</span>` : ''}${meta.join(' ・ ')}</div>
+                        ${chips ? `<div class="gr-subs">${chips}</div>` : ''}
+                    </div>
+                    ${valHtml}
+                </div>`;
+            });
+            if (all.length > LIMIT) {
+                html += `<button type="button" class="gr-more" onclick="toggleGradeListExpanded()">${gradeListExpanded ? '折りたたむ' : `すべて表示（${all.length}件）`}</button>`;
+            }
+            list.innerHTML = html;
+        }
+
+        function renderGradeExamTypeGrid(selectedKey) {
+            const grid = document.getElementById('grade-exam-type-grid');
+            if (!grid) return;
+            grid.innerHTML = GRADE_EXAM_TYPES.map(t => {
+                const active = selectedKey === t.key;
+                const c = grExamColor(t.key);
+                return `<button type="button" onclick="selectGradeExamType('${t.key}')" data-exam-key="${t.key}"
+                    class="py-2.5 rounded-xl text-xs font-black transition-all border flex flex-col items-center justify-center leading-tight"
+                    style="${active ? `background:${c};color:#fff;border-color:${c};` : `background:transparent;border-color:color-mix(in srgb,${c} 40%,transparent);color:${c};`}">
+                    <span>${t.label}</span>
+                    ${t.sub ? `<span class="text-[9px] font-bold opacity-80 mt-0.5">${t.sub}</span>` : ''}
+                </button>`;
+            }).join('');
         }
 
         function getFilteredGradeRecords() {
@@ -20234,187 +20583,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             return series;
         }
 
-        function renderGradeChart() {
-            const svg = document.getElementById('grade-chart-svg');
-            const emptyEl = document.getElementById('grade-chart-empty');
-            const legendEl = document.getElementById('grade-chart-legend');
-            const wrapEl = document.getElementById('grade-chart-wrap');
-            if (!svg) return;
 
-            const records = getFilteredGradeRecords();
-            if (records.length === 0) {
-                svg.innerHTML = '';
-                if (wrapEl) wrapEl.classList.add('hidden');
-                if (emptyEl) emptyEl.classList.remove('hidden');
-                if (legendEl) legendEl.innerHTML = '';
-                return;
-            }
-            if (wrapEl) wrapEl.classList.remove('hidden');
-            if (emptyEl) emptyEl.classList.add('hidden');
-
-            const bySubject = getGradeSeriesBySubject(records);
-            if (gradeFilterSubject !== 'all') {
-                Object.keys(bySubject).forEach(k => {
-                    if (k === 'overall') return;
-                    if (gradeSubjectCategoryKey(k) !== gradeFilterSubject) delete bySubject[k];
-                });
-            }
-
-            function getValue(r) {
-                if (gradeMetric === 'percent') {
-                    return (r.maxScore && r.maxScore > 0 && r.score != null) ? (r.score / r.maxScore) * 100 : null;
-                } else if (gradeMetric === 'deviation') {
-                    return (r.deviation !== null && r.deviation !== undefined) ? r.deviation : null;
-                }
-                return (r.score !== null && r.score !== undefined) ? r.score : null;
-            }
-
-            const allDates = [...new Set(records.map(r => r.date))].sort();
-            if (allDates.length === 0) { svg.innerHTML = ''; return; }
-
-            let allValues = [];
-            Object.values(bySubject).forEach(arr => arr.forEach(r => {
-                const v = getValue(r);
-                if (v !== null && v !== undefined && !isNaN(v)) allValues.push(v);
-            }));
-            if (allValues.length === 0) {
-                svg.innerHTML = `<text x="300" y="140" text-anchor="middle" font-size="13" fill="#94a3b8">${gradeMetric === 'deviation' ? '偏差値が入力された記録がありません' : 'データがありません'}</text>`;
-                if (legendEl) legendEl.innerHTML = '';
-                return;
-            }
-            let yMin, yMax;
-            if (gradeMetric === 'percent') { yMin = 0; yMax = 100; }
-            else if (gradeMetric === 'deviation') {
-                yMin = Math.floor(Math.min(...allValues, 40) / 5) * 5 - 5;
-                yMax = Math.ceil(Math.max(...allValues, 60) / 5) * 5 + 5;
-            } else {
-                yMin = 0;
-                yMax = Math.max(...allValues, 10);
-                yMax = Math.ceil(yMax / 10) * 10 + 10;
-            }
-
-            const W = 600, H = 280;
-            const padL = 38, padR = 16, padT = 16, padB = 36;
-            const plotW = W - padL - padR;
-            const plotH = H - padT - padB;
-
-            const xPos = (dateStr) => {
-                const idx = allDates.indexOf(dateStr);
-                return allDates.length === 1
-                    ? padL + plotW / 2
-                    : padL + (idx / (allDates.length - 1)) * plotW;
-            };
-            const yPos = (val) => padT + plotH - ((val - yMin) / (yMax - yMin)) * plotH;
-
-            let svgParts = [];
-
-            for (let i = 0; i <= 4; i++) {
-                const val = yMin + (yMax - yMin) * (i / 4);
-                const y = yPos(val);
-                svgParts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="0.08" stroke-width="1"/>`);
-                svgParts.push(`<text x="${padL - 8}" y="${y + 4}" text-anchor="end" font-size="10" fill="currentColor" fill-opacity="0.5">${Math.round(val)}</text>`);
-            }
-
-            const maxLabels = 6;
-            const labelStep = Math.max(1, Math.ceil(allDates.length / maxLabels));
-            allDates.forEach((d, i) => {
-                if (i % labelStep !== 0 && i !== allDates.length - 1) return;
-                const x = xPos(d);
-                const short = d ? d.slice(5).replace('-', '/') : '';
-                svgParts.push(`<text x="${x}" y="${H - padB + 18}" text-anchor="middle" font-size="9.5" fill="currentColor" fill-opacity="0.55">${short}</text>`);
-            });
-
-            const legendItems = [];
-            Object.keys(bySubject).forEach(subjKey => {
-                const info = subjKey === 'overall'
-                    ? { key: 'overall', label: '総合', color: '#64748b' }
-                    : gradeSubjectInfo(subjKey);
-                const pts = bySubject[subjKey]
-                    .filter(r => { const v = getValue(r); return v !== null && v !== undefined && !isNaN(v); })
-                    .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-                if (pts.length === 0) return;
-
-                const lineCoords = pts.map(r => `${xPos(r.date)},${yPos(getValue(r))}`).join(' ');
-                if (pts.length > 1) {
-                    svgParts.push(`<polyline points="${lineCoords}" fill="none" stroke="${info.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
-                }
-                pts.forEach(r => {
-                    const x = xPos(r.date), y = yPos(getValue(r));
-                    svgParts.push(`<circle cx="${x}" cy="${y}" r="4" fill="${info.color}" stroke="white" stroke-width="1.5"/>`);
-                    svgParts.push(`<title>${escapeHtml(info.label)} - ${escapeHtml(r.name)}: ${getValue(r).toFixed(gradeMetric === 'deviation' || gradeMetric === 'percent' ? 1 : 0)}${gradeMetric === 'percent' ? '%' : ''}</title>`);
-                });
-                legendItems.push(info);
-            });
-
-            svg.innerHTML = svgParts.join('');
-
-            if (legendEl) {
-                legendEl.innerHTML = legendItems.map(info => `
-                    <div class="flex items-center space-x-1.5">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${info.color}"></span>
-                        <span class="text-[10px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(info.label)}</span>
-                    </div>
-                `).join('');
-            }
-        }
-
-        function renderGradeList() {
-            const list = document.getElementById('grade-list');
-            if (!list) return;
-            const records = [...getFilteredGradeRecords()].reverse();
-
-            if (records.length === 0) {
-                list.innerHTML = `<div class="p-8 text-center text-xs font-bold text-slate-400 dark:text-slate-600">記録がありません</div>`;
-                return;
-            }
-
-            list.innerHTML = records.map(r => {
-                const examInfo = GRADE_EXAM_TYPES.find(t => t.key === r.examType);
-                const examLabel = examInfo ? (examInfo.sub || examInfo.label) : '';
-                const percent = (r.score != null && r.maxScore) ? Math.round((r.score / r.maxScore) * 100) : null;
-                const subjectsToShow = Array.isArray(r.subjects)
-                    ? (gradeFilterSubject === 'all' ? r.subjects : r.subjects.filter(s => gradeSubjectCategoryKey(s.key) === gradeFilterSubject))
-                    : [];
-                const subjectBadges = subjectsToShow.map(s => {
-                    const color = gradeSubjectColor(s.key);
-                    const label = gradeSubjectLabel(s.key);
-                    const valParts = [];
-                    if (s.deviation != null) valParts.push(`偏差値${s.deviation}`);
-                    if (s.score != null) valParts.push(`${s.score}${s.maxScore != null ? '/' + s.maxScore : ''}点`);
-                    return `<span class="text-[9px] font-black px-1.5 py-0.5 rounded-full" style="background:${color}18;color:${color}">${label} ${valParts.join(' ')}</span>`;
-                }).join('');
-                const hasOverall = r.score != null || r.deviation != null;
-                return `
-                <div class="flex items-start justify-between gap-3 p-3.5 hover:bg-slate-50 dark:hover:bg-slate-800/40 transition-colors cursor-pointer" onclick="openGradeInputModal(${r.id})">
-                    <div class="flex items-start gap-3 min-w-0 flex-1">
-                        <span class="w-2.5 h-2.5 rounded-full shrink-0 mt-1" style="background:${examInfo ? examInfo.color : '#94a3b8'}"></span>
-                        <div class="min-w-0 flex-1">
-                            <p class="text-xs font-black text-slate-900 dark:text-white truncate">${escapeHtml(r.name)}</p>
-                            <p class="text-[10px] text-slate-400 dark:text-slate-500 font-semibold">${escapeHtml(examLabel)} ・ ${escapeHtml(r.date || '')}${(r.rank && r.total) ? ` ・ ${r.rank}/${r.total}位` : ''}${(r.deviation !== null && r.deviation !== undefined) ? ` ・ 偏差値${r.deviation}` : ''}</p>
-                            ${subjectBadges ? `<div class="flex flex-wrap gap-1 mt-1.5">${subjectBadges}</div>` : ''}
-                        </div>
-                    </div>
-                    ${hasOverall ? `<div class="text-right shrink-0">
-                        ${r.score != null ? `<p class="text-sm font-black text-slate-800 dark:text-slate-100">${r.score}${r.maxScore != null ? `<span class="text-[10px] text-slate-400 font-bold">/${r.maxScore}</span>` : ''}</p>` : ''}
-                        ${percent !== null ? `<p class="text-[10px] font-bold" style="color:${examInfo ? examInfo.color : '#64748b'}">${percent}%</p>` : ''}
-                    </div>` : ''}
-                </div>`;
-            }).join('');
-        }
-
-        function renderGradeExamTypeGrid(selectedKey) {
-            const grid = document.getElementById('grade-exam-type-grid');
-            if (!grid) return;
-            grid.innerHTML = GRADE_EXAM_TYPES.map(t => {
-                const active = selectedKey === t.key;
-                return `<button type="button" onclick="selectGradeExamType('${t.key}')" data-exam-key="${t.key}"
-                    class="py-2.5 rounded-xl text-xs font-black transition-all border-2 flex flex-col items-center justify-center leading-tight"
-                    style="${active ? `background:${t.color};color:#fff;border-color:${t.color};` : `background:transparent;border-color:${t.color}55;color:${t.color};`}">
-                    <span>${t.label}</span>
-                    ${t.sub ? `<span class="text-[9px] font-bold opacity-80 mt-0.5">${t.sub}</span>` : ''}
-                </button>`;
-            }).join('');
-        }
         function selectGradeExamType(key) {
             gradeSelectedExamType = key;
             renderGradeExamTypeGrid(key);
@@ -23463,6 +23632,7 @@ async function devUsageLoadTrend(selected) {
 
         function pmOpenEnglishHistory() {
             _navigateTo('english');
+            try { history.replaceState(history.state, '', '#/english/history'); } catch (e) {}
             setTimeout(() => {
                 const el = document.getElementById('english-history-list');
                 const box = el && (el.parentElement || el);
@@ -26987,7 +27157,7 @@ async function devUsageLoadTrend(selected) {
    ・片方で保存したデータは、既存の「他で変更があった」の仕組み（app-cloud-key-updated）で、もう片方にも反映する */
 (function () {
     'use strict';
-    const KEYS = [['mypage', 'マイページ'], ['calendar', 'カレンダー'], ['grades', '成績管理'], ['study', '学習コンテンツ'], ['seasonal', '期間限定']];
+    const KEYS = [['mypage', 'マイページ'], ['calendar', 'カレンダー'], ['study', '学習コンテンツ'], ['grades', '成績管理'], ['seasonal', '期間限定']];
     const LABEL = {}; KEYS.forEach(k => { LABEL[k[0]] = k[1]; });
     const HASH = { mypage: '#/mypage', calendar: '#/calendar', grades: '#/grades', study: '#/study' };
     const IS_PANE = !!window.__PM_PANE;
