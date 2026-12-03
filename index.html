@@ -1655,7 +1655,7 @@ body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { displa
 (function(){
 var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
 var el=document.getElementById('pm-splash');if(!el)return;
-var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='ae898bd48b';
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='2fa40f4a3b';
 try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);
 force=localStorage.getItem('pm_splash_force')==='1';localStorage.removeItem('pm_splash_force');
 var pb=localStorage.getItem('pm_build_seen');updated=!!pb&&pb!==BUILD;localStorage.setItem('pm_build_seen',BUILD);}catch(e){}
@@ -10477,6 +10477,7 @@ const dk = isDocked(d);
             el.classList.remove('hidden');
         }
         function dismissNewVersionBanner() {
+            try { localStorage.setItem('pm_splash_force', '1'); } catch (e) {}
             const el = document.getElementById('new-version-banner');
             if (el) el.classList.add('hidden');
             _newVersionAvailable = false;
