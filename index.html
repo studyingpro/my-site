@@ -1655,7 +1655,7 @@ body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { displa
 (function(){
 var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
 var el=document.getElementById('pm-splash');if(!el)return;
-var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='3c87181e68';
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='ae898bd48b';
 try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);
 force=localStorage.getItem('pm_splash_force')==='1';localStorage.removeItem('pm_splash_force');
 var pb=localStorage.getItem('pm_build_seen');updated=!!pb&&pb!==BUILD;localStorage.setItem('pm_build_seen',BUILD);}catch(e){}
@@ -27346,11 +27346,10 @@ html body [id*="timer"], html body [id*="score"], html body [class*="tabular"], 
 
 /* 面：あたたかい白の紙に細い線、ごく柔らかい影。角はやさしく */
 html body section, html body .dev-card { border-radius:var(--nd-r-l); }
-html body [class*="border-slate-"] { border-color:var(--nd-line); }
-html:not(.dark) body [class*="bg-white"][class*="rounded-"] { background-color:var(--nd-surface); }
-html:not(.dark) body [class*="rounded-2xl"][class*="bg-white"],
-html:not(.dark) body [class*="rounded-3xl"][class*="bg-white"] { border:1px solid var(--nd-line); box-shadow:var(--nd-shadow); }
-html body [class*="shadow-xl"], html body [class*="shadow-2xl"] { box-shadow:0 18px 40px -16px rgba(60,48,30,.22); }
+html:not(.dark) body [class~="bg-white"][class*="rounded-"] { background-color:var(--nd-surface); }
+html:not(.dark) body [class*="rounded-2xl"][class~="bg-white"],
+html:not(.dark) body [class*="rounded-3xl"][class~="bg-white"] { border:1px solid var(--nd-line); box-shadow:var(--nd-shadow); }
+html body [class~="shadow-xl"], html body [class~="shadow-2xl"] { box-shadow:0 18px 40px -16px rgba(60,48,30,.22); }
 
 /* ボタン：押せるとひと目で分かる、落ち着いた角丸。丸型指定のものはそのまま */
 html body button, html body [role="button"] { border-radius:var(--nd-r-m); }
@@ -27393,9 +27392,9 @@ html.dark .pm-subj.pm-off, html.dark .pm-subj.pm-off:hover { background:var(--nd
 html.dark .pm-subj.pm-off .pm-badge { background:#3d3832 !important; }
 
 /* ダークモード：青ではなく、暖炉の夜のような温かい炭色 */
-html.dark [class*="bg-[#0c1220]"] { background-color:#272421 !important; }
-html.dark [class*="bg-[#0f172a]"], html.dark [class*="bg-[#1e293b]"] { background-color:#2f2b27 !important; }
-html.dark [class*="bg-[#0b1120]"], html.dark [class*="bg-[#090d16]"], html.dark [class*="bg-[#0f1522]"] { background-color:#1e1c19 !important; }
+html.dark :is([class~="bg-[#0c1220]"],[class~="dark:bg-[#0c1220]"]) { background-color:#272421 !important; }
+html.dark :is([class~="bg-[#0f172a]"],[class~="dark:bg-[#0f172a]"]), html.dark :is([class~="bg-[#1e293b]"],[class~="dark:bg-[#1e293b]"]) { background-color:#2f2b27 !important; }
+html.dark :is([class~="bg-[#0b1120]"],[class~="dark:bg-[#0b1120]"]), html.dark :is([class~="bg-[#090d16]"],[class~="dark:bg-[#090d16]"]), html.dark :is([class~="bg-[#0f1522]"],[class~="dark:bg-[#0f1522]"]) { background-color:#1e1c19 !important; }
 html.dark .dev-stat, html.dark .dev-card, html.dark #dev-page-sidebar { background:#272421; border-color:#3d3832; }
 html:not(.dark) .dev-stat, html:not(.dark) .dev-card, html:not(.dark) #dev-page-sidebar { border-color:var(--nd-line); }
 
@@ -27426,10 +27425,10 @@ html.dark .pm-skhead, html.dark .pm-sknav { background-color:#272421 !important;
 /* ===== カレンダー：日本の祝日・振替休日をうす赤で染める ===== */
 .cal-hol { background-image:linear-gradient(rgba(244,63,94,.085),rgba(244,63,94,.085)); }
 html.dark .cal-hol { background-image:linear-gradient(rgba(251,113,133,.13),rgba(251,113,133,.13)); }
-#cal-grid .cal-hol > span:first-child:not([class*="bg-rose-500"]),
-.cal-wk-head.cal-hol span:not([class*="bg-rose-500"]) { color:#e11d48 !important; }
-html.dark #cal-grid .cal-hol > span:first-child:not([class*="bg-rose-500"]),
-html.dark .cal-wk-head.cal-hol span:not([class*="bg-rose-500"]) { color:#fb7185 !important; }
+#cal-grid .cal-hol > span:first-child:not([class~="bg-rose-500"]),
+.cal-wk-head.cal-hol span:not([class~="bg-rose-500"]) { color:#e11d48 !important; }
+html.dark #cal-grid .cal-hol > span:first-child:not([class~="bg-rose-500"]),
+html.dark .cal-wk-head.cal-hol span:not([class~="bg-rose-500"]) { color:#fb7185 !important; }
 
 </style>
 <style id="dev-console-v2">
