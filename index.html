@@ -1718,6 +1718,41 @@ html.dark .gr-tip{box-shadow:0 10px 28px -12px rgba(0,0,0,.7)}
 .gr-tip-r b{font-size:13px;font-weight:800;color:var(--nd-ink);font-variant-numeric:tabular-nums}
 .gr-tip-r small{grid-column:2/4;font-size:10px;font-weight:600;color:var(--nd-sub);margin-top:-1px}
 .gr-tip-r i{align-self:start;margin-top:5px}
+/* ===== スマホ用の調整（文字を大きく・タップしやすく） ===== */
+@media (max-width:640px){
+  #grades-panel{--gr-fs:1}
+  #grades-panel .gr-title{font-size:1.4rem}
+  #grades-panel .gr-lead{font-size:12px}
+  .gr-primary{font-size:13px;padding:11px 16px}
+  #grade-summary{gap:8px}
+  .gr-tile{padding:12px 10px}
+  .gr-tile-l{font-size:11px}
+  .gr-tile-v{font-size:1.6rem}
+  .gr-tile-d{font-size:11px}
+  .gr-chip{font-size:13px;padding:8px 14px}
+  .gr-sec h3{font-size:15px}
+  .gr-seg button{font-size:12px;padding:7px 13px}
+  .gr-lg{font-size:13px;padding:7px 12px}
+  .gr-leg-hint{font-size:11px}
+  #grade-chart-svg{min-width:0 !important}
+  .gr-month{font-size:13px}
+  .gr-row{padding:14px 14px 14px 12px;gap:12px}
+  .gr-name{font-size:15px}
+  .gr-meta{font-size:12px}
+  .gr-pill{font-size:11px;padding:2px 8px}
+  .gr-sub{font-size:12px;padding:3px 9px}
+  .gr-val b{font-size:1.45rem}
+  .gr-val span{font-size:12px}
+  .gr-more{font-size:13px;padding:13px}
+  .gr-tip{min-width:170px;max-width:78vw;padding:11px 13px}
+  .gr-tip-h{font-size:14px}
+  .gr-tip-h span{font-size:12px}
+  .gr-tip-r em{font-size:13px}
+  .gr-tip-r b{font-size:15px}
+  .gr-tip-r small{font-size:11.5px}
+  .gr-dev-prev{font-size:12px}
+  .gr-dev-prev span{font-size:11px}
+}
 </style>
 </head>
 <body class="bg-white dark:bg-black text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-500 antialiased relative overflow-x-hidden w-full" style="padding-bottom: 72px;">
@@ -1742,7 +1777,7 @@ html.dark .gr-tip{box-shadow:0 10px 28px -12px rgba(0,0,0,.7)}
 (function(){
 var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
 var el=document.getElementById('pm-splash');if(!el)return;
-var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='8a48aa2c26';
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='ac5a131492';
 try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);
 force=localStorage.getItem('pm_splash_force')==='1';localStorage.removeItem('pm_splash_force');
 var pb=localStorage.getItem('pm_build_seen');updated=!!pb&&pb!==BUILD;localStorage.setItem('pm_build_seen',BUILD);}catch(e){}
@@ -20476,7 +20511,19 @@ ${pmReportButtonHtml('kobun', 'all', t)}
         function grLinePath(pts) {
             return pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
         }
-        let grHover = null;
+        let grHover = null, grLastW = 0, grRO = null;
+        function grWatchResize() {
+            const wrap = document.getElementById('grade-chart-wrap');
+            if (!wrap || grRO) return;
+            const re = () => {
+                const w = Math.round(wrap.clientWidth);
+                if (!w) return;
+                const nw = w < 560 ? Math.max(260, w) : 600;
+                if (nw !== grLastW) renderGradeChart();
+            };
+            if (typeof ResizeObserver !== 'undefined') { grRO = new ResizeObserver(re); grRO.observe(wrap); }
+            else window.addEventListener('resize', re);
+        }
         function grTipEl(svg) {
             const card = svg.closest('.gr-card');
             if (!card) return null;
@@ -20496,7 +20543,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             if (!svg || !grHover || !grHover.dates.length) return;
             const rect = svg.getBoundingClientRect();
             if (!rect.width) return;
-            const k = Math.min(rect.width / grHover.W, rect.height / 292);
+            const k = Math.min(rect.width / grHover.W, rect.height / grHover.H);
             const sx = (ev.clientX - rect.left) / k;
             let best = null, bd = 1e9;
             grHover.dates.forEach(d => { const dd = Math.abs(grHover.xPos(d) - sx); if (dd < bd) { bd = dd; best = d; } });
@@ -20608,7 +20655,16 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             let span = Math.max(20, Math.ceil((yMax - yMin) / 20) * 20);
             yMax = yMin + span;
             if (gradeMetric === 'percent' && yMax > 100) { yMax = 100; yMin = Math.max(0, 100 - span); }
-            const W = 600, H = 292, padL = 40, padR = 30, padT = 22, padB = 52;
+            // 画面幅に合わせて描画サイズを変える（スマホでは文字を実寸のまま保つ）
+            const cw = wrapEl ? Math.round(wrapEl.clientWidth) : 0;
+            const mobile = cw > 0 && cw < 560;
+            const W = mobile ? Math.max(260, cw) : 600;
+            const H = mobile ? 300 : 292;
+            const padL = mobile ? 36 : 40, padR = mobile ? 24 : 30, padT = mobile ? 26 : 22, padB = mobile ? 62 : 52;
+            const fsA = mobile ? 12 : 10.5, fsD = mobile ? 11.5 : 10, fsY = mobile ? 10 : 8.5, fsV = mobile ? 13 : 11;
+            svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
+            svg.style.minWidth = mobile ? '0' : '460px';
+            grLastW = W;
             const plotW = W - padL - padR, plotH = H - padT - padB;
             const xPos = d => {
                 const i = allDates.indexOf(d);
@@ -20620,26 +20676,26 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             for (let i = 0; i <= 4; i++) {
                 const val = yMin + (yMax - yMin) * (i / 4), y = yPos(val);
                 parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="${i === 0 ? .18 : .08}" stroke-width="1"${i === 0 ? '' : ' stroke-dasharray="3 5"'}/>`);
-                parts.push(`<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="10.5" style="fill:var(--nd-sub)">${Math.round(val)}</text>`);
+                parts.push(`<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="${fsA}" style="fill:var(--nd-sub)">${Math.round(val)}</text>`);
             }
             if (gradeMetric === 'deviation' && yMin < 50 && yMax > 50) {
                 const y50 = yPos(50);
                 parts.push(`<line x1="${padL}" y1="${y50}" x2="${W - padR}" y2="${y50}" stroke="var(--nd-accent)" stroke-opacity=".45" stroke-width="1" stroke-dasharray="1 4"/>`);
             }
             // 日付は全部書く。ただし隣と重なりそうなら間引く
-            const minGap = 42;
+            const minGap = mobile ? 46 : 42;
             const maxN = Math.max(2, Math.floor(plotW / minGap) + 1);
             const labelStep = allDates.length <= maxN ? 1 : Math.ceil(allDates.length / maxN);
             let lastShown = -1, prevYear = null, prevFy = null;
             const drawLabel = (i) => {
                 const d = allDates[i];
                 const x = xPos(d), y0 = H - padB + 18;
-                parts.push(`<text x="${x}" y="${y0}" text-anchor="middle" font-size="10" style="fill:var(--nd-sub)">${d ? d.slice(5).replace('-', '/') : ''}</text>`);
+                parts.push(`<text x="${x}" y="${y0}" text-anchor="middle" font-size="${fsD}" style="fill:var(--nd-sub)">${d ? d.slice(5).replace('-', '/') : ''}</text>`);
                 const yr = parseInt((d || '').slice(0, 4), 10), mo = parseInt((d || '').slice(5, 7), 10);
                 if (!isNaN(yr)) {
                     const fy = mo >= 4 ? yr : yr - 1;
-                    if (yr !== prevYear) parts.push(`<text x="${x}" y="${y0 + 13}" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:var(--nd-sub)" fill-opacity=".85">${yr}年</text>`);
-                    if (fy !== prevFy) parts.push(`<text x="${x}" y="${y0 + 24}" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:var(--nd-accent-deep)">${fy}年度</text>`);
+                    if (yr !== prevYear) parts.push(`<text x="${x}" y="${y0 + (mobile ? 15 : 13)}" text-anchor="middle" font-size="${fsY}" font-weight="700" style="fill:var(--nd-sub)" fill-opacity=".85">${yr}年</text>`);
+                    if (fy !== prevFy) parts.push(`<text x="${x}" y="${y0 + (mobile ? 28 : 24)}" text-anchor="middle" font-size="${fsY}" font-weight="700" style="fill:var(--nd-accent-deep)">${fy}年度</text>`);
                     prevYear = yr; prevFy = fy;
                 }
                 lastShown = i;
@@ -20684,11 +20740,11 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 }
                 pts.forEach((r, i) => {
                     const isLast = i === pts.length - 1;
-                    parts.push(`<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="${isLast ? 5 : 3.8}" fill="${st.color}" stroke="var(--nd-surface)" stroke-width="2"><title>${escapeHtml(label)} - ${escapeHtml(r.name)}: ${fmt(getValue(r))}${gradeMetric === 'percent' ? '%' : ''}</title></circle>`);
+                    parts.push(`<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="${isLast ? (mobile ? 6 : 5) : (mobile ? 4.6 : 3.8)}" fill="${st.color}" stroke="var(--nd-surface)" stroke-width="2"><title>${escapeHtml(label)} - ${escapeHtml(r.name)}: ${fmt(getValue(r))}${gradeMetric === 'percent' ? '%' : ''}</title></circle>`);
                 });
                 if (labelLast && pts.length) {
                     const lv = getValue(pts[pts.length - 1]), p = xy[xy.length - 1];
-                    parts.push(`<text x="${Math.min(p[0], W - padR + 10)}" y="${p[1] - 11}" text-anchor="middle" font-size="11" font-weight="800" fill="${st.color}">${fmt(lv)}</text>`);
+                    parts.push(`<text x="${Math.min(p[0], W - padR + 10)}" y="${p[1] - 11}" text-anchor="middle" font-size="${fsV}" font-weight="800" fill="${st.color}">${fmt(lv)}</text>`);
                 }
             });
             parts.push('<line id="gr-guide" y1="' + padT + '" y2="' + (H - padB) + '" stroke="currentColor" stroke-opacity=".28" stroke-width="1" style="display:none"/><g id="gr-hl" pointer-events="none"></g>');
@@ -20705,8 +20761,9 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 });
                 if (rows.length) hoverRows[d] = rows;
             });
-            grHover = { dates: allDates.filter(d => hoverRows[d]), rows: hoverRows, xPos, W, padL, padR, metric: gradeMetric, fmt };
+            grHover = { dates: allDates.filter(d => hoverRows[d]), rows: hoverRows, xPos, W, H, padL, padR, metric: gradeMetric, fmt };
             grBindChartHover(svg);
+            grWatchResize();
             if (legendEl) {
                 const hint = (keys.length > 1)
                     ? `<span class="gr-leg-hint">教科名をタップすると線を追加・非表示にできます。学年で科目が変わるところは点線でつながります</span>` : '';
