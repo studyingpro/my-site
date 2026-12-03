@@ -1689,12 +1689,35 @@ html.dark .gr-more{color:var(--nd-accent)}
 .gr-more:hover{background:var(--nd-accent-soft)}
 @media(max-width:380px){.gr-tile-v{font-size:1.25rem}.gr-tile{padding:10px}}
 #grade-chart-wrap{overflow-x:auto;width:100%}
-#grade-chart-svg{display:block;width:100%;min-width:460px;height:auto;max-height:340px}
+#grade-chart-svg{display:block;width:100%;min-width:460px;height:auto}
 .gr-seg button,.gr-chip,.gr-more{background-clip:padding-box}
 .gr-seg button{border:0;background:transparent;cursor:pointer}
 .gr-seg button.on{background:var(--nd-surface)}
 .gr-sub{color:color-mix(in srgb,var(--c) 62%,var(--nd-ink))}
 .gr-more{background:transparent}
+#grade-chart-legend{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px;align-items:center}
+.gr-lg{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:999px;font-size:11px;font-weight:700;border:1px solid var(--nd-line);background:transparent;color:var(--nd-sub);opacity:.6;transition:opacity .2s,background-color .2s}
+.gr-lg.on{opacity:1;background:var(--nd-paper2);color:var(--nd-ink)}
+.gr-leg-hint{flex-basis:100%;font-size:10px;font-weight:600;color:var(--nd-sub);margin-top:2px}
+.gr-dev-prev{background:var(--nd-accent-soft);border-radius:var(--nd-r-m);padding:9px 12px;font-size:11px;font-weight:700;color:var(--nd-sub);display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 8px}
+.gr-dev-prev b{font-size:1.1rem;font-weight:800;color:var(--nd-accent-deep)}
+html.dark .gr-dev-prev b{color:var(--nd-accent)}
+.gr-dev-prev span{font-size:10px;font-weight:600;flex-basis:100%}
+.gr-lg{white-space:nowrap}
+.gr-lg svg{width:18px;height:8px;flex:none}
+#grades-panel .gr-card{position:relative}
+#grade-chart-svg{cursor:crosshair}
+.gr-tip{position:absolute;z-index:6;pointer-events:none;min-width:150px;max-width:240px;background:var(--nd-surface);border:1px solid var(--nd-line);border-radius:var(--nd-r-m);box-shadow:0 10px 28px -12px rgba(40,30,15,.35);padding:9px 11px;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s;visibility:hidden}
+.gr-tip.on{opacity:1;transform:none;visibility:visible}
+html.dark .gr-tip{box-shadow:0 10px 28px -12px rgba(0,0,0,.7)}
+.gr-tip-h{font-size:12px;font-weight:800;color:var(--nd-ink);margin-bottom:6px;line-height:1.4}
+.gr-tip-h span{display:block;font-size:10px;font-weight:600;color:var(--nd-sub)}
+.gr-tip-r{display:grid;grid-template-columns:8px 1fr auto;column-gap:7px;align-items:center;padding:3px 0}
+.gr-tip-r i{width:8px;height:8px;border-radius:50%}
+.gr-tip-r em{font-style:normal;font-size:11px;font-weight:700;color:var(--nd-ink)}
+.gr-tip-r b{font-size:13px;font-weight:800;color:var(--nd-ink);font-variant-numeric:tabular-nums}
+.gr-tip-r small{grid-column:2/4;font-size:10px;font-weight:600;color:var(--nd-sub);margin-top:-1px}
+.gr-tip-r i{align-self:start;margin-top:5px}
 </style>
 </head>
 <body class="bg-white dark:bg-black text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-500 antialiased relative overflow-x-hidden w-full" style="padding-bottom: 72px;">
@@ -1719,7 +1742,7 @@ html.dark .gr-more{color:var(--nd-accent)}
 (function(){
 var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
 var el=document.getElementById('pm-splash');if(!el)return;
-var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='b94a731738';
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='8a48aa2c26';
 try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);
 force=localStorage.getItem('pm_splash_force')==='1';localStorage.removeItem('pm_splash_force');
 var pb=localStorage.getItem('pm_build_seen');updated=!!pb&&pb!==BUILD;localStorage.setItem('pm_build_seen',BUILD);}catch(e){}
@@ -2911,7 +2934,7 @@ window.addEventListener('pagehide',stamp);
                         </div>
                     </div>
                     <div id="grade-chart-wrap" class="w-full overflow-x-auto scrollbar-none">
-                        <svg id="grade-chart-svg" viewBox="0 0 600 280" class="w-full" style="min-width:460px; height:auto;" preserveAspectRatio="xMinYMid meet"></svg>
+                        <svg id="grade-chart-svg" viewBox="0 0 600 292" class="w-full" style="min-width:460px; height:auto;" preserveAspectRatio="xMinYMid meet"></svg>
                     </div>
                     <div id="grade-chart-legend" class="flex flex-wrap gap-x-4 gap-y-1.5 mt-3 px-1"></div>
                     <div id="grade-chart-empty" class="hidden gr-empty">
@@ -5547,9 +5570,9 @@ window.addEventListener('pagehide',stamp);
                     <div class="bg-slate-50 dark:bg-slate-800/60 rounded-2xl p-3.5 space-y-3">
                         <div class="grid grid-cols-2 gap-2.5">
                             <div>
-                                <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">偏差値</label>
-                                <input type="text" id="grade-input-deviation" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeDecimalInput(this)" placeholder="58.4" inputmode="decimal" step="0.1" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
-                            </div>
+<label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">平均点（任意）</label>
+<input type="text" id="grade-input-avg" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeDecimalInput(this)" inputmode="decimal" placeholder="例 62.5" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
+</div>
                             <div>
                                 <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">得点 <span class="text-rose-500">*必須</span></label>
                                 <input type="text" id="grade-input-score" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeDecimalInput(this)" placeholder="78" inputmode="decimal" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
@@ -5569,13 +5592,18 @@ window.addEventListener('pagehide',stamp);
                                 <input type="text" id="grade-input-total" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeIntInput(this)" placeholder="3200" inputmode="numeric" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
                             </div>
                         </div>
+<div class="grid grid-cols-2 gap-2.5"><div>
+<label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">標準偏差（任意）</label>
+<input type="text" id="grade-input-sd" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeDecimalInput(this)" inputmode="decimal" placeholder="例 12.3" class="w-full px-3 py-2 bg-white dark:bg-slate-700 border border-slate-200 dark:border-slate-600 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
+</div><div style="display:flex;align-items:flex-end"><p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 leading-snug">模試の成績表や先生の配布資料にある値を入れると、偏差値を正確に計算します</p></div></div>
+<div id="grade-input-dev-preview" class="gr-dev-prev"></div>
                     </div>
                 </div>
 
                 <div>
                     <div class="flex items-center justify-between mb-2">
                         <p class="text-[11px] font-black text-slate-400 dark:text-slate-500 uppercase tracking-widest">教科別成績</p>
-                        <button type="button" onclick="gradeOpenSubjectPicker()" class="flex items-center space-x-1 px-2.5 py-1.5 bg-amber-50 dark:bg-amber-900/20 text-amber-600 dark:text-amber-400 border border-amber-200 dark:border-amber-700 rounded-lg text-[11px] font-black transition-all hover:bg-amber-100">
+                        <button type="button" onclick="gradeOpenSubjectPicker()" class="flex items-center space-x-1 px-2.5 py-1.5 bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 border border-amber-200 dark:border-amber-700 rounded-lg text-[11px] font-black transition-all hover:bg-amber-100">
                             <i data-lucide="plus" class="w-3 h-3"></i>
                             <span>教科を追加</span>
                         </button>
@@ -5623,9 +5651,9 @@ window.addEventListener('pagehide',stamp);
                 <input type="hidden" id="grade-subject-entry-key">
                 <div class="grid grid-cols-2 gap-2.5">
                     <div>
-                        <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">偏差値</label>
-                        <input type="text" id="gse-deviation" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeDecimalInput(this)" placeholder="58.4" inputmode="decimal" step="0.1" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
-                    </div>
+<label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">平均点（任意）</label>
+<input type="text" id="gse-avg" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeDecimalInput(this)" inputmode="decimal" placeholder="例 62.5" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
+</div>
                     <div>
                         <label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">得点 <span class="text-rose-500">*必須</span></label>
                         <input type="text" id="gse-score" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeDecimalInput(this)" placeholder="78" inputmode="decimal" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
@@ -5645,6 +5673,11 @@ window.addEventListener('pagehide',stamp);
                         <input type="text" id="gse-total" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeIntInput(this)" placeholder="3200" inputmode="numeric" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
                     </div>
                 </div>
+<div class="grid grid-cols-2 gap-2.5"><div>
+<label class="block text-[10px] font-bold text-slate-500 dark:text-slate-400 mb-1">標準偏差（任意）</label>
+<input type="text" id="gse-sd" onkeydown="if(['e','E','+','-'].includes(event.key)) event.preventDefault();" oninput="sanitizeDecimalInput(this)" inputmode="decimal" placeholder="例 12.3" class="w-full px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-amber-400 placeholder:text-slate-300 placeholder:font-normal">
+</div><div style="display:flex;align-items:flex-end"><p class="text-[10px] font-bold text-slate-400 dark:text-slate-500 leading-snug">模試の成績表や先生の配布資料にある値を入れると、偏差値を正確に計算します</p></div></div>
+<div id="gse-dev-preview" class="gr-dev-prev"></div>
                 <p id="gse-error" class="hidden text-xs text-rose-500 font-bold"></p>
                 <button onclick="gradeConfirmSubjectEntry()" class="w-full py-3 bg-gradient-to-r from-amber-400 to-orange-500 text-white rounded-xl text-sm font-black hover:opacity-90 transition-all mt-1">
                     追加する
@@ -8927,7 +8960,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
         let gradeSelectedExamType = 'teiki';
 
         const GRADE_SUBJECT_CATEGORIES = [
-            { label: '英語', color: '#22d3ee', subjects: [
+            { label: '英語', color: '#b86f8f', subjects: [
                 { key: 'english',       label: '英語' },
                 { key: 'eng_reading',   label: 'リーディング' },
                 { key: 'eng_listening', label: 'リスニング' },
@@ -8938,7 +8971,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                 { key: 'eng_logic2',    label: '論理表現Ⅱ' },
                 { key: 'eng_logic3',    label: '論理表現Ⅲ' },
             ]},
-            { label: '数学', color: '#818cf8', subjects: [
+            { label: '数学', color: '#5f7fa8', subjects: [
                 { key: 'math',          label: '数学' },
                 { key: 'math1',         label: '数学Ⅰ' },
                 { key: 'math2',         label: '数学Ⅱ' },
@@ -8953,7 +8986,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                 { key: 'math_boki',     label: '簿記・会計' },
                 { key: 'math_joho',     label: '情報関係基礎' },
             ]},
-            { label: '国語', color: '#fb7185', subjects: [
+            { label: '国語', color: '#b5645f', subjects: [
                 { key: 'japanese',      label: '国語' },
                 { key: 'jpn_gendai',    label: '現代の国語' },
                 { key: 'jpn_gengo',     label: '言語文化' },
@@ -8961,7 +8994,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                 { key: 'jpn_koten',     label: '古典探究' },
                 { key: 'jpn_kokgo',     label: '国語探究' },
             ]},
-            { label: '理科', color: '#34d399', subjects: [
+            { label: '理科', color: '#6f9a80', subjects: [
                 { key: 'sci_phys_b',    label: '物理基礎' },
                 { key: 'sci_bio_b',     label: '生物基礎' },
                 { key: 'sci_chem_b',    label: '化学基礎' },
@@ -8973,7 +9006,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                 { key: 'science',       label: '理科' },
                 { key: 'sci_kagaku',    label: '科学と人間生活' },
             ]},
-            { label: '社会', color: '#fbbf24', subjects: [
+            { label: '社会', color: '#b99a55', subjects: [
                 { key: 'social',        label: '社会' },
                 { key: 'soc_geo',       label: '地理総合' },
                 { key: 'soc_his',       label: '歴史総合' },
@@ -8984,7 +9017,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                 { key: 'soc_ethics',    label: '倫理' },
                 { key: 'soc_seikei',    label: '政治・経済' },
             ]},
-            { label: '実技', color: '#f472b6', subjects: [
+            { label: '実技', color: '#9a7bb0', subjects: [
                 { key: 'pe',            label: '保健体育' },
                 { key: 'home',          label: '家庭基礎' },
                 { key: 'music',         label: '音楽' },
@@ -8992,18 +9025,18 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                 { key: 'shodo',         label: '書道' },
                 { key: 'hoiku',         label: '保育基礎' },
             ]},
-            { label: '情報', color: '#a78bfa', subjects: [
+            { label: '情報', color: '#5f9aa3', subjects: [
                 { key: 'info1',         label: '情報Ⅰ' },
             ]},
         ];
 
         const GRADE_SUBJECTS = [
-            { key: 'english',  label: '英語',   color: '#22d3ee' },
-            { key: 'math',     label: '数学',   color: '#818cf8' },
-            { key: 'japanese', label: '国語',   color: '#fb7185' },
-            { key: 'science',  label: '理科',   color: '#34d399' },
-            { key: 'social',   label: '社会',   color: '#fbbf24' },
-            { key: 'other',    label: 'その他', color: '#a78bfa' },
+            { key: 'english',  label: '英語',   color: '#b86f8f' },
+            { key: 'math',     label: '数学',   color: '#5f7fa8' },
+            { key: 'japanese', label: '国語',   color: '#b5645f' },
+            { key: 'science',  label: '理科',   color: '#6f9a80' },
+            { key: 'social',   label: '社会',   color: '#b99a55' },
+            { key: 'other',    label: 'その他', color: '#8a8478' },
         ];
 
         function gradeSubjectColor(key) {
@@ -20307,11 +20340,11 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             let pct = null, dev = null;
             if (gradeFilterSubject === 'all') {
                 if (r.score != null && r.maxScore) pct = r.score / r.maxScore * 100;
-                if (r.deviation != null) dev = Number(r.deviation);
+                dev = gradeEffDev(r);
             } else if (Array.isArray(r.subjects)) {
                 const ms = r.subjects.filter(s => gradeSubjectCategoryKey(s.key) === gradeFilterSubject);
                 const ps = ms.filter(s => s.score != null && s.maxScore).map(s => s.score / s.maxScore * 100);
-                const ds = ms.filter(s => s.deviation != null).map(s => Number(s.deviation));
+                const ds = ms.map(s => gradeEffDev(s)).filter(v => v != null);
                 if (ps.length) pct = ps.reduce((a, b) => a + b, 0) / ps.length;
                 if (ds.length) dev = ds.reduce((a, b) => a + b, 0) / ds.length;
             }
@@ -20350,6 +20383,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
         }
         function setGradeFilterSubject(key) {
             gradeFilterSubject = key;
+            gradeSeriesSel = null;
             gradeListExpanded = false;
             renderGradesPanel();
         }
@@ -20367,16 +20401,155 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             });
         }
 
-        function grSmoothPath(pts) {
-            if (pts.length < 2) return '';
-            let d = `M${pts[0][0].toFixed(1)},${pts[0][1].toFixed(1)}`;
-            for (let i = 0; i < pts.length - 1; i++) {
-                const p0 = pts[i - 1] || pts[i], p1 = pts[i], p2 = pts[i + 1], p3 = pts[i + 2] || p2;
-                const c1x = p1[0] + (p2[0] - p0[0]) / 6, c1y = p1[1] + (p2[1] - p0[1]) / 6;
-                const c2x = p2[0] - (p3[0] - p1[0]) / 6, c2y = p2[1] - (p3[1] - p1[1]) / 6;
-                d += ` C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${p2[0].toFixed(1)},${p2[1].toFixed(1)}`;
+        /* --- 偏差値の自動計算 --- */
+        function gradeNormInv(p) {
+            if (!(p > 0 && p < 1)) return null;
+            const a = [-3.969683028665376e+01, 2.209460984245205e+02, -2.759285104469687e+02, 1.383577518672690e+02, -3.066479806614716e+01, 2.506628277459239e+00];
+            const b = [-5.447609879822406e+01, 1.615858368580409e+02, -1.556989798598866e+02, 6.680131188771972e+01, -1.328068155288572e+01];
+            const c = [-7.784894002430293e-03, -3.223964580411365e-01, -2.400758277161838e+00, -2.549732539343734e+00, 4.374664141464968e+00, 2.938163982698783e+00];
+            const d = [7.784695709041462e-03, 3.224671290700398e-01, 2.445134137142996e+00, 3.754408661907416e+00];
+            const pl = 0.02425;
+            let q, r;
+            if (p < pl) { q = Math.sqrt(-2 * Math.log(p)); return (((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+            if (p > 1 - pl) { q = Math.sqrt(-2 * Math.log(1 - p)); return -(((((c[0]*q+c[1])*q+c[2])*q+c[3])*q+c[4])*q+c[5]) / ((((d[0]*q+d[1])*q+d[2])*q+d[3])*q+1); }
+            q = p - 0.5; r = q * q;
+            return (((((a[0]*r+a[1])*r+a[2])*r+a[3])*r+a[4])*r+a[5])*q / (((((b[0]*r+b[1])*r+b[2])*r+b[3])*r+b[4])*r+1);
+        }
+        // 平均点＋標準偏差があればそれを使い、なければ 順位÷受験者数 から推定する
+        function gradeCalcDeviation(o) {
+            if (!o) return null;
+            const num = v => (v === null || v === undefined || v === '' || isNaN(Number(v))) ? null : Number(v);
+            const score = num(o.score), avg = num(o.avg), sd = num(o.sd), rank = num(o.rank), total = num(o.total);
+            if (score !== null && avg !== null && sd !== null && sd > 0) {
+                return { value: Math.round((50 + 10 * (score - avg) / sd) * 10) / 10, method: 'sd' };
             }
-            return d;
+            if (rank !== null && total !== null && total >= 2 && rank >= 1 && rank <= total) {
+                const z = gradeNormInv((total - rank + 0.5) / total);
+                if (z !== null) return { value: Math.round((50 + 10 * z) * 10) / 10, method: 'rank' };
+            }
+            return null;
+        }
+        function gradeEffDev(o) {
+            if (!o) return null;
+            const c = gradeCalcDeviation(o);
+            if (c) return c.value;
+            return (o.deviation !== null && o.deviation !== undefined && !isNaN(Number(o.deviation))) ? Number(o.deviation) : null;
+        }
+        function gradeUpdateDevPreview() {
+            const pairs = [['grade-input-', 'grade-input-dev-preview'], ['gse-', 'gse-dev-preview']];
+            pairs.forEach(([pre, pid]) => {
+                const el = document.getElementById(pid);
+                if (!el) return;
+                const g = id => { const e = document.getElementById(pre + id); return e ? e.value : ''; };
+                const c = gradeCalcDeviation({ score: g('score'), avg: g('avg'), sd: g('sd'), rank: g('rank'), total: g('total') });
+                el.innerHTML = c
+                    ? `偏差値（自動計算）<b>${c.value.toFixed(1)}</b><span>${c.method === 'sd' ? '平均点・標準偏差から' : '順位・受験者数からの推定'}</span>`
+                    : `偏差値（自動計算）<b>—</b><span>平均点と標準偏差、または順位と受験者数を入れると計算されます</span>`;
+            });
+        }
+        document.addEventListener('input', e => {
+            const id = e.target && e.target.id;
+            if (id && /^(grade-input-|gse-)(score|avg|sd|rank|total)$/.test(id)) gradeUpdateDevPreview();
+        });
+
+        /* --- 推移グラフ --- */
+        let gradeSeriesSel = null; // null=既定表示 / {key:true|false}
+        // 学年が上がると科目が変わるもの（前→後）。グラフでは破線でつなぐ
+        const GR_SUCC = [
+            ['jpn_gendai','jpn_ronri'],['jpn_gengo','jpn_koten'],['jpn_ronri','jpn_kokgo'],['jpn_koten','jpn_kokgo'],
+            ['eng_com1','eng_com2'],['eng_com2','eng_com3'],['eng_logic1','eng_logic2'],['eng_logic2','eng_logic3'],
+            ['math1','math2'],['math2','math3'],['math_a','math_b'],['math_b','math_c'],
+            ['math1a','math2b'],['math2b','math3c'],['math2b','math2bc'],
+            ['sci_phys_b','sci_phys'],['sci_bio_b','sci_bio'],['sci_chem_b','sci_chem'],['sci_earth_b','sci_earth'],
+            ['soc_geo','soc_geo_e'],['soc_his','soc_jpn_his'],['soc_his','soc_world_his'],
+            ['soc_public','soc_ethics'],['soc_public','soc_seikei']
+        ];
+        function grChainRoot(k) {
+            let guard = 0;
+            while (guard++ < 8) {
+                const p = GR_SUCC.find(x => x[1] === k);
+                if (!p) return k;
+                k = p[0];
+            }
+            return k;
+        }
+        function grLinePath(pts) {
+            return pts.map((p, i) => `${i ? 'L' : 'M'}${p[0].toFixed(1)},${p[1].toFixed(1)}`).join(' ');
+        }
+        let grHover = null;
+        function grTipEl(svg) {
+            const card = svg.closest('.gr-card');
+            if (!card) return null;
+            let t = card.querySelector('.gr-tip');
+            if (!t) { t = document.createElement('div'); t.className = 'gr-tip'; card.appendChild(t); }
+            return t;
+        }
+        function grHideTip() {
+            const svg = document.getElementById('grade-chart-svg');
+            if (!svg) return;
+            const t = grTipEl(svg); if (t) t.classList.remove('on');
+            const g = svg.querySelector('#gr-guide'); if (g) g.style.display = 'none';
+            const h = svg.querySelector('#gr-hl'); if (h) h.innerHTML = '';
+        }
+        function grShowTip(ev) {
+            const svg = document.getElementById('grade-chart-svg');
+            if (!svg || !grHover || !grHover.dates.length) return;
+            const rect = svg.getBoundingClientRect();
+            if (!rect.width) return;
+            const k = Math.min(rect.width / grHover.W, rect.height / 292);
+            const sx = (ev.clientX - rect.left) / k;
+            let best = null, bd = 1e9;
+            grHover.dates.forEach(d => { const dd = Math.abs(grHover.xPos(d) - sx); if (dd < bd) { bd = dd; best = d; } });
+            if (best === null) return;
+            const rows = grHover.rows[best].slice().sort((a, b) => b.v - a.v);
+            const x = grHover.xPos(best);
+            const guide = svg.querySelector('#gr-guide');
+            if (guide) { guide.setAttribute('x1', x); guide.setAttribute('x2', x); guide.style.display = ''; }
+            const hl = svg.querySelector('#gr-hl');
+            if (hl) hl.innerHTML = rows.map(r => `<circle cx="${x}" cy="${r.y}" r="7" fill="${r.color}" fill-opacity=".22"/><circle cx="${x}" cy="${r.y}" r="5.5" fill="${r.color}" stroke="var(--nd-surface)" stroke-width="2"/>`).join('');
+            const unit = grHover.metric === 'percent' ? '%' : '';
+            const names = [...new Set(rows.map(r => r.r.name).filter(Boolean))];
+            const dt = best ? best.slice(5).replace('-', '/') : '';
+            const sec = r => {
+                const o = r.r, bits = [];
+                if (o.score != null) bits.push(`${o.score}${o.maxScore != null ? '/' + o.maxScore : ''}点`);
+                if (grHover.metric !== 'percent' && o.score != null && o.maxScore) bits.push(`${Math.round(o.score / o.maxScore * 100)}%`);
+                if (grHover.metric !== 'deviation') { const dv = o.deviation; if (dv != null) bits.push(`偏差値${Number(dv).toFixed(1)}`); }
+                return bits.join(' ・ ');
+            };
+            const tip = grTipEl(svg);
+            if (!tip) return;
+            tip.innerHTML = `<div class="gr-tip-h">${escapeHtml(dt)}${names.length ? `<span>${escapeHtml(names.join('、'))}</span>` : ''}</div>` +
+                rows.map(r => `<div class="gr-tip-r"><i style="background:${r.color}"></i><em>${escapeHtml(r.label)}</em><b>${grHover.fmt(r.v)}${unit}</b><small>${escapeHtml(sec(r))}</small></div>`).join('');
+            const card = svg.closest('.gr-card'), cr = card.getBoundingClientRect();
+            tip.classList.add('on');
+            const tw = tip.offsetWidth, th = tip.offsetHeight;
+            let left = rect.left - cr.left + x * k + 14;
+            if (left + tw > cr.width - 8) left = rect.left - cr.left + x * k - tw - 14;
+            left = Math.max(8, Math.min(left, cr.width - tw - 8));
+            let top = rect.top - cr.top + 8;
+            top = Math.max(8, Math.min(top, cr.height - th - 8));
+            tip.style.left = left + 'px'; tip.style.top = top + 'px';
+        }
+        function grBindChartHover(svg) {
+            if (svg.dataset.hv) return;
+            svg.dataset.hv = '1';
+            svg.addEventListener('pointermove', ev => { if (ev.pointerType !== 'touch') grShowTip(ev); });
+            svg.addEventListener('pointerdown', ev => grShowTip(ev));
+            svg.addEventListener('pointerleave', ev => { if (ev.pointerType !== 'touch') grHideTip(); });
+            document.addEventListener('pointerdown', ev => { if (!ev.target.closest || !ev.target.closest('#grade-chart-svg')) grHideTip(); });
+        }
+        function toggleGradeSeries(key) {
+            if (!gradeSeriesSel) gradeSeriesSel = grDefaultSeriesSel(grLastSeriesKeys);
+            gradeSeriesSel[key] = !gradeSeriesSel[key];
+            renderGradeChart();
+        }
+        let grLastSeriesKeys = [];
+        function grDefaultSeriesSel(keys) {
+            const sel = {};
+            keys.forEach(k => { sel[k] = gradeFilterSubject === 'all' ? (k === 'overall') : (k !== 'overall'); });
+            if (!keys.some(k => sel[k]) && keys.length) sel[keys[0]] = true;
+            return sel;
         }
 
         function renderGradeChart() {
@@ -20387,6 +20560,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             if (!svg) return;
 
             const records = getFilteredGradeRecords();
+            grHover = null;
             if (records.length === 0) {
                 svg.innerHTML = '';
                 if (wrapEl) wrapEl.classList.add('hidden');
@@ -20409,28 +20583,32 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 if (gradeMetric === 'deviation') return (r.deviation !== null && r.deviation !== undefined) ? Number(r.deviation) : null;
                 return (r.score !== null && r.score !== undefined) ? r.score : null;
             }
-            const allDates = [...new Set(records.map(r => r.date))].sort();
-            if (allDates.length === 0) { svg.innerHTML = ''; return; }
-            const allValues = [];
-            Object.values(bySubject).forEach(arr => arr.forEach(r => {
-                const v = getValue(r);
-                if (v !== null && v !== undefined && !isNaN(v)) allValues.push(v);
-            }));
-            if (allValues.length === 0) {
-                svg.innerHTML = `<text x="300" y="140" text-anchor="middle" font-size="13" style="fill:var(--nd-sub)">${gradeMetric === 'deviation' ? '偏差値が入力された記録がありません' : 'データがありません'}</text>`;
+            // 指標に値がある系列だけを候補にする
+            const keys = Object.keys(bySubject).filter(k => bySubject[k].some(r => { const v = getValue(r); return v != null && !isNaN(v); }));
+            keys.sort((a, b) => a === 'overall' ? -1 : b === 'overall' ? 1 : 0);
+            if (!keys.length) {
+                svg.innerHTML = `<text x="300" y="130" text-anchor="middle" font-size="13" style="fill:var(--nd-sub)">${gradeMetric === 'deviation' ? '偏差値を出せる記録がありません' : 'データがありません'}</text>` +
+                    (gradeMetric === 'deviation' ? `<text x="300" y="154" text-anchor="middle" font-size="11" style="fill:var(--nd-sub)">平均点と標準偏差、または順位と受験者数を入れると自動で計算されます</text>` : '');
                 if (legendEl) legendEl.innerHTML = '';
                 return;
             }
+            grLastSeriesKeys = keys;
+            if (!gradeSeriesSel || !keys.some(k => gradeSeriesSel[k])) gradeSeriesSel = grDefaultSeriesSel(keys);
+            const active = keys.filter(k => gradeSeriesSel[k]);
+
+            const allDates = [...new Set(records.map(r => r.date))].sort();
+            const allValues = [];
+            active.forEach(k => bySubject[k].forEach(r => { const v = getValue(r); if (v != null && !isNaN(v)) allValues.push(v); }));
             let yMin, yMax;
-            if (gradeMetric === 'percent') { yMin = 0; yMax = 100; }
-            else if (gradeMetric === 'deviation') {
-                yMin = Math.floor(Math.min(...allValues, 40) / 5) * 5 - 5;
-                yMax = Math.ceil(Math.max(...allValues, 60) / 5) * 5 + 5;
-            } else {
-                yMin = 0;
-                yMax = Math.ceil(Math.max(...allValues, 10) / 10) * 10 + 10;
-            }
-            const W = 600, H = 280, padL = 40, padR = 28, padT = 22, padB = 36;
+            const vmin = Math.min(...allValues), vmax = Math.max(...allValues);
+            if (gradeMetric === 'percent') { yMin = Math.max(0, Math.floor((vmin - 8) / 10) * 10); yMax = Math.ceil((vmax + 4) / 10) * 10; }
+            else if (gradeMetric === 'deviation') { yMin = Math.floor((Math.min(vmin, 45) - 3) / 5) * 5; yMax = Math.ceil((Math.max(vmax, 55) + 3) / 5) * 5; }
+            else { yMin = 0; yMax = Math.ceil((vmax + 5) / 10) * 10; }
+            // 目盛りが 5 の倍数できれいに並ぶよう、幅を 20 の倍数にそろえる
+            let span = Math.max(20, Math.ceil((yMax - yMin) / 20) * 20);
+            yMax = yMin + span;
+            if (gradeMetric === 'percent' && yMax > 100) { yMax = 100; yMin = Math.max(0, 100 - span); }
+            const W = 600, H = 292, padL = 40, padR = 30, padT = 22, padB = 52;
             const plotW = W - padL - padR, plotH = H - padT - padB;
             const xPos = d => {
                 const i = allDates.indexOf(d);
@@ -20444,36 +20622,99 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="${i === 0 ? .18 : .08}" stroke-width="1"${i === 0 ? '' : ' stroke-dasharray="3 5"'}/>`);
                 parts.push(`<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="10.5" style="fill:var(--nd-sub)">${Math.round(val)}</text>`);
             }
-            const labelStep = Math.max(1, Math.ceil(allDates.length / 6));
-            allDates.forEach((d, i) => {
-                if (i % labelStep !== 0 && i !== allDates.length - 1) return;
-                parts.push(`<text x="${xPos(d)}" y="${H - padB + 20}" text-anchor="middle" font-size="10" style="fill:var(--nd-sub)">${d ? d.slice(5).replace('-', '/') : ''}</text>`);
+            if (gradeMetric === 'deviation' && yMin < 50 && yMax > 50) {
+                const y50 = yPos(50);
+                parts.push(`<line x1="${padL}" y1="${y50}" x2="${W - padR}" y2="${y50}" stroke="var(--nd-accent)" stroke-opacity=".45" stroke-width="1" stroke-dasharray="1 4"/>`);
+            }
+            // 日付は全部書く。ただし隣と重なりそうなら間引く
+            const minGap = 42;
+            const maxN = Math.max(2, Math.floor(plotW / minGap) + 1);
+            const labelStep = allDates.length <= maxN ? 1 : Math.ceil(allDates.length / maxN);
+            let lastShown = -1, prevYear = null, prevFy = null;
+            const drawLabel = (i) => {
+                const d = allDates[i];
+                const x = xPos(d), y0 = H - padB + 18;
+                parts.push(`<text x="${x}" y="${y0}" text-anchor="middle" font-size="10" style="fill:var(--nd-sub)">${d ? d.slice(5).replace('-', '/') : ''}</text>`);
+                const yr = parseInt((d || '').slice(0, 4), 10), mo = parseInt((d || '').slice(5, 7), 10);
+                if (!isNaN(yr)) {
+                    const fy = mo >= 4 ? yr : yr - 1;
+                    if (yr !== prevYear) parts.push(`<text x="${x}" y="${y0 + 13}" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:var(--nd-sub)" fill-opacity=".85">${yr}年</text>`);
+                    if (fy !== prevFy) parts.push(`<text x="${x}" y="${y0 + 24}" text-anchor="middle" font-size="8.5" font-weight="700" style="fill:var(--nd-accent-deep)">${fy}年度</text>`);
+                    prevYear = yr; prevFy = fy;
+                }
+                lastShown = i;
+            };
+            allDates.forEach((d, i) => { if (i % labelStep === 0) drawLabel(i); });
+            if (labelStep > 1 && lastShown !== allDates.length - 1) {
+                if (xPos(allDates[allDates.length - 1]) - xPos(allDates[lastShown]) >= minGap) drawLabel(allDates.length - 1);
+            }
+
+            // 系列ごとの見た目（同じ教科色のときは、つながる科目どうしを同じ濃さ、別の流れは別の濃さにする）
+            const styleOf = {}, rootsByBase = {};
+            keys.forEach(k => {
+                const base = k === 'overall' ? '#4f7f8b' : gradeSubjectColor(k);
+                const root = grChainRoot(k);
+                const arr = rootsByBase[base] = rootsByBase[base] || [];
+                if (!arr.includes(root)) arr.push(root);
+                const n = arr.indexOf(root);
+                const mix = [null, ['white', 38], ['black', 28], ['white', 62], ['black', 48]][Math.min(n, 4)];
+                styleOf[k] = { base, color: mix ? `color-mix(in srgb, ${base} ${100 - mix[1]}%, ${mix[0]})` : base };
             });
-            const legendItems = [];
-            const seriesKeys = Object.keys(bySubject);
-            const labelLast = seriesKeys.length <= 3;
-            seriesKeys.forEach(sk => {
-                const info = sk === 'overall' ? { key: 'overall', label: '総合', color: '#4f7f8b' } : gradeSubjectInfo(sk);
-                const pts = bySubject[sk].filter(r => { const v = getValue(r); return v != null && !isNaN(v); })
+            const labelLast = active.length <= 3;
+            const endsOf = {};
+            active.forEach(k => {
+                const q = bySubject[k].filter(r => { const v = getValue(r); return v != null && !isNaN(v); }).sort((a, b) => (a.date || '').localeCompare(b.date || ''));
+                if (q.length) endsOf[k] = { first: q[0], last: q[q.length - 1] };
+            });
+            GR_SUCC.forEach(([from, to]) => {
+                const A = endsOf[from], B = endsOf[to];
+                if (!A || !B || (B.first.date || '') < (A.last.date || '')) return;
+                const x1 = xPos(A.last.date), y1 = yPos(getValue(A.last)), x2 = xPos(B.first.date), y2 = yPos(getValue(B.first));
+                if (x1 === x2 && y1 === y2) return;
+                parts.push(`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${styleOf[to].color}" stroke-width="2" stroke-linecap="round" stroke-dasharray="3 6"/>`);
+            });
+            active.forEach(k => {
+                const st = styleOf[k];
+                const label = k === 'overall' ? '総合' : gradeSubjectLabel(k);
+                const pts = bySubject[k].filter(r => { const v = getValue(r); return v != null && !isNaN(v); })
                     .sort((a, b) => (a.date || '').localeCompare(b.date || ''));
-                if (!pts.length) return;
                 const xy = pts.map(r => [xPos(r.date), yPos(getValue(r))]);
                 if (pts.length > 1) {
-                    parts.push(`<path d="${grSmoothPath(xy)}" fill="none" stroke="${info.color}" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>`);
+                    parts.push(`<path d="${grLinePath(xy)}" fill="none" stroke="${st.color}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>`);
                 }
                 pts.forEach((r, i) => {
                     const isLast = i === pts.length - 1;
-                    parts.push(`<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="${isLast ? 5 : 3.8}" fill="${info.color}" stroke="var(--nd-surface)" stroke-width="2"><title>${escapeHtml(info.label)} - ${escapeHtml(r.name)}: ${fmt(getValue(r))}${gradeMetric === 'percent' ? '%' : ''}</title></circle>`);
+                    parts.push(`<circle cx="${xy[i][0]}" cy="${xy[i][1]}" r="${isLast ? 5 : 3.8}" fill="${st.color}" stroke="var(--nd-surface)" stroke-width="2"><title>${escapeHtml(label)} - ${escapeHtml(r.name)}: ${fmt(getValue(r))}${gradeMetric === 'percent' ? '%' : ''}</title></circle>`);
                 });
-                if (labelLast) {
+                if (labelLast && pts.length) {
                     const lv = getValue(pts[pts.length - 1]), p = xy[xy.length - 1];
-                    parts.push(`<text x="${Math.min(p[0], W - padR + 8)}" y="${p[1] - 11}" text-anchor="middle" font-size="11" font-weight="800" fill="${info.color}">${fmt(lv)}</text>`);
+                    parts.push(`<text x="${Math.min(p[0], W - padR + 10)}" y="${p[1] - 11}" text-anchor="middle" font-size="11" font-weight="800" fill="${st.color}">${fmt(lv)}</text>`);
                 }
-                legendItems.push(info);
             });
+            parts.push('<line id="gr-guide" y1="' + padT + '" y2="' + (H - padB) + '" stroke="currentColor" stroke-opacity=".28" stroke-width="1" style="display:none"/><g id="gr-hl" pointer-events="none"></g>');
             svg.innerHTML = parts.join('');
+            // ホバー・タップで表示するための情報
+            const hoverRows = {};
+            allDates.forEach(d => {
+                const rows = [];
+                active.forEach(k => {
+                    const hit = bySubject[k].filter(r => r.date === d && getValue(r) != null && !isNaN(getValue(r)));
+                    if (!hit.length) return;
+                    const r = hit[hit.length - 1];
+                    rows.push({ k, label: k === 'overall' ? '総合' : gradeSubjectLabel(k), color: styleOf[k].color, r, v: getValue(r), y: yPos(getValue(r)) });
+                });
+                if (rows.length) hoverRows[d] = rows;
+            });
+            grHover = { dates: allDates.filter(d => hoverRows[d]), rows: hoverRows, xPos, W, padL, padR, metric: gradeMetric, fmt };
+            grBindChartHover(svg);
             if (legendEl) {
-                legendEl.innerHTML = legendItems.map(i => `<span class="gr-leg"><i style="background:${i.color}"></i>${escapeHtml(i.label)}</span>`).join('');
+                const hint = (keys.length > 1)
+                    ? `<span class="gr-leg-hint">教科名をタップすると線を追加・非表示にできます。学年で科目が変わるところは点線でつながります</span>` : '';
+                legendEl.innerHTML = keys.map(k => {
+                    const st = styleOf[k], on = !!gradeSeriesSel[k];
+                    const label = k === 'overall' ? '総合' : gradeSubjectLabel(k);
+                    return `<button type="button" class="gr-lg${on ? ' on' : ''}" onclick="toggleGradeSeries('${k}')"><svg width="18" height="8" viewBox="0 0 18 8"><line x1="1" y1="4" x2="17" y2="4" stroke="${st.color}" stroke-width="3" stroke-linecap="round"/></svg>${escapeHtml(label)}</button>`;
+                }).join('') + hint;
             }
         }
 
@@ -20509,13 +20750,13 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 const chips = subjectsToShow.map(s => {
                     const parts = [];
                     if (s.score != null) parts.push(`${s.score}${s.maxScore != null ? '/' + s.maxScore : ''}`);
-                    if (s.deviation != null) parts.push(`偏${s.deviation}`);
+                    { const dv = gradeEffDev(s); if (dv != null) parts.push(`偏${dv.toFixed(1)}`); }
                     return `<span class="gr-sub" style="--c:${gradeSubjectColor(s.key)}">${gradeSubjectLabel(s.key)}${parts.length ? ' ' + parts.join(' ') : ''}</span>`;
                 }).join('');
                 const meta = [];
                 if (r.date) meta.push(escapeHtml(r.date.slice(5).replace('-', '/')));
                 if (r.rank && r.total) meta.push(`${r.rank}/${r.total}位`);
-                if (r.deviation != null) meta.push(`偏差値${r.deviation}`);
+                { const dv = gradeEffDev(r); if (dv != null) meta.push(`偏差値${dv.toFixed(1)}`); }
                 let valHtml = '';
                 if (gradeFilterSubject === 'all' && r.score != null) {
                     valHtml = `<div class="gr-val"><b>${r.score}${r.maxScore != null ? `<small>/${r.maxScore}</small>` : ''}</b>${v.pct != null ? `<span>${Math.round(v.pct)}%</span>` : ''}</div>`;
@@ -20568,15 +20809,15 @@ ${pmReportButtonHtml('kobun', 'all', t)}
         function getGradeSeriesBySubject(records) {
             const series = {};
             records.forEach(r => {
-                if ((r.score !== null && r.score !== undefined) || (r.deviation !== null && r.deviation !== undefined)) {
+                if ((r.score !== null && r.score !== undefined) || gradeEffDev(r) != null) {
                     if (!series['overall']) series['overall'] = [];
-                    series['overall'].push({ date: r.date, name: r.name, id: r.id, score: r.score, maxScore: r.maxScore, deviation: r.deviation, rank: r.rank, total: r.total });
+                    series['overall'].push({ date: r.date, name: r.name, id: r.id, score: r.score, maxScore: r.maxScore, deviation: gradeEffDev(r), rank: r.rank, total: r.total });
                 }
                 if (Array.isArray(r.subjects)) {
                     r.subjects.forEach(s => {
-                        if ((s.score === null || s.score === undefined) && (s.deviation === null || s.deviation === undefined)) return;
+                        if ((s.score === null || s.score === undefined) && gradeEffDev(s) == null) return;
                         if (!series[s.key]) series[s.key] = [];
-                        series[s.key].push({ date: r.date, name: r.name, id: r.id, score: s.score, maxScore: s.maxScore, deviation: s.deviation, rank: s.rank, total: s.total });
+                        series[s.key].push({ date: r.date, name: r.name, id: r.id, score: s.score, maxScore: s.maxScore, deviation: gradeEffDev(s), rank: s.rank, total: s.total });
                     });
                 }
             });
@@ -20604,7 +20845,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 const color = gradeSubjectColor(e.key);
                 const label = gradeSubjectLabel(e.key);
                 const parts = [];
-                if (e.deviation != null) parts.push(`偏差値${e.deviation}`);
+                { const dv = gradeEffDev(e); if (dv != null) parts.push(`偏差値${dv.toFixed(1)}`); }
                 if (e.score != null) parts.push(`${e.score}${e.maxScore != null ? '/' + e.maxScore : ''}点`);
                 if (e.rank != null) parts.push(`${e.rank}${e.total != null ? '/' + e.total : ''}位`);
                 return `<div class="flex items-center justify-between p-2.5 rounded-xl border" style="background:${color}11;border-color:${color}44;">
@@ -20745,13 +20986,15 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             titleEl.textContent = gradeSubjectLabel(key);
 
             const existing = (existingIdx != null) ? gradeSubjectEntries[existingIdx] : null;
-            document.getElementById('gse-deviation').value = existing && existing.deviation != null ? existing.deviation : '';
+            document.getElementById('gse-avg').value = existing && existing.avg != null ? existing.avg : '';
+            document.getElementById('gse-sd').value = existing && existing.sd != null ? existing.sd : '';
             document.getElementById('gse-score').value = existing && existing.score != null ? existing.score : '';
             document.getElementById('gse-maxscore').value = existing && existing.maxScore != null ? existing.maxScore : '';
             document.getElementById('gse-rank').value = existing && existing.rank != null ? existing.rank : '';
             document.getElementById('gse-total').value = existing && existing.total != null ? existing.total : '';
             const errorEl = document.getElementById('gse-error');
             if (errorEl) errorEl.classList.add('hidden');
+            gradeUpdateDevPreview();
 
             sheet.classList.remove('opacity-0', 'pointer-events-none');
             if (card) card.classList.remove('translate-y-4');
@@ -20772,7 +21015,8 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             if (errorEl) errorEl.classList.add('hidden');
 
             const key = document.getElementById('grade-subject-entry-key').value;
-            const deviationRaw = document.getElementById('gse-deviation').value;
+            const avgRaw = document.getElementById('gse-avg').value;
+            const sdRaw = document.getElementById('gse-sd').value;
             const scoreRaw = document.getElementById('gse-score').value;
             const maxScoreRaw = document.getElementById('gse-maxscore').value;
             const rankRaw = document.getElementById('gse-rank').value;
@@ -20795,10 +21039,15 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             if (rank !== null && total !== null && rank > total) { showError('順位が受験者数を超えています。数値を確認してください'); return; }
             if ((rank !== null && total === null) || (rank === null && total !== null)) { showError('順位と受験者数は両方入力してください'); return; }
 
-            const deviation = deviationRaw ? parseFloat(deviationRaw) : null;
-            if (deviationRaw && isNaN(deviation)) { showError('偏差値は数字で入力してください'); return; }
-
-            const entry = { key, deviation, score, maxScore, rank, total };
+            const avg = avgRaw ? parseFloat(avgRaw) : null;
+            const sd = sdRaw ? parseFloat(sdRaw) : null;
+            if ((avgRaw && isNaN(avg)) || (sdRaw && isNaN(sd))) { showError('平均点・標準偏差は数字で入力してください'); return; }
+            if (sd !== null && sd <= 0) { showError('標準偏差は0より大きい数字を入力してください'); return; }
+            if ((avg === null) !== (sd === null)) { showError('平均点と標準偏差は両方入力してください（空欄なら順位から推定します）'); return; }
+            const prevE = gradeEntrySheetEditIdx != null ? gradeSubjectEntries[gradeEntrySheetEditIdx] : null;
+            const cd = gradeCalcDeviation({ score, avg, sd, rank, total });
+            const deviation = cd ? cd.value : ((prevE && prevE.avg == null && prevE.deviation != null) ? prevE.deviation : null);
+            const entry = { key, deviation, avg, sd, score, maxScore, rank, total };
 
             if (gradeEntrySheetEditIdx != null) {
                 gradeSubjectEntries[gradeEntrySheetEditIdx] = entry;
@@ -20832,7 +21081,8 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 document.getElementById('grade-input-maxscore').value = r.maxScore ?? '';
                 document.getElementById('grade-input-rank').value = r.rank ?? '';
                 document.getElementById('grade-input-total').value = r.total ?? '';
-                document.getElementById('grade-input-deviation').value = (r.deviation ?? '');
+                document.getElementById('grade-input-avg').value = r.avg ?? '';
+                document.getElementById('grade-input-sd').value = r.sd ?? '';
                 gradeSelectedExamType = r.examType || 'teiki';
                 gradeSubjectEntries = Array.isArray(r.subjects) ? JSON.parse(JSON.stringify(r.subjects)) : [];
                 if (deleteBtn) deleteBtn.classList.remove('hidden');
@@ -20849,13 +21099,15 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 document.getElementById('grade-input-maxscore').value = '';
                 document.getElementById('grade-input-rank').value = '';
                 document.getElementById('grade-input-total').value = '';
-                document.getElementById('grade-input-deviation').value = '';
+                document.getElementById('grade-input-avg').value = '';
+                document.getElementById('grade-input-sd').value = '';
                 gradeSelectedExamType = 'teiki';
                 gradeSubjectEntries = [];
                 if (deleteBtn) deleteBtn.classList.add('hidden');
             }
             renderGradeExamTypeGrid(gradeSelectedExamType);
             renderGradeSubjectEntries();
+            gradeUpdateDevPreview();
 
             modal.classList.remove('opacity-0', 'pointer-events-none');
             card.classList.remove('scale-95'); card.classList.add('scale-100');
@@ -20883,7 +21135,8 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             const maxScoreRaw = document.getElementById('grade-input-maxscore').value;
             const rankRaw = document.getElementById('grade-input-rank').value;
             const totalRaw = document.getElementById('grade-input-total').value;
-            const deviationRaw = document.getElementById('grade-input-deviation').value;
+            const avgRaw = document.getElementById('grade-input-avg').value;
+            const sdRaw = document.getElementById('grade-input-sd').value;
             let name = document.getElementById('grade-input-name').value.trim();
 
             if (!date) { showError('実施日を入力してください'); return; }
@@ -20905,8 +21158,14 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             if (rank !== null && total !== null && rank > total) { showError('順位が受験者数を超えています。数値を確認してください'); return; }
             if ((rank !== null && total === null) || (rank === null && total !== null)) { showError('順位と受験者数は両方入力してください'); return; }
 
-            const deviation = deviationRaw ? parseFloat(deviationRaw) : null;
-            if (deviationRaw && isNaN(deviation)) { showError('偏差値は数字で入力してください'); return; }
+            const avg = avgRaw ? parseFloat(avgRaw) : null;
+            const sd = sdRaw ? parseFloat(sdRaw) : null;
+            if ((avgRaw && isNaN(avg)) || (sdRaw && isNaN(sd))) { showError('平均点・標準偏差は数字で入力してください'); return; }
+            if (sd !== null && sd <= 0) { showError('標準偏差は0より大きい数字を入力してください'); return; }
+            if ((avg === null) !== (sd === null)) { showError('平均点と標準偏差は両方入力してください（空欄なら順位から推定します）'); return; }
+            const calcDev = gradeCalcDeviation({ score, avg, sd, rank, total });
+            const prevRec = document.getElementById('grade-edit-id').value ? gradeRecords.find(x => x.id === parseInt(document.getElementById('grade-edit-id').value)) : null;
+            const deviation = calcDev ? calcDev.value : ((prevRec && prevRec.avg == null && prevRec.deviation != null) ? prevRec.deviation : null);
 
             for (const e of gradeSubjectEntries) {
                 if (e.score == null || e.maxScore == null) { showError(`${gradeSubjectLabel(e.key)}の得点・配点が未入力です`); return; }
@@ -20947,6 +21206,8 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 maxScore,
                 rank,
                 total,
+                avg,
+                sd,
                 deviation,
                 subjects: JSON.parse(JSON.stringify(gradeSubjectEntries)),
             };
