@@ -1650,14 +1650,28 @@ body.pm-userview #dev-floating-indicator, body.pm-userview .pm-dev-only { displa
 </div>
 <span class="pm-sp-line"></span>
 </div>
-<script>
-(function(){var el=document.getElementById('pm-splash');if(!el)return;var skip=false;
-try{if(window.__PM_PANE||sessionStorage.getItem('pm_splash_done'))skip=true;else sessionStorage.setItem('pm_splash_done','1');}catch(e){}
-if(skip){el.parentNode.removeChild(el);return;}
-var done=false;function end(){if(done)return;done=true;el.classList.add('out');setTimeout(function(){if(el.parentNode)el.parentNode.removeChild(el);},500);}
-setTimeout(end,1900);el.addEventListener('click',end);})();
-</script>
 </div>
+<script>
+(function(){
+var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
+var el=document.getElementById('pm-splash');if(!el)return;
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false;
+try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);}catch(e){}
+function stamp(){try{localStorage.setItem(KEY,String(Date.now()));}catch(e){}}
+function run(n){var d=false;function end(){if(d)return;d=true;n.classList.add('out');setTimeout(function(){if(n.parentNode)n.parentNode.removeChild(n);},500);}
+setTimeout(end,1900);n.addEventListener('click',end);}
+function show(){if(pane||document.getElementById('pm-splash')||!document.body)return;var w=document.createElement('div');w.innerHTML=TPL;var n=w.firstChild;document.body.insertBefore(n,document.body.firstChild);run(n);}
+var stale=last&&Date.now()-last>TH;
+if(pane||(seen&&!stale)){el.parentNode.removeChild(el);}
+else{try{sessionStorage.setItem(SK,'1');}catch(e){}run(el);}
+stamp();
+var hiddenAt=0;
+document.addEventListener('visibilitychange',function(){
+if(document.hidden){hiddenAt=Date.now();stamp();}
+else{var away=hiddenAt?Date.now()-hiddenAt:0;hiddenAt=0;if(away>TH)show();stamp();}});
+window.addEventListener('pagehide',stamp);
+})();
+</script>
 
     <noscript>
         <div style="max-width:640px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.8;color:#1f2937">
@@ -27406,6 +27420,14 @@ html.dark .pm-skhead, html.dark .pm-sknav { background-color:#272421 !important;
 @keyframes pm-skline-pulse { 0%,100% { opacity:.55; } 50% { opacity:1; } }
 @media (prefers-reduced-motion:reduce) { .pm-skline { animation:none; } }
 
+/* ===== カレンダー：日本の祝日・振替休日をうす赤で染める ===== */
+.cal-hol { background-image:linear-gradient(rgba(244,63,94,.085),rgba(244,63,94,.085)); }
+html.dark .cal-hol { background-image:linear-gradient(rgba(251,113,133,.13),rgba(251,113,133,.13)); }
+#cal-grid .cal-hol > span:first-child:not([class*="bg-rose-500"]),
+.cal-wk-head.cal-hol span:not([class*="bg-rose-500"]) { color:#e11d48 !important; }
+html.dark #cal-grid .cal-hol > span:first-child:not([class*="bg-rose-500"]),
+html.dark .cal-wk-head.cal-hol span:not([class*="bg-rose-500"]) { color:#fb7185 !important; }
+
 </style>
 <style id="dev-console-v2">
 /* ===== 開発者ページ v2：北欧調・明るく読みやすい管理画面 ===== */
@@ -28455,6 +28477,86 @@ html.dark .tp-paste summary { color:#9cc0cf; }
         window.addEventListener('app-cloud-data-loaded', () => { render(); renderMyPageCard(); });
         if (document.readyState !== 'loading') renderMyPageCard(); else document.addEventListener('DOMContentLoaded', renderMyPageCard);
     })();
+})();
+</script>
+<script id="pm-jp-holiday">
+/* 日本の祝日（祝日・振替休日・国民の休日）。通信なしで計算し、カレンダーの該当日をうす赤で染める */
+(function () {
+  var cache = {};
+  function p(n) { return n < 10 ? '0' + n : '' + n; }
+  function key(y, m, d) { return y + '-' + p(m) + '-' + p(d); }
+  function dow(y, m, d) { return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); }
+  function nthMon(y, m, n) { return 1 + ((8 - dow(y, m, 1)) % 7) + (n - 1) * 7; }
+  function equinox(y, base) { return Math.floor(base + 0.242194 * (y - 1980) - Math.floor((y - 1980) / 4)); }
+  function addDays(y, m, d, n) { var t = new Date(Date.UTC(y, m - 1, d + n)); return [t.getUTCFullYear(), t.getUTCMonth() + 1, t.getUTCDate()]; }
+  function build(y) {
+    if (cache[y]) return cache[y];
+    var h = {};
+    function add(m, d, n) { h[key(y, m, d)] = n; }
+    if (y >= 1949) add(1, 1, '元日');
+    add(1, y >= 2000 ? nthMon(y, 1, 2) : 15, '成人の日');
+    if (y >= 1967) add(2, 11, '建国記念の日');
+    if (y >= 2020) add(2, 23, '天皇誕生日'); else if (y >= 1989 && y <= 2018) add(12, 23, '天皇誕生日');
+    if (y >= 1949 && y <= 2099) add(3, equinox(y, 20.8431), '春分の日');
+    if (y >= 2007) add(4, 29, '昭和の日'); else if (y >= 1989) add(4, 29, 'みどりの日');
+    add(5, 3, '憲法記念日');
+    if (y >= 2007) add(5, 4, 'みどりの日');
+    add(5, 5, 'こどもの日');
+    if (y >= 2003) { if (y === 2020) add(7, 23, '海の日'); else if (y === 2021) add(7, 22, '海の日'); else add(7, nthMon(y, 7, 3), '海の日'); }
+    else if (y >= 1996) add(7, 20, '海の日');
+    if (y >= 2016) { if (y === 2020) add(8, 10, '山の日'); else if (y === 2021) add(8, 8, '山の日'); else add(8, 11, '山の日'); }
+    if (y >= 2003) add(9, nthMon(y, 9, 3), '敬老の日'); else if (y >= 1966) add(9, 15, '敬老の日');
+    if (y >= 1949 && y <= 2099) add(9, equinox(y, 23.2488), '秋分の日');
+    if (y >= 2020) { if (y === 2020) add(7, 24, 'スポーツの日'); else if (y === 2021) add(7, 23, 'スポーツの日'); else add(10, nthMon(y, 10, 2), 'スポーツの日'); }
+    else if (y >= 2000) add(10, nthMon(y, 10, 2), '体育の日');
+    else if (y >= 1966) add(10, 10, '体育の日');
+    add(11, 3, '文化の日');
+    add(11, 23, '勤労感謝の日');
+    if (y === 2019) { add(5, 1, '休日(天皇の即位)'); add(10, 22, '休日(即位礼正殿の儀)'); }
+    var base = Object.keys(h).sort();
+    // 国民の休日：前日と翌日がどちらも祝日の平日
+    base.forEach(function (k) {
+      var a = k.split('-').map(Number), n = addDays(a[0], a[1], a[2], 2), mid = addDays(a[0], a[1], a[2], 1);
+      if (n[0] !== y) return;
+      var kn = key(n[0], n[1], n[2]), km = key(mid[0], mid[1], mid[2]);
+      if (h[kn] && !h[km] && dow(mid[0], mid[1], mid[2]) !== 0 && y >= 1986) h[km] = '国民の休日';
+    });
+    // 振替休日：祝日が日曜なら、次の「祝日でない日」（2007年以降）
+    base.forEach(function (k) {
+      var a = k.split('-').map(Number);
+      if (dow(a[0], a[1], a[2]) !== 0 || y < 1973) return;
+      var c = addDays(a[0], a[1], a[2], 1);
+      while (h[key(c[0], c[1], c[2])] && y >= 2007) c = addDays(c[0], c[1], c[2], 1);
+      if (c[0] === y && !h[key(c[0], c[1], c[2])]) h[key(c[0], c[1], c[2])] = '振替休日';
+    });
+    cache[y] = h; return h;
+  }
+  window.pmJpHoliday = function (dateStr) {
+    var m = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateStr || ''); if (!m) return '';
+    return build(+m[1])[m[1] + '-' + m[2] + '-' + m[3]] || '';
+  };
+
+  var SELS = ['#cal-grid [data-date]', '#cal-week-timeline .cal-wk-head[data-date]', '#cal-week-timeline .cal-wk-col[data-date]'];
+  function decorate() {
+    SELS.forEach(function (sel) {
+      var list = document.querySelectorAll(sel);
+      for (var i = 0; i < list.length; i++) {
+        var el = list[i], n = window.pmJpHoliday(el.getAttribute('data-date'));
+        if (n) { if (!el.classList.contains('cal-hol')) el.classList.add('cal-hol'); if (el.getAttribute('title') !== n) el.setAttribute('title', n); }
+        else if (el.classList.contains('cal-hol')) { el.classList.remove('cal-hol'); el.removeAttribute('title'); }
+      }
+    });
+  }
+  var q = false;
+  function later() { if (q) return; q = true; requestAnimationFrame(function () { q = false; decorate(); }); }
+  function start() {
+    var targets = ['cal-grid', 'cal-week-timeline'].map(function (id) { return document.getElementById(id); }).filter(Boolean);
+    if (!targets.length) targets = [document.body];
+    var mo = new MutationObserver(later);
+    targets.forEach(function (t) { mo.observe(t, { childList: true, subtree: true }); });
+    decorate();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 </body>
