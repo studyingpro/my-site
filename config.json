@@ -1,54 +1,14 @@
 {
   "announcements": [
     {
-      "badge": "クラウドファンディングのお知らせ",
-      "badgeColor": "#b08a4a",
-      "version": "dev-1796003036003",
-      "title": "【目標金額6000円】いくらからでも結構です！学習ProMasterに支援金の協力をお願いします！",
-      "body": "",
-      "link": "https://studyingpro.github.io/my-site/ouen.html",
-      "createdAt": "2026-11-30T01:43:56.003Z",
-      "updatedAt": "2026-11-30T03:04:42.681Z"
-    },
-    {
-      "badge": "求人募集のお知らせ（追記）",
-      "badgeColor": "#b08a4a",
-      "version": "dev-1796002982137",
-      "title": "スタッフ応募URLです。",
-      "body": "※応募人数が多い場合は早めに募集を締め切る、選抜試験を行ってスタッフを絞るといった対応を行う場合があります。ご了承ください。",
-      "link": "https://forms.gle/Nw1c3526ZGFjzbJRA",
-      "createdAt": "2026-11-30T01:43:02.137Z",
-      "updatedAt": "2026-11-30T01:43:20.011Z"
-    },
-    {
-      "badge": "求人募集のお知らせ",
-      "badgeColor": "#b08a4a",
-      "version": "dev-1796001404941",
-      "title": "学習ProMasterの教材データの入力を一緒にしませんか？",
-      "body": "※応募人数が多い場合は早めに募集を締め切る、選抜試験を行ってスタッフを絞るといった対応を行う場合があります。ご了承ください。",
-      "link": "https://academic-sapphire-w6x7wmnz.edgeone.dev/",
-      "createdAt": "2026-11-30T01:16:44.941Z",
-      "updatedAt": "2026-11-30T01:43:24.927Z"
-    },
-    {
-      "badge": "Lesson追加",
-      "badgeColor": "#b56a5a",
-      "version": "dev-1795998418625",
-      "title": "Lesson8の全セクションを追加しました",
-      "body": "",
-      "link": "",
-      "createdAt": "2026-11-30T00:26:58.625Z",
-      "updatedAt": "2026-11-30T00:26:58.625Z"
-    },
-    {
-      "badge": "機能追加",
+      "badge": "アップデート",
       "badgeColor": "#5b7a99",
-      "version": "dev-1795933935946",
-      "title": "「スペルチェック・例文テスト」機能を追加しました。",
-      "body": "ターゲットなどの単語のテストからスペルチェックと例文テストを選択してテストをできるようになりました。",
+      "version": "dev-1796353439544",
+      "title": "成績管理機能が使いやすくなりました",
+      "body": "",
       "link": "",
-      "createdAt": "2026-11-29T06:32:15.946Z",
-      "updatedAt": "2026-11-29T06:32:15.946Z"
+      "createdAt": "2026-12-04T03:03:59.544Z",
+      "updatedAt": "2026-12-04T03:03:59.544Z"
     }
   ],
   "weekendBooth": {
