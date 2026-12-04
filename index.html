@@ -1753,6 +1753,16 @@ html.dark .gr-tip{box-shadow:0 10px 28px -12px rgba(0,0,0,.7)}
   .gr-dev-prev{font-size:12px}
   .gr-dev-prev span{font-size:11px}
 }
+#grades-panel{--gr-red:#d64545}
+html.dark #grades-panel{--gr-red:#ff7b72}
+.gr-tools{margin:-2px 0 8px}
+.gr-toggle{display:inline-flex;align-items:center;gap:7px;padding:6px 12px;border-radius:999px;font-size:11px;font-weight:700;color:var(--nd-sub);background:transparent;border:1px solid var(--nd-line);transition:background-color .2s,color .2s,border-color .2s}
+.gr-toggle i{width:16px;height:3px;border-radius:2px;background:var(--gr-red);opacity:.45;transition:opacity .2s}
+.gr-toggle.on{color:var(--gr-red);border-color:var(--gr-red);background:color-mix(in srgb,var(--gr-red) 10%,transparent)}
+.gr-toggle.on i{opacity:1}
+.gr-toggle.na{opacity:.4;cursor:not-allowed}
+.gr-red-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:9px;font-weight:800;color:#fff;background:var(--gr-red);vertical-align:1px}
+@media(max-width:640px){.gr-toggle{font-size:13px;padding:8px 14px}.gr-red-tag{font-size:10px}}
 </style>
 </head>
 <body class="bg-white dark:bg-black text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-500 antialiased relative overflow-x-hidden w-full" style="padding-bottom: 72px;">
@@ -1777,7 +1787,7 @@ html.dark .gr-tip{box-shadow:0 10px 28px -12px rgba(0,0,0,.7)}
 (function(){
 var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
 var el=document.getElementById('pm-splash');if(!el)return;
-var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='ac5a131492';
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='a5a2d3511b';
 try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);
 force=localStorage.getItem('pm_splash_force')==='1';localStorage.removeItem('pm_splash_force');
 var pb=localStorage.getItem('pm_build_seen');updated=!!pb&&pb!==BUILD;localStorage.setItem('pm_build_seen',BUILD);}catch(e){}
@@ -2968,6 +2978,7 @@ window.addEventListener('pagehide',stamp);
                             <button onclick="setGradeMetric('deviation')" id="grade-metric-deviation">偏差値</button>
                         </div>
                     </div>
+                    <div class="gr-tools"><button type="button" id="grade-redline-btn" class="gr-toggle" onclick="toggleGradeRedLine()" aria-pressed="false"><i></i><span>赤点ライン（30点）</span></button></div>
                     <div id="grade-chart-wrap" class="w-full overflow-x-auto scrollbar-none">
                         <svg id="grade-chart-svg" viewBox="0 0 600 292" class="w-full" style="min-width:460px; height:auto;" preserveAspectRatio="xMinYMid meet"></svg>
                     </div>
@@ -20428,7 +20439,27 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             renderGradeChart();
             updateGradeMetricButtons();
         }
+        const GR_RED = 30;
+        let gradeRedLine = false;
+        try { gradeRedLine = localStorage.getItem('pm_grade_redline') === '1'; } catch (e) {}
+        function grUpdateRedBtn() {
+            const b = document.getElementById('grade-redline-btn');
+            if (!b) return;
+            const na = gradeMetric === 'deviation';
+            b.className = 'gr-toggle' + (gradeRedLine && !na ? ' on' : '') + (na ? ' na' : '');
+            b.setAttribute('aria-pressed', gradeRedLine && !na ? 'true' : 'false');
+            b.disabled = na;
+            b.title = na ? '偏差値のグラフでは使えません' : '';
+        }
+        function toggleGradeRedLine() {
+            if (gradeMetric === 'deviation') return;
+            gradeRedLine = !gradeRedLine;
+            try { localStorage.setItem('pm_grade_redline', gradeRedLine ? '1' : '0'); } catch (e) {}
+            grUpdateRedBtn();
+            renderGradeChart();
+        }
         function updateGradeMetricButtons() {
+            grUpdateRedBtn();
             ['score', 'percent', 'deviation'].forEach(m => {
                 const btn = document.getElementById('grade-metric-' + m);
                 if (!btn) return;
@@ -20567,7 +20598,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             const tip = grTipEl(svg);
             if (!tip) return;
             tip.innerHTML = `<div class="gr-tip-h">${escapeHtml(dt)}${names.length ? `<span>${escapeHtml(names.join('、'))}</span>` : ''}</div>` +
-                rows.map(r => `<div class="gr-tip-r"><i style="background:${r.color}"></i><em>${escapeHtml(r.label)}</em><b>${grHover.fmt(r.v)}${unit}</b><small>${escapeHtml(sec(r))}</small></div>`).join('');
+                rows.map(r => `<div class="gr-tip-r"><i style="background:${r.color}"></i><em>${escapeHtml(r.label)}${(grHover.red && r.v < GR_RED) ? '<span class="gr-red-tag">赤点</span>' : ''}</em><b>${grHover.fmt(r.v)}${unit}</b><small>${escapeHtml(sec(r))}</small></div>`).join('');
             const card = svg.closest('.gr-card'), cr = card.getBoundingClientRect();
             tip.classList.add('on');
             const tw = tip.offsetWidth, th = tip.offsetHeight;
@@ -20647,7 +20678,8 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             const allValues = [];
             active.forEach(k => bySubject[k].forEach(r => { const v = getValue(r); if (v != null && !isNaN(v)) allValues.push(v); }));
             let yMin, yMax;
-            const vmin = Math.min(...allValues), vmax = Math.max(...allValues);
+            const redOn = gradeRedLine && gradeMetric !== 'deviation';
+            const vmin = Math.min(...allValues, redOn ? GR_RED : Infinity), vmax = Math.max(...allValues);
             if (gradeMetric === 'percent') { yMin = Math.max(0, Math.floor((vmin - 8) / 10) * 10); yMax = Math.ceil((vmax + 4) / 10) * 10; }
             else if (gradeMetric === 'deviation') { yMin = Math.floor((Math.min(vmin, 45) - 3) / 5) * 5; yMax = Math.ceil((Math.max(vmax, 55) + 3) / 5) * 5; }
             else { yMin = 0; yMax = Math.ceil((vmax + 5) / 10) * 10; }
@@ -20677,6 +20709,11 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 const val = yMin + (yMax - yMin) * (i / 4), y = yPos(val);
                 parts.push(`<line x1="${padL}" y1="${y}" x2="${W - padR}" y2="${y}" stroke="currentColor" stroke-opacity="${i === 0 ? .18 : .08}" stroke-width="1"${i === 0 ? '' : ' stroke-dasharray="3 5"'}/>`);
                 parts.push(`<text x="${padL - 10}" y="${y + 4}" text-anchor="end" font-size="${fsA}" style="fill:var(--nd-sub)">${Math.round(val)}</text>`);
+            }
+            if (redOn && GR_RED >= yMin && GR_RED <= yMax) {
+                const yr = yPos(GR_RED);
+                parts.push(`<line x1="${padL}" y1="${yr}" x2="${W - padR}" y2="${yr}" style="stroke:var(--gr-red)" stroke-width="1.8" stroke-linecap="round"/>`);
+                parts.push(`<text x="${W - padR}" y="${yr - 6}" text-anchor="end" font-size="${fsA}" font-weight="800" style="fill:var(--gr-red)">赤点 ${GR_RED}${gradeMetric === 'percent' ? '%' : '点'}</text>`);
             }
             if (gradeMetric === 'deviation' && yMin < 50 && yMax > 50) {
                 const y50 = yPos(50);
@@ -20761,7 +20798,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 });
                 if (rows.length) hoverRows[d] = rows;
             });
-            grHover = { dates: allDates.filter(d => hoverRows[d]), rows: hoverRows, xPos, W, H, padL, padR, metric: gradeMetric, fmt };
+            grHover = { dates: allDates.filter(d => hoverRows[d]), rows: hoverRows, xPos, W, H, padL, padR, metric: gradeMetric, fmt, red: redOn };
             grBindChartHover(svg);
             grWatchResize();
             if (legendEl) {
