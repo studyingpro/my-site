@@ -18,6 +18,14 @@
             var installed = mq('(display-mode: standalone)') || mq('(display-mode: fullscreen)') || mq('(display-mode: minimal-ui)') || mq('(display-mode: window-controls-overlay)')
                 || window.navigator.standalone === true
                 || (document.referrer || '').indexOf('android-app://') === 0;
+            // 端末によっては「アプリとして開いているのに standalone と判定されない」ことがあるため、判定を広げる
+            var modeKnown = mq('(display-mode: browser), (display-mode: standalone), (display-mode: minimal-ui), (display-mode: fullscreen), (display-mode: window-controls-overlay), (display-mode: tabbed)');
+            var appMode = installed || (modeKnown && !mq('(display-mode: browser)'))
+                || /[?&](source|utm_source)=(pwa|homescreen|home_screen|standalone|webapp|twa)(?:&|$)/i.test(location.search);
+            var KEY = 'pm_app_installed', flagged = false;
+            try { flagged = localStorage.getItem(KEY) === '1'; } catch (e0) {}
+            if (appMode) { try { localStorage.setItem(KEY, '1'); } catch (e1) {} }   // 一度でもアプリとして開けたら覚えておく
+            installed = appMode || flagged;
             window.__APP_INSTALLED = installed;
             window.__APP_DEV_HOST = dev;
             if (!installed && !dev && !window.__PM_PANE) document.documentElement.classList.add('needs-install');
@@ -1763,6 +1771,92 @@ html.dark #grades-panel{--gr-red:#ff7b72}
 .gr-toggle.na{opacity:.4;cursor:not-allowed}
 .gr-red-tag{display:inline-block;margin-left:6px;padding:0 6px;border-radius:999px;font-size:9px;font-weight:800;color:#fff;background:var(--gr-red);vertical-align:1px}
 @media(max-width:640px){.gr-toggle{font-size:13px;padding:8px 14px}.gr-red-tag{font-size:10px}}
+/* ===== 成績管理キー ===== */
+.gr-head-btns{display:flex;align-items:center;gap:8px;flex:none}
+.gr-lockbtn{display:inline-flex;align-items:center;gap:6px;padding:9px 13px;border-radius:var(--nd-r-m);font-size:12px;font-weight:800;color:var(--nd-sub);background:var(--nd-surface);border:1px solid var(--nd-line);transition:border-color .2s,color .2s}
+.gr-lockbtn:hover{border-color:var(--nd-accent)}
+.gr-lockbtn.on{color:var(--nd-accent-deep)}
+html.dark .gr-lockbtn.on{color:var(--nd-accent)}
+#grade-lock-screen{display:none}
+#grades-panel.gr-locked > :not(#grade-lock-screen):not(.gr-head){display:none !important}
+#grades-panel.gr-locked #grade-lock-screen{display:block}
+#grades-panel.gr-locked .gr-head .gr-primary{display:none}
+.glk-screen{max-width:340px;margin:28px auto 0;text-align:center;background:var(--nd-surface);border:1px solid var(--nd-line);border-radius:var(--nd-r-l);box-shadow:var(--nd-shadow);padding:28px 22px 20px}
+.glk-screen h2{font-size:1.1rem;font-weight:800;color:var(--nd-ink)}
+.glk-screen p{font-size:12px;font-weight:600;color:var(--nd-sub);margin:4px 0 16px}
+.glk-in{width:100%;padding:11px 14px;border-radius:var(--nd-r-m);border:1px solid var(--nd-line);background:var(--nd-paper);color:var(--nd-ink);font-size:16px;font-weight:700;outline:none;margin-bottom:10px}
+.glk-in:focus{border-color:var(--nd-accent)}
+.glk-big{text-align:center;letter-spacing:.35em;font-size:20px;padding:14px}
+.glk-err{min-height:18px;font-size:12px;font-weight:700;color:var(--gr-red);margin:0 0 10px}
+.glk-link{display:block;margin:14px auto 0;font-size:12px;font-weight:700;color:var(--nd-sub);text-decoration:underline;text-underline-offset:3px}
+.glk-ov{position:fixed;inset:0;z-index:10010;background:rgba(30,24,16,.5);display:none;align-items:center;justify-content:center;padding:16px}
+.glk-ov.on{display:flex}
+.glk-card{width:100%;max-width:360px;background:var(--nd-surface);border:1px solid var(--nd-line);border-radius:var(--nd-r-l);box-shadow:0 24px 60px -20px rgba(0,0,0,.5);padding:20px 18px 16px}
+.glk-h{font-size:1.05rem;font-weight:800;color:var(--nd-ink)}
+.glk-s{font-size:12px;font-weight:600;color:var(--nd-sub);line-height:1.7;margin:6px 0 4px}
+.glk-l{display:block;font-size:11px;font-weight:700;color:var(--nd-sub);margin:12px 0 5px}
+.glk-card .glk-in{margin-bottom:0}
+.glk-b{display:flex;gap:8px;margin-top:16px}
+.glk-b > *{flex:1;padding:12px;border-radius:var(--nd-r-m);font-size:13px;font-weight:800}
+.glk-cancel{background:var(--nd-paper2);color:var(--nd-sub);border:0}
+.glk-danger{background:var(--gr-red);color:#fff;border:0}
+.glk-item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:13px 12px;border-radius:var(--nd-r-m);font-size:13px;font-weight:700;color:var(--nd-ink);background:var(--nd-paper);border:1px solid var(--nd-line);margin-top:8px}
+.glk-item:hover{border-color:var(--nd-accent)}
+.glk-warn{color:var(--gr-red)}
+@media(max-width:640px){.gr-lockbtn{font-size:13px;padding:10px 12px}.glk-s,.glk-screen p{font-size:13px}.glk-l{font-size:12px}}
+.glk-link{border:0;background:none}
+.glk-big::placeholder{letter-spacing:0;font-size:14px}
+</style>
+<style id="pm-eng-ux-css">
+/* ===== 英コ・論表：使いやすさの調整 ===== */
+.pm-sectools{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:2px 0 4px}
+.pm-search{position:relative;flex:1 1 220px;min-width:0}
+.pm-search i,.pm-search svg{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:16px;height:16px;color:var(--nd-sub,#8a8478);pointer-events:none}
+.pm-search input{width:100%;padding:11px 14px 11px 36px;border-radius:var(--nd-r-m,12px);border:1px solid var(--nd-line,#e4ddd0);background:var(--nd-surface,#fff);color:var(--nd-ink,#2a2620);font-size:16px;font-weight:600;outline:none}
+.pm-search input:focus{border-color:var(--nd-accent,#4f7f8b)}
+.pm-chip{padding:10px 14px;border-radius:999px;border:1px solid var(--nd-line,#e4ddd0);background:var(--nd-surface,#fff);color:var(--nd-sub,#8a8478);font-size:12px;font-weight:700;white-space:nowrap;transition:background-color .2s,color .2s,border-color .2s}
+.pm-chip.on{background:var(--nd-ink,#2a2620);color:var(--nd-surface,#fff);border-color:var(--nd-ink,#2a2620)}
+.pm-sec-none{display:none;text-align:center;font-size:12px;font-weight:700;color:var(--nd-sub,#8a8478);padding:24px 0}
+.pm-cam-row{display:flex;gap:8px}
+.pm-cam{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px;border-radius:var(--nd-r-m,12px);border:1px solid var(--nd-line,#e4ddd0);background:var(--nd-surface,#fff);color:var(--nd-accent-deep,#3a6570);font-size:13px;font-weight:800}
+.pm-cam svg,.pm-cam i{width:16px;height:16px}
+@media (max-width:1023px){
+  /* 結果は、画面全体をスクロールして読む（枠の中の二重スクロールをやめる） */
+  #notebook-display-area,#rh-problem-detail{overflow:visible !important}
+  #right-content-panel,#rh-result-panel{overflow:clip !important}
+  /* 結果の上のバー（目次・PDF／問題一覧）は、スクロールしても上に残す */
+  #notebook-interface > div:first-child,#rh-result-panel > div:first-child{position:sticky;top:var(--sticky-top,0px);z-index:25;background:var(--nd-surface,#fff) !important}
+  #scan-result-container > div,#section-transcription,#section-put-into,#section-vocabulary,#section-quiz-box,#section-questions{scroll-margin-top:4.5rem}
+  #section-nav-btn,#pdf-export-btn,#rh-nav-toggle-btn{padding:9px 12px !important;font-size:12px !important}
+  #rh-nav-toggle-btn svg{width:20px;height:20px}
+}
+@media (max-width:640px){
+  #scan-result-container > div{padding:1rem !important}
+  #rh-problem-detail{padding:.75rem !important}
+  #scan-result-container .text-\[11px\],#rh-problem-detail .text-\[11px\]{font-size:12.5px !important;line-height:1.75 !important}
+  #scan-result-container .text-\[10px\],#rh-problem-detail .text-\[10px\]{font-size:11.5px !important}
+  #scan-result-container .text-xs,#rh-problem-detail .text-xs{font-size:13px !important}
+  #image-upload-panel,#rh-scan-panel{padding:1rem !important}
+  #scan-start-btn,#rh-analyze-btn{padding-top:.95rem !important;padding-bottom:.95rem !important;font-size:14px !important}
+}
+
+/* ===== Webカメラ撮影 ===== */
+.pmwc-ov{position:fixed;inset:0;z-index:10020;background:rgba(20,16,10,.62);display:none;align-items:center;justify-content:center;padding:14px}
+.pmwc-ov.on{display:flex}
+.pmwc-card{width:100%;max-width:760px;max-height:100%;overflow:auto;background:var(--nd-surface,#fff);border:1px solid var(--nd-line,#e4ddd0);border-radius:var(--nd-r-l,16px);box-shadow:0 24px 60px -20px rgba(0,0,0,.5);padding:14px 14px 16px}
+.pmwc-top{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.pmwc-title{font-size:15px;font-weight:800;color:var(--nd-ink,#2a2620)}
+.pmwc-x{width:34px;height:34px;border-radius:50%;background:var(--nd-paper2,#efe9dd);color:var(--nd-sub,#8a8478);font-size:14px;font-weight:800;border:0}
+.pmwc-stage{position:relative;background:#14110c;border-radius:var(--nd-r-m,12px);overflow:hidden;aspect-ratio:16/10;display:flex;align-items:center;justify-content:center}
+.pmwc-video,.pmwc-shot{width:100%;height:100%;object-fit:contain;display:block}
+.pmwc-msg{position:absolute;inset:0;display:none;align-items:center;justify-content:center;text-align:center;padding:20px;color:#f4efe6;font-size:13px;font-weight:700;line-height:1.7;background:rgba(20,17,12,.78)}
+.pmwc-tip{font-size:12px;font-weight:600;color:var(--nd-sub,#8a8478);margin:10px 2px 2px;line-height:1.6}
+.pmwc-bar{display:flex;gap:8px;margin-top:12px;justify-content:center;flex-wrap:wrap}
+.pmwc-main,.pmwc-sub{padding:12px 20px;border-radius:var(--nd-r-m,12px);font-size:14px;font-weight:800;border:0;min-width:120px}
+.pmwc-main{background:var(--nd-accent,#4f7f8b);color:#fff}
+.pmwc-sub{background:var(--nd-paper2,#efe9dd);color:var(--nd-ink,#2a2620)}
+html.dark .pmwc-main{color:#10201f}
+@media (max-width:640px){.pmwc-stage{aspect-ratio:4/3}.pmwc-main,.pmwc-sub{flex:1;min-width:0}}
 </style>
 </head>
 <body class="bg-white dark:bg-black text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-500 antialiased relative overflow-x-hidden w-full" style="padding-bottom: 72px;">
@@ -1787,7 +1881,7 @@ html.dark #grades-panel{--gr-red:#ff7b72}
 (function(){
 var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
 var el=document.getElementById('pm-splash');if(!el)return;
-var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='a5a2d3511b';
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='ad0d805f86';
 try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);
 force=localStorage.getItem('pm_splash_force')==='1';localStorage.removeItem('pm_splash_force');
 var pb=localStorage.getItem('pm_build_seen');updated=!!pb&&pb!==BUILD;localStorage.setItem('pm_build_seen',BUILD);}catch(e){}
@@ -2862,7 +2956,7 @@ window.addEventListener('pagehide',stamp);
                                     <i data-lucide="scan-line" class="w-5 h-5 animate-pulse"></i>
                                 </div>
                                 <h4 class="text-sm font-black text-slate-800 dark:text-white">プリントをスキャンして予習ノートを生成</h4>
-                                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold leading-relaxed max-w-xs">左パネルから写真をアップロードしてスキャンボタンを押してください</p>
+                                <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold leading-relaxed max-w-xs"><span class="hidden lg:inline">左</span><span class="lg:hidden">上の</span>パネルから写真をアップロードしてスキャンボタンを押してください</p>
                             </div>
 
                             <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
@@ -2962,7 +3056,22 @@ window.addEventListener('pagehide',stamp);
                         <h1 class="gr-title">成績管理</h1>
                         <p class="gr-lead">テストの記録から、成長の流れを見つけよう</p>
                     </div>
-                    <button onclick="openGradeInputModal()" class="gr-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>記録する</span></button>
+                    <div class="gr-head-btns">
+                        <button type="button" id="grade-lock-btn" class="gr-lockbtn" onclick="gradeLockOpenModal()" aria-label="成績管理キー"><i data-lucide="shield" class="w-4 h-4"></i><span>キーを作る</span></button>
+                        <button onclick="openGradeInputModal()" class="gr-primary"><i data-lucide="plus" class="w-4 h-4"></i><span>記録する</span></button>
+                    </div>
+                </div>
+
+                <div id="grade-lock-screen">
+                    <div class="glk-screen">
+                        <div class="gr-empty-ic"><i data-lucide="lock" class="w-6 h-6"></i></div>
+                        <h2>成績管理キーを入力</h2>
+                        <p>成績は、設定した本人だけが見られます</p>
+                        <input id="grade-lock-input" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4〜8桁の数字" class="glk-in glk-big" oninput="glkDigits(this)" onkeydown="if(event.key==='Enter')gradeLockSubmit()">
+                        <div id="grade-lock-err" class="glk-err"></div>
+                        <button type="button" class="gr-primary" style="width:100%;padding:13px" onclick="gradeLockSubmit()">ひらく</button>
+                        <button type="button" class="glk-link" onclick="gradeLockForgot()">キーを忘れた場合</button>
+                    </div>
                 </div>
 
                 <div id="grade-summary"></div>
@@ -3436,7 +3545,7 @@ window.addEventListener('pagehide',stamp);
                         <div class="flex flex-col items-center text-center space-y-2">
                             <div class="w-12 h-12 rounded-2xl flex items-center justify-center" style="background:var(--pm-accent-soft);color:var(--pm-accent);border:1px solid var(--pm-accent-line)"><i data-lucide="scan-line" class="w-5 h-5"></i></div>
                             <h4 class="text-sm font-black text-slate-800 dark:text-white">文法問題をスキャンして解答・解説を作成</h4>
-                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold leading-relaxed">左パネルから写真をアップロードして「この写真を読み取る」を押してください</p>
+                            <p class="text-[11px] text-slate-500 dark:text-slate-400 font-semibold leading-relaxed"><span class="hidden lg:inline">左</span><span class="lg:hidden">上の</span>パネルから写真をアップロードして「この写真を読み取る」を押してください</p>
                         </div>
                         <div class="w-full grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div class="flex items-center space-x-3 p-3 bg-slate-50 dark:bg-slate-800/40 border border-slate-200 dark:border-slate-700 rounded-xl">
@@ -6105,6 +6214,7 @@ window.addEventListener('pagehide',stamp);
             'pm_schedule_items',            // カレンダーの予定
             'pm_study_logs',                // 勉強時間の記録
             'pm_grade_records',             // 成績
+            'pm_grade_lock',                // 成績管理キー（キーそのものではなく、確認用の値だけ）
             'pm_done_submissions',          // 提出済みの印
             'pm_scan_history',              // スキャン履歴
             'pm_trash_history',             // ゴミ箱
@@ -6130,7 +6240,7 @@ window.addEventListener('pagehide',stamp);
         const CLOUD_SYNC_PREFIXES = ['t19_mastered_', 't19_weak_', 't19_lastSession_'];   // 単語の「覚えた」「苦手」と、途中経過（本ごと）
         // 設定のように、画面が古いまま保存して上書きしてしまう心配がないものは、他の端末の変更をその場で取り込む（それ以外は「更新あり」と知らせてから）
         const PM_SOFT_KEYS = new Set(['pm_last_history_id', 'pm_last_section_id', 'pm_t19_book', 'pm_t19_book_en', 'pm_announcement_seen', 'pm_cal_types', 'pm_motion',
-            'pm_show_aichat_fab', 'pm_show_timer_fab', 'pm_timer_sound', 'pm_essay_expanded', 'pm_dev_home_order', 'pm_geo_puzzle_best_mistakes', 'pm_geo_puzzle_plays', 'pm_essay_chat_v2']);
+            'pm_show_aichat_fab', 'pm_show_timer_fab', 'pm_timer_sound', 'pm_essay_expanded', 'pm_dev_home_order', 'pm_geo_puzzle_best_mistakes', 'pm_geo_puzzle_plays', 'pm_essay_chat_v2', 'pm_grade_lock']);
         const isSoftKey = (k) => PM_SOFT_KEYS.has(k) || k.startsWith('t19_lastSession_');
         const isSyncKey = (k) => typeof k === 'string' && (CLOUD_SYNC_KEYS.includes(k) || (k.length < 80 && CLOUD_SYNC_PREFIXES.some(p => k.startsWith(p))));
         function pmSyncKind(key) {
@@ -12504,6 +12614,8 @@ const dk = isDocked(d);
                 run('renderHistoryList'); run('renderTrashList'); run('renderEnglishHistory');
             } else if ((key.startsWith('t19_mastered_') || key.startsWith('t19_weak_')) && key.endsWith('_' + t19_currentBook)) {
                 run('renderT19Sections'); run('updateT19Stats');
+            } else if (key === 'pm_grade_lock') {
+                run('gradeLockRefresh');
             } else if (key === 'pm_announcement_seen') {
                 run('updateAnnouncementBellBadge');
             }
@@ -20341,6 +20453,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
             if (mc) mc.className = 'flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6 items-center relative z-10 animate-fade-in';
             const el = document.getElementById('grades-panel');
             if (el) el.classList.remove('hidden');
+            gradeLockCheck();
             renderGradesPanel();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
@@ -20373,7 +20486,211 @@ ${pmReportButtonHtml('kobun', 'all', t)}
         let gradeListExpanded = false;
         function grExamColor(k){ return GR_EXAM_TONE[k] || '#8a8478'; }
 
+        /* ===== 成績管理キー（本人だけが成績を開けるようにする） ===== */
+        const GRADE_LOCK_KEY = 'pm_grade_lock';
+        const GRADE_LOCK_IDLE_MS = 2 * 60 * 1000;   // 画面を離れて／アプリを閉じて、この時間がたつと、もう一度キーが必要
+        let gradeUnlocked = false, gradeLastActive = Date.now(), gradeHiddenAt = 0, glkMode = '';
+
+        function gradeLockData() {
+            const v = safeStorage.get(GRADE_LOCK_KEY);
+            return (v && typeof v === 'object' && v.h && v.s) ? v : null;
+        }
+        function gradeLockActive() { return !!gradeLockData() && !gradeUnlocked; }
+        const glkB64e = buf => btoa(String.fromCharCode.apply(null, new Uint8Array(buf)));
+        const glkB64d = str => Uint8Array.from(atob(str), c => c.charCodeAt(0));
+        async function glkHash(pin, saltB64) {
+            if (!(window.crypto && crypto.subtle)) throw new Error('nocrypto');
+            const base = await crypto.subtle.importKey('raw', new TextEncoder().encode(pin), 'PBKDF2', false, ['deriveBits']);
+            const bits = await crypto.subtle.deriveBits({ name: 'PBKDF2', salt: glkB64d(saltB64), iterations: 150000, hash: 'SHA-256' }, base, 256);
+            return glkB64e(bits);
+        }
+        async function glkVerify(pin) {
+            const d = gradeLockData();
+            if (!d) return true;
+            return (await glkHash(pin, d.s)) === d.h;
+        }
+        // 間違えすぎたとき、少し待たせる（端末内だけの記録）
+        function glkFailState() { try { return JSON.parse(localStorage.getItem('pm_grade_lock_fail') || '{}') || {}; } catch (e) { return {}; } }
+        function glkFailSave(o) { try { localStorage.setItem('pm_grade_lock_fail', JSON.stringify(o)); } catch (e) {} }
+        function glkWaitLeft() { const f = glkFailState(); return Math.max(0, Math.ceil(((f.until || 0) - Date.now()) / 1000)); }
+        function glkRegisterFail() {
+            const f = glkFailState(); f.n = (f.n || 0) + 1;
+            if (f.n >= 5) { f.until = Date.now() + Math.min(600, 15 * Math.pow(2, f.n - 5)) * 1000; }
+            glkFailSave(f);
+        }
+
+        // 画面の状態を、キーの有無・解錠済みかどうかに合わせる。ロック中なら true（成績は描かない）
+        function gradeLockApply() {
+            const panel = document.getElementById('grades-panel');
+            const locked = gradeLockActive();
+            if (panel) panel.classList.toggle('gr-locked', locked);
+            const btn = document.getElementById('grade-lock-btn');
+            if (btn) {
+                const has = !!gradeLockData();
+                btn.innerHTML = `<i data-lucide="${has && !gradeUnlocked ? 'lock' : (has ? 'lock-keyhole-open' : 'shield')}" class="w-4 h-4"></i><span>${has ? 'キー' : 'キーを作る'}</span>`;
+                btn.classList.toggle('on', has);
+                if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
+            }
+            if (locked) {
+                ['grade-summary', 'grade-subject-filter-tabs', 'grade-list', 'grade-chart-legend'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+                const svg = document.getElementById('grade-chart-svg'); if (svg) svg.innerHTML = '';
+                const t = document.querySelector('#grades-panel .gr-tip'); if (t) t.classList.remove('on');
+                glkShowLockScreen();
+            }
+            return locked;
+        }
+        function glkShowLockScreen() {
+            const err = document.getElementById('grade-lock-err'); 
+            const wait = glkWaitLeft();
+            if (err) err.textContent = wait ? `間違いが続いたため、あと${wait}秒お待ちください` : '';
+            const inp = document.getElementById('grade-lock-input');
+            if (inp) { inp.value = ''; }
+        }
+        function gradeLockRefresh() {   // 他の端末でキーが変わったとき
+            if (!gradeLockData()) gradeUnlocked = false;
+            const panel = document.getElementById('grades-panel');
+            if (panel && !panel.classList.contains('hidden')) renderGradesPanel(); else gradeLockApply();
+        }
+        function gradeLockCheck() {   // 成績管理を開いたとき
+            if (gradeUnlocked && Date.now() - gradeLastActive > GRADE_LOCK_IDLE_MS) gradeUnlocked = false;
+            if (gradeUnlocked) gradeLastActive = Date.now();
+        }
+        document.addEventListener('visibilitychange', () => {
+            if (document.hidden) { gradeHiddenAt = Date.now(); return; }
+            if (gradeUnlocked && gradeHiddenAt && Date.now() - gradeHiddenAt > GRADE_LOCK_IDLE_MS) {
+                gradeUnlocked = false;
+                const panel = document.getElementById('grades-panel');
+                if (panel && !panel.classList.contains('hidden')) renderGradesPanel();
+            }
+        });
+        document.addEventListener('pointerdown', e => {
+            if (gradeUnlocked && e.target.closest && e.target.closest('#grades-panel, #grade-input-modal, #grade-subject-picker, #grade-subject-entry-sheet')) gradeLastActive = Date.now();
+        }, true);
+
+        function glkDigits(el) { el.value = el.value.replace(/[^0-9]/g, '').slice(0, 8); }
+        async function gradeLockSubmit() {
+            const inp = document.getElementById('grade-lock-input'), err = document.getElementById('grade-lock-err');
+            if (!inp || !err) return;
+            const wait = glkWaitLeft();
+            if (wait) { err.textContent = `間違いが続いたため、あと${wait}秒お待ちください`; return; }
+            const pin = inp.value;
+            if (pin.length < 4) { err.textContent = '4〜8桁の数字を入力してください'; return; }
+            let ok = false;
+            try { ok = await glkVerify(pin); } catch (e) { err.textContent = 'この環境ではキーを確認できません（https で開いてください）'; return; }
+            if (ok) {
+                glkFailSave({});
+                gradeUnlocked = true; gradeLastActive = Date.now();
+                inp.value = ''; err.textContent = '';
+                renderGradesPanel();
+            } else {
+                glkRegisterFail();
+                const w = glkWaitLeft();
+                err.textContent = w ? `キーが違います。あと${w}秒お待ちください` : 'キーが違います';
+                inp.value = ''; inp.focus();
+            }
+        }
+
+        /* --- 設定・変更・解除のウィンドウ --- */
+        function glkEl() {
+            let o = document.getElementById('grade-lock-modal');
+            if (!o) {
+                o = document.createElement('div');
+                o.id = 'grade-lock-modal';
+                o.className = 'glk-ov';
+                o.addEventListener('pointerdown', e => { if (e.target === o) gradeLockClose(); });
+                document.body.appendChild(o);
+            }
+            return o;
+        }
+        function gradeLockClose() { const o = document.getElementById('grade-lock-modal'); if (o) o.classList.remove('on'); glkMode = ''; }
+        function glkField(id, label, ph) {
+            return `<label class="glk-l">${label}</label><input id="${id}" type="password" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="${ph || '4〜8桁の数字'}" class="glk-in" oninput="glkDigits(this)" onkeydown="if(event.key==='Enter')gradeLockDo()">`;
+        }
+        function gradeLockOpenModal() {
+            if (!gradeLockData()) glkRender('set');
+            else if (!gradeUnlocked) return;
+            else glkRender('menu');
+        }
+        function glkRender(mode) {
+            glkMode = mode;
+            const o = glkEl();
+            let h = '';
+            const head = (t, s) => `<div class="glk-h">${t}</div>${s ? `<p class="glk-s">${s}</p>` : ''}`;
+            const btns = (label, danger) => `<div class="glk-b"><button type="button" class="glk-cancel" onclick="gradeLockClose()">キャンセル</button><button type="button" class="${danger ? 'glk-danger' : 'gr-primary'}" onclick="gradeLockDo()">${label}</button></div>`;
+            if (mode === 'set') {
+                h = head('成績管理キーを作る', '成績を、設定した本人だけが見られるようにします。キーは本人しか知らないので、忘れないようにしてください。') +
+                    glkField('glk-new', '新しいキー') + glkField('glk-new2', 'もう一度入力', '確認のためもう一度') + btns('設定する');
+            } else if (mode === 'menu') {
+                h = head('成績管理キー', '設定ずみです。') +
+                    `<button type="button" class="glk-item" onclick="glkRender('change')"><i data-lucide="key-round" class="w-4 h-4"></i>キーを変更する</button>
+                     <button type="button" class="glk-item" onclick="gradeLockNow()"><i data-lucide="lock" class="w-4 h-4"></i>今すぐロックする</button>
+                     <button type="button" class="glk-item glk-warn" onclick="glkRender('remove')"><i data-lucide="shield-off" class="w-4 h-4"></i>キーを解除する（ロックをやめる）</button>
+                     <div class="glk-b"><button type="button" class="glk-cancel" style="flex:1" onclick="gradeLockClose()">閉じる</button></div>`;
+            } else if (mode === 'change') {
+                h = head('キーを変更する') + glkField('glk-cur', '今のキー') + glkField('glk-new', '新しいキー') + glkField('glk-new2', 'もう一度入力', '確認のためもう一度') + btns('変更する');
+            } else if (mode === 'remove') {
+                h = head('キーを解除する', '解除すると、だれでも成績を見られるようになります。') + glkField('glk-cur', '今のキー') + btns('解除する', true);
+            } else if (mode === 'forgot') {
+                h = head('キーを忘れた場合', 'キーは本人にしかわからないため、取り戻せません。<b>成績の記録をすべて消去</b>すれば、キーをリセットできます（消した成績は元に戻せません）。') +
+                    `<div class="glk-b"><button type="button" class="glk-cancel" onclick="gradeLockClose()">やめる</button><button type="button" class="glk-danger" onclick="gradeLockDo()">成績を消去してリセット</button></div>`;
+            }
+            o.innerHTML = `<div class="glk-card">${h}<div id="glk-err" class="glk-err"></div></div>`;
+            o.classList.add('on');
+            if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
+            const first = o.querySelector('input'); if (first) setTimeout(() => first.focus(), 60);
+        }
+        function glkFail(msg) { const e = document.getElementById('glk-err'); if (e) e.textContent = msg; }
+        function gradeLockForgot() { glkRender('forgot'); }
+        function gradeLockNow() { gradeUnlocked = false; gradeLockClose(); renderGradesPanel(); }
+        async function glkSaveNew(pin) {
+            const salt = glkB64e(crypto.getRandomValues(new Uint8Array(16)));
+            const h = await glkHash(pin, salt);
+            safeStorage.set(GRADE_LOCK_KEY, { v: 1, s: salt, h, t: Date.now() });
+        }
+        async function gradeLockDo() {
+            const val = id => { const e = document.getElementById(id); return e ? e.value : ''; };
+            const mode = glkMode;
+            try {
+                if (mode === 'forgot') {
+                    gradeRecords = [];
+                    safeStorage.remove('pm_grade_records');
+                    safeStorage.remove(GRADE_LOCK_KEY);
+                    glkFailSave({}); gradeUnlocked = false;
+                    gradeLockClose(); renderGradesPanel();
+                    if (typeof showToast === 'function') showToast('成績を消去して、キーをリセットしました');
+                    return;
+                }
+                if (mode === 'set' || mode === 'change') {
+                    if (mode === 'change') {
+                        if (!/^[0-9]{4,8}$/.test(val('glk-cur'))) { glkFail('今のキーを入力してください'); return; }
+                        const w = glkWaitLeft(); if (w) { glkFail(`あと${w}秒お待ちください`); return; }
+                        if (!(await glkVerify(val('glk-cur')))) { glkRegisterFail(); glkFail('今のキーが違います'); return; }
+                        glkFailSave({});
+                    }
+                    const n1 = val('glk-new'), n2 = val('glk-new2');
+                    if (!/^[0-9]{4,8}$/.test(n1)) { glkFail('キーは4〜8桁の数字にしてください'); return; }
+                    if (n1 !== n2) { glkFail('2回の入力が一致しません'); return; }
+                    await glkSaveNew(n1);
+                    gradeUnlocked = true; gradeLastActive = Date.now();
+                    gradeLockClose(); renderGradesPanel();
+                    if (typeof showToast === 'function') showToast(mode === 'set' ? '成績管理キーを設定しました' : 'キーを変更しました');
+                    return;
+                }
+                if (mode === 'remove') {
+                    if (!/^[0-9]{4,8}$/.test(val('glk-cur'))) { glkFail('今のキーを入力してください'); return; }
+                    const w = glkWaitLeft(); if (w) { glkFail(`あと${w}秒お待ちください`); return; }
+                    if (!(await glkVerify(val('glk-cur')))) { glkRegisterFail(); glkFail('今のキーが違います'); return; }
+                    glkFailSave({});
+                    safeStorage.remove(GRADE_LOCK_KEY);
+                    gradeUnlocked = false;
+                    gradeLockClose(); renderGradesPanel();
+                    if (typeof showToast === 'function') showToast('キーを解除しました');
+                }
+            } catch (e) { glkFail('この環境ではキーを設定できません（https で開いてください）'); }
+        }
+
         function renderGradesPanel() {
+            if (gradeLockApply()) return;
             renderGradeSummary();
             renderGradeSubjectFilterTabs();
             renderGradeChart();
@@ -21155,6 +21472,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
         }
 
         function openGradeInputModal(editId) {
+            if (gradeLockActive()) { renderGradesPanel(); return; }
             const modal = document.getElementById('grade-input-modal');
             const card = document.getElementById('grade-input-modal-card');
             if (!modal || !card) return;
@@ -21392,6 +21710,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
         }
         window.addEventListener('beforeinstallprompt', (e) => { e.preventDefault(); _installPromptEvent = e; updateInstallGateButton(); });
         window.addEventListener('appinstalled', () => {
+            try { localStorage.setItem('pm_app_installed', '1'); } catch (e) {}   // インストール直後に開くアプリでは、案内を出さない
             _installPromptEvent = null; updateInstallGateButton();
             document.getElementById('install-gate-done')?.classList.remove('hidden');
         });
@@ -29087,5 +29406,209 @@ html.dark .tp-paste summary { color:#9cc0cf; }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
+<script id="pm-eng-ux">
+(function () {
+    'use strict';
+    // ---- セクション選択：検索と「解析済みだけ」 ----
+    var state = {};
+    function norm(s) { return String(s || '').toLowerCase().replace(/[\s　]+/g, '').replace(/[Ａ-Ｚａ-ｚ０-９]/g, function (c) { return String.fromCharCode(c.charCodeAt(0) - 0xFEE0); }); }
+    function apply(gridId) {
+        var grid = document.getElementById(gridId); if (!grid) return;
+        var st = state[gridId] || { q: '', only: false };
+        var q = norm(st.q), visible = 0, total = 0;
+        var cardOk = function (c) {
+            if (st.only && c.classList.contains('pm-off')) return false;
+            if (q && norm(c.textContent + ' ' + (c.getAttribute('data-lesson') || '')).indexOf(q) < 0) return false;
+            return true;
+        };
+        var headerCtx = null, headerShown = 0, headerTitle = '';
+        var closeHeader = function () { if (headerCtx) headerCtx.style.display = headerShown ? '' : 'none'; headerCtx = null; headerShown = 0; headerTitle = ''; };
+        Array.prototype.forEach.call(grid.children, function (el) {
+            if (el.classList.contains('pm-subj')) {
+                total++; var ok = cardOk(el) || (q && headerTitle && norm(headerTitle).indexOf(q) >= 0 && !(st.only && el.classList.contains('pm-off'))); el.style.display = ok ? '' : 'none'; if (ok) { visible++; headerShown++; }
+            } else if (el.querySelector && el.querySelector('.pm-subj')) {   // 英コ：レッスンごとの枠
+                closeHeader();
+                var cards = el.querySelectorAll('.pm-subj'), shown = 0;
+                var title = (el.querySelector('p') || {}).textContent || '';
+                Array.prototype.forEach.call(cards, function (c) {
+                    total++;
+                    var ok = cardOk(c) || (q && norm(title).indexOf(q) >= 0 && !(st.only && c.classList.contains('pm-off')));
+                    c.style.display = ok ? '' : 'none'; if (ok) shown++;
+                });
+                el.style.display = shown ? '' : 'none'; visible += shown;
+            } else {   // 論表：レッスンの見出し（次の見出しまでがその中身）
+                closeHeader(); headerCtx = el; headerShown = 0; headerTitle = el.textContent || '';
+            }
+        });
+        closeHeader();
+        var none = document.getElementById(gridId + '-none');
+        if (none) none.style.display = (total && !visible) ? 'block' : 'none';
+    }
+    function ensureTools(gridId) {
+        var grid = document.getElementById(gridId); if (!grid) return;
+        var cards = grid.querySelectorAll('.pm-subj').length;
+        var bar = document.getElementById(gridId + '-tools');
+        if (cards < 6) { if (bar) bar.style.display = 'none'; var n0 = document.getElementById(gridId + '-none'); if (n0) n0.style.display = 'none'; state[gridId] = { q: '', only: false }; return; }
+        if (!bar) {
+            bar = document.createElement('div'); bar.id = gridId + '-tools'; bar.className = 'pm-sectools';
+            bar.innerHTML = '<label class="pm-search"><i data-lucide="search"></i><input type="search" inputmode="search" enterkeyhint="search" autocomplete="off" placeholder="セクションを検索（例：Lesson 3）" aria-label="セクションを検索"></label>' +
+                '<button type="button" class="pm-chip" aria-pressed="false">解析済みだけ</button>';
+            grid.parentNode.insertBefore(bar, grid);
+            var none = document.createElement('p'); none.id = gridId + '-none'; none.className = 'pm-sec-none'; none.textContent = '見つかりませんでした。ことばを変えてみてください';
+            grid.parentNode.insertBefore(none, grid.nextSibling);
+            state[gridId] = { q: '', only: false };
+            bar.querySelector('input').addEventListener('input', function (e) { state[gridId].q = e.target.value; apply(gridId); });
+            var chip = bar.querySelector('.pm-chip');
+            chip.addEventListener('click', function () { var s = state[gridId]; s.only = !s.only; chip.classList.toggle('on', s.only); chip.setAttribute('aria-pressed', s.only ? 'true' : 'false'); apply(gridId); });
+            if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
+        }
+        bar.style.display = '';
+        apply(gridId);
+    }
+    function wrap(name, after) {
+        var o = window[name]; if (typeof o !== 'function' || o.__pmWrapped) return;
+        var w = function () { var r = o.apply(this, arguments); try { after.apply(this, arguments); } catch (e) { console.warn(name, e); } return r; };
+        w.__pmWrapped = true; window[name] = w;
+    }
+    wrap('renderPresetSectionGrid', function () { ensureTools('preset-section-grid'); });
+    wrap('renderRonriSectionListPage', function () { ensureTools('ronri-section-grid'); });
+    window.__pmSecTools = ensureTools;
+
+    // ---- スキャン開始後、スマホでは結果の枠へ自動で移動する ----
+    function scrollTo(panelId, loadingId) {
+        setTimeout(function () {
+            if (window.innerWidth >= 1024) return;
+            var l = document.getElementById(loadingId), p = document.getElementById(panelId);
+            if (l && p && !l.classList.contains('hidden')) p.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 400);
+    }
+    wrap('processGeminiRequest', function () { scrollTo('right-content-panel', 'scan-loading-state'); });
+    wrap('analyzeRonriPhoto', function () { scrollTo('rh-result-panel', 'rh-loading-state'); });
+
+    // ---- カメラで撮影：スマホは端末のカメラ、パソコンはWebカメラ ----
+    var isTouch = function () { try { return window.matchMedia('(pointer:coarse)').matches; } catch (e) { return false; } };
+    var canWebcam = function () { return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia); };
+    function forward(file, target) {
+        try {
+            var dt = new DataTransfer(); dt.items.add(file); target.files = dt.files;
+            target.dispatchEvent(new Event('change', { bubbles: true }));
+        } catch (e) { console.warn('camera', e); }
+    }
+    var wc = { stream: null, devices: [], idx: 0, shot: null, onPick: null, busy: false };
+    function wcEl() {
+        var o = document.getElementById('pm-webcam');
+        if (o) return o;
+        o = document.createElement('div'); o.id = 'pm-webcam'; o.className = 'pmwc-ov';
+        o.innerHTML = '<div class="pmwc-card" role="dialog" aria-modal="true" aria-label="Webカメラで撮影">' +
+            '<div class="pmwc-top"><span class="pmwc-title">Webカメラで撮影</span><button type="button" class="pmwc-x" data-a="close" aria-label="閉じる">✕</button></div>' +
+            '<div class="pmwc-stage"><video class="pmwc-video" playsinline muted autoplay></video><img class="pmwc-shot" alt="撮影した写真" style="display:none"><div class="pmwc-msg"></div></div>' +
+            '<p class="pmwc-tip">プリントを画面いっぱいに映し、文字がはっきり見えるところで撮影してください</p>' +
+            '<div class="pmwc-bar"><button type="button" class="pmwc-sub" data-a="switch" style="display:none">カメラ切替</button>' +
+            '<button type="button" class="pmwc-main" data-a="shoot">撮影する</button>' +
+            '<button type="button" class="pmwc-sub" data-a="retake" style="display:none">撮り直す</button>' +
+            '<button type="button" class="pmwc-main" data-a="use" style="display:none">この写真を使う</button></div></div>';
+        document.body.appendChild(o);
+        o.addEventListener('click', function (e) {
+            var t = e.target.closest ? e.target.closest('[data-a]') : null;
+            if (!t) { if (e.target === o) wcClose(); return; }
+            var a = t.getAttribute('data-a');
+            if (a === 'close') wcClose(); else if (a === 'shoot') wcShoot(); else if (a === 'retake') wcRetake();
+            else if (a === 'use') wcUse(); else if (a === 'switch') wcSwitch();
+        });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && o.classList.contains('on')) wcClose(); });
+        document.addEventListener('visibilitychange', function () { if (document.hidden && o.classList.contains('on')) wcClose(); });
+        window.addEventListener('popstate', function () { if (o.classList.contains('on')) wcClose(); });
+        return o;
+    }
+    function wcMsg(t) { var m = wcEl().querySelector('.pmwc-msg'); m.textContent = t || ''; m.style.display = t ? 'flex' : 'none'; }
+    function wcStop() { if (wc.stream) { wc.stream.getTracks().forEach(function (t) { try { t.stop(); } catch (e) {} }); wc.stream = null; } var v = wcEl().querySelector('.pmwc-video'); if (v) v.srcObject = null; }
+    function wcMode(shot) {
+        var o = wcEl(), q = function (a) { return o.querySelector('[data-a="' + a + '"]'); };
+        o.querySelector('.pmwc-video').style.display = shot ? 'none' : '';
+        o.querySelector('.pmwc-shot').style.display = shot ? '' : 'none';
+        q('shoot').style.display = shot ? 'none' : ''; q('use').style.display = shot ? '' : 'none'; q('retake').style.display = shot ? '' : 'none';
+        q('switch').style.display = (!shot && wc.devices.length > 1) ? '' : 'none';
+    }
+    async function wcStart() {
+        wcStop(); wcMsg('カメラを起動しています…');
+        try {
+            var dev = wc.devices[wc.idx];
+            var video = dev ? { deviceId: { exact: dev.deviceId }, width: { ideal: 1920 }, height: { ideal: 1080 } } : { facingMode: 'environment', width: { ideal: 1920 }, height: { ideal: 1080 } };
+            wc.stream = await navigator.mediaDevices.getUserMedia({ video: video, audio: false });
+            var v = wcEl().querySelector('.pmwc-video'); v.srcObject = wc.stream; await v.play().catch(function () {});
+            try { wc.devices = (await navigator.mediaDevices.enumerateDevices()).filter(function (d) { return d.kind === 'videoinput'; }); } catch (e) {}
+            wcMsg(''); wcMode(false);
+        } catch (e) {
+            var n = e && e.name, m = 'カメラを起動できませんでした';
+            if (n === 'NotAllowedError' || n === 'SecurityError') m = 'カメラの使用が許可されていません。アドレスバーの左（鍵やカメラのマーク）から、カメラを「許可」にしてください';
+            else if (n === 'NotFoundError' || n === 'OverconstrainedError') m = 'カメラが見つかりませんでした。Webカメラがつながっているか確認してください';
+            else if (n === 'NotReadableError') m = 'カメラを使えません。ほかのアプリがカメラを使っていないか確認してください';
+            else if (window.isSecureContext === false) m = 'カメラは https のページでのみ使えます';
+            wcMsg(m);
+        }
+    }
+    function wcOpen(onPick) {
+        if (!canWebcam()) { if (typeof showToast === 'function') showToast('この端末ではWebカメラを使えません'); return; }
+        wc.onPick = onPick; wc.shot = null; wc.idx = 0;
+        var o = wcEl(); o.classList.add('on'); wcMode(false); wcStart();
+    }
+    function wcClose() { wcStop(); var o = wcEl(); o.classList.remove('on'); wc.shot = null; wcMsg(''); }
+    function wcShoot() {
+        var v = wcEl().querySelector('.pmwc-video');
+        if (!wc.stream || !v.videoWidth) return;
+        var c = document.createElement('canvas'); c.width = v.videoWidth; c.height = v.videoHeight;
+        c.getContext('2d').drawImage(v, 0, 0, c.width, c.height);
+        c.toBlob(function (blob) {
+            if (!blob) { wcMsg('撮影に失敗しました。もう一度お試しください'); return; }
+            wc.shot = blob; var img = wcEl().querySelector('.pmwc-shot'); if (img.src) URL.revokeObjectURL(img.src);
+            img.src = URL.createObjectURL(blob); wcMode(true);
+        }, 'image/jpeg', 0.92);
+    }
+    function wcRetake() { wc.shot = null; wcMode(false); }
+    function wcSwitch() { if (wc.devices.length < 2) return; wc.idx = (wc.idx + 1) % wc.devices.length; wcStart(); }
+    function wcUse() {
+        if (!wc.shot) return;
+        var d = new Date(), p2 = function (n) { return (n < 10 ? '0' : '') + n; };
+        var name = 'camera-' + d.getFullYear() + p2(d.getMonth() + 1) + p2(d.getDate()) + '-' + p2(d.getHours()) + p2(d.getMinutes()) + p2(d.getSeconds()) + '.jpg';
+        var f = new File([wc.shot], name, { type: 'image/jpeg' }), cb = wc.onPick;
+        wcClose(); if (cb) cb(f);
+    }
+    window.pmWebcamOpen = wcOpen;
+
+    function addCamera(targetId, dropAreaId) {
+        var target = document.getElementById(targetId), area = document.getElementById(dropAreaId);
+        if (!target || !area || document.getElementById(targetId + '-cam')) return;
+        var drop = area.parentElement; if (!drop || !drop.parentElement) return;
+        var touch = isTouch();
+        if (!touch && !canWebcam()) return;
+        var row = document.createElement('div'); row.className = 'pm-cam-row'; row.id = targetId + '-cam';
+        row.innerHTML = '<button type="button" class="pm-cam"><i data-lucide="camera"></i><span>' + (touch ? 'カメラで撮影' : 'Webカメラで撮影') + '</span></button>' +
+            (touch ? '<input type="file" accept="image/*" capture="environment" class="hidden" style="display:none">' : '');
+        drop.parentElement.insertBefore(row, drop.nextSibling);
+        var btn = row.querySelector('button'), inp = row.querySelector('input');
+        if (touch) {
+            btn.addEventListener('click', function () { inp.click(); });
+            inp.addEventListener('change', function () { var f = inp.files && inp.files[0]; if (f) forward(f, target); inp.value = ''; });
+        } else {
+            btn.addEventListener('click', function () { wcOpen(function (f) { forward(f, target); }); });
+        }
+        if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
+    }
+    // 英作文のチャット欄：小さなカメラボタンを、写真ボタンの横に置く（パソコンのみ。スマホは写真ボタンから撮影できる）
+    function addEssayCamera() {
+        var target = document.getElementById('essay-photo-input'); if (!target || document.getElementById('essay-photo-cam')) return;
+        if (isTouch() || !canWebcam()) return;
+        var label = target.nextElementSibling; if (!label) return;
+        var b = document.createElement('button'); b.type = 'button'; b.id = 'essay-photo-cam'; b.title = 'Webカメラで撮影'; b.setAttribute('aria-label', 'Webカメラで撮影');
+        b.className = label.className; b.innerHTML = '<i data-lucide="camera" class="w-5 h-5"></i>';
+        b.addEventListener('click', function () { wcOpen(function (f) { forward(f, target); }); });
+        label.insertAdjacentElement('afterend', b);
+        if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
+    }
+    function init() { addCamera('image-input', 'upload-placeholder'); addCamera('rh-photo-input', 'rh-photo-upload-area'); addCamera('kobun-photo-input', 'kobun-photo-upload-area'); addEssayCamera(); }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
+})();
+</script>
+
 </body>
 </html>
