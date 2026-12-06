@@ -1857,6 +1857,128 @@ html.dark .gr-lockbtn.on{color:var(--nd-accent)}
 .pmwc-sub{background:var(--nd-paper2,#efe9dd);color:var(--nd-ink,#2a2620)}
 html.dark .pmwc-main{color:#10201f}
 @media (max-width:640px){.pmwc-stage{aspect-ratio:4/3}.pmwc-main,.pmwc-sub{flex:1;min-width:0}}
+
+/* ===== 英コホーム・論表ホーム：スクロールさせず、画面に収める ===== */
+@media (min-height:480px){
+  html:has(#english-entry-selector:not(.hidden)),html:has(#ronri-entry-selector:not(.hidden)),
+  body:has(#english-entry-selector:not(.hidden)),body:has(#ronri-entry-selector:not(.hidden)){overflow:hidden !important;overscroll-behavior:none}
+}
+@media (max-width:639px) and (min-height:480px){
+  #english-entry-selector > .grid,#ronri-entry-selector > .grid{
+    grid-template-rows:repeat(2,minmax(0,1fr));
+    height:calc(100dvh - var(--sticky-top,0px) - var(--bottom-tab-h,0px) - 11rem);
+    min-height:0;gap:.75rem}
+  #english-entry-selector .pm-subj,#ronri-entry-selector .pm-subj{min-height:0;overflow:hidden;justify-content:center}
+}
+@media (max-width:639px) and (max-height:700px){
+  #english-entry-selector .pm-sub,#ronri-entry-selector .pm-sub{display:none}
+}
+</style>
+<style id="pm-result3-css">
+/* === 解析結果 v3 === */
+#section-nav-btn,#section-nav-menu{display:none!important}
+#scan-result-container.pm-rs{--ac:var(--pm-accent,#a8587a);--acs:var(--pm-accent-soft,#f7ecf1);--ink:#302c27;--sub:#5f574c;--ln:#e9e3d7;--sf:#fff;--bg2:#faf8f4;animation:none!important;transform:none!important;
+ display:flex;flex-direction:column;min-height:calc(100dvh - var(--sticky-top,0px) - var(--bottom-tab-h,0px) - 60px);padding:0 0 92px!important}
+:is(.dark) #scan-result-container.pm-rs{--ink:#ece7de;--sub:#b9b0a2;--ln:#2e2c29;--sf:#14171c;--bg2:#181b21;--acs:rgba(255,255,255,.06)}
+.pm-rs [class~="font-black"],.pm-rs [class~="font-extrabold"],.pm-rs [class~="font-bold"]{font-weight:500}
+.pm-rs strong{font-weight:700}
+/* ツールバー */
+#pm-rs-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 20px;flex-wrap:wrap}
+.pm-seg{display:inline-flex;padding:3px;border-radius:999px;background:var(--bg2);border:1px solid var(--ln)}
+.pm-seg button{padding:6px 14px;border-radius:999px;font-size:13px;font-weight:600;color:var(--sub)}
+.pm-seg button.on{background:var(--ac);color:#fff}
+#pm-rs-all{font-size:13px;font-weight:600;color:var(--ac);padding:7px 12px;border-radius:999px;border:1px solid var(--ln);background:var(--sf)}
+/* 目次：画面に固定（bodyの直下に置く） */
+#pm-rs-nav{--ac:var(--pm-accent,#a8587a);--acs:var(--pm-accent-soft,#f7ecf1);--sub:#5f574c;--ln:#e9e3d7;--sf:#fff;position:fixed;z-index:40;left:0;right:0;bottom:var(--bottom-tab-h,0px);display:grid;grid-auto-flow:column;grid-auto-columns:1fr;background:color-mix(in srgb,var(--sf) 96%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--ln);padding:4px 6px calc(4px + env(safe-area-inset-bottom,0px));box-shadow:0 -4px 16px -8px rgba(48,44,39,.18)}
+:is(.dark) #pm-rs-nav{--sub:#b9b0a2;--ln:#2e2c29;--sf:#14171c;--acs:rgba(255,255,255,.08)}
+#pm-rs-nav button{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:1px;padding:7px 1px;border-radius:12px;color:var(--sub);font-size:10.5px;font-weight:600;line-height:1.25;text-align:center;overflow-wrap:anywhere;min-width:0}
+#pm-rs-nav button i{font-style:normal;font-size:12px;opacity:.6}
+#pm-rs-nav button.on{background:var(--acs);color:var(--ac)}
+#pm-rs-nav button.on i{opacity:1}
+/* セクション：箱をやめて平らに */
+.pm-rs>div[id^="section-"]{order:1;background:var(--sf)!important;border:1px solid var(--ln)!important;border-radius:20px!important;box-shadow:0 1px 2px rgba(48,44,39,.04)!important;padding:22px 20px 14px!important;margin:0 0 28px!important;animation:none!important;scroll-margin-top:calc(var(--sticky-top,0px) + 56px)}
+.pm-rs>div[id^="section-"]>*{margin-top:0!important}
+.pm-rs>#pm-rs-head{order:0}
+.pm-rs.pm-rs-tabs>div[id^="section-"]{display:none!important}
+.pm-rs.pm-rs-tabs>div[id^="section-"].pm-rs-on{display:block!important}
+.pm-rs>div[id^="section-"]>button{pointer-events:none;cursor:default;border:0!important;padding:0 0 10px!important;margin:0 0 6px!important}
+.pm-rs>div[id^="section-"]>button:not(:first-child){margin-top:22px!important;padding:14px!important}
+#section-quiz-box>*+*{margin-top:16px!important}
+.pm-rs [id^="chevron-section"]{display:none!important}
+.pm-rs h4{font-size:20px;font-weight:700;letter-spacing:.03em}
+/* 項目 */
+.pm-rs [id^="body-section-"]{counter-reset:pms}
+.pm-rs [id^="body-section-"]>div{display:flex;flex-direction:column;gap:16px;padding:26px 0!important;border-top:0!important;border-bottom:1px solid var(--ln)!important;margin:0!important}
+.pm-rs [id^="body-section-"]>div:last-child{border-bottom:0!important}
+.pm-rs [id^="body-section-"]>div>*{margin:0!important}
+#body-section-transcription>div{counter-increment:pms}
+#body-section-transcription>div::before{content:"文 " counter(pms);font-size:12px;font-weight:700;letter-spacing:.08em;color:var(--ac)}
+/* 英文・和訳 */
+.pm-rs p[class~="text-blue-600"],.pm-rs p[class~="text-blue-500"]{font-family:Georgia,"Times New Roman",serif;font-size:19px!important;line-height:1.75!important;font-weight:600!important;color:var(--ink)!important}
+.pm-rs p[class~="border-l-4"]{font-size:15.5px!important;line-height:1.9!important;font-weight:500!important;color:var(--ink)!important;background:none!important;border:0!important;padding:0!important;border-radius:0!important}
+.pm-rs p[class~="border-l-4"] strong{display:none}
+/* 折りたたみ */
+details.pm-ex{border:1px solid var(--ln);border-radius:12px;background:var(--bg2);margin-top:4px}
+details.pm-ex>summary{list-style:none;cursor:pointer;padding:11px 14px;font-size:13.5px;font-weight:600;color:var(--ac);display:flex;align-items:center;justify-content:space-between;-webkit-tap-highlight-color:transparent}
+details.pm-ex>summary::-webkit-details-marker{display:none}
+details.pm-ex>summary::after{content:"＋";font-weight:400}
+details.pm-ex[open]>summary::after{content:"－"}
+details.pm-ex>.pm-ex-in{padding:2px 14px 14px;display:flex;flex-direction:column;gap:14px}
+.pm-ex-in>div{border:0!important;padding:0!important;margin:0!important;font-size:14.5px!important;line-height:1.9!important;color:var(--ink)!important;background:none!important}
+.pm-ex-in>div>span[class~="block"]{display:table!important;font-size:11.5px!important;font-weight:700!important;padding:1px 10px;margin-bottom:5px!important;border-radius:999px;background:var(--acs);color:var(--ac)!important}
+.pm-ex-in>div[class~="flex"]{display:flex!important;gap:8px}
+/* Put into Japanese */
+.pm-rs div[class~="bg-pink-50/50"]{background:var(--bg2)!important;border:1px solid var(--ln)!important;border-radius:12px!important;padding:14px!important;display:flex;flex-direction:column;gap:12px}
+.pm-rs div[class~="bg-pink-50/50"]>p{font-size:15.5px!important;line-height:1.9!important;color:var(--ink)!important;margin:0!important}
+.pm-rs div[class~="bg-pink-50/50"] details.pm-ex{background:var(--sf)}
+.pm-rs span[class~="shrink-0"][class~="rounded-xl"]{background:none!important;color:var(--ac)!important;padding:0!important;font-size:15px!important;font-weight:700!important}
+/* 単語 */
+.pm-rs [id^="body-section-vocabulary"] [class~="flex-wrap"]{gap:8px 12px!important;margin-bottom:2px!important}
+.pm-rs span[class~="border-b-2"]{font-size:20px!important;font-weight:700!important;border-bottom:2px solid var(--ac)!important}
+.pm-rs span[class~="text-sm"][class~="text-blue-600"]{font-size:15.5px!important;font-weight:600!important;color:var(--ac)!important}
+.pm-rs p[class~="italic"]{font-style:normal!important;font-size:14.5px!important;line-height:1.85!important;color:var(--sub)!important;border:0!important;padding:0!important;margin:0!important}
+.pm-rs [class~="sm:grid-cols-3"]{display:flex!important;flex-direction:column;gap:10px!important;margin:0!important}
+.pm-rs [class~="sm:grid-cols-3"]>div{background:none!important;padding:0!important;font-size:14.5px!important;line-height:1.8;color:var(--ink)!important}
+.pm-rs [class~="sm:grid-cols-3"]>div>span{display:table;font-size:11.5px;font-weight:700;padding:1px 10px;margin-bottom:3px!important;border-radius:999px;background:var(--acs);color:var(--ac)!important}
+/* 設問 */
+.pm-rs #body-section-questions p[class~="text-slate-900"]{font-size:17px!important;line-height:1.7!important;font-weight:600!important}
+.pm-rs #body-section-questions div[class~="rounded-2xl"]{background:var(--bg2)!important;border:1px solid var(--ln)!important;border-radius:12px!important;padding:14px!important;display:flex;flex-direction:column;gap:12px}
+.pm-rs #body-section-questions div[class~="rounded-2xl"]>div{font-size:15px!important;line-height:1.85!important}
+.pm-rs #body-section-questions div[class~="rounded-2xl"]>div[class~="pt-4"]{border:0!important;padding:0!important}
+/* 小さい文字を一律で読める大きさに */
+.pm-rs [class~="text-xs"],.pm-rs [class~="text-[11px]"]{font-size:14px!important;line-height:1.85!important}
+/* 誤り報告は目立たせず末尾に */
+.pm-rs .pm-report-row{margin:6px 0 0!important;opacity:.6}
+.pm-rs .pm-report-row *{font-size:12px!important}
+/* PC：目次は左側に固定 */
+@media(min-width:1024px){
+ #scan-result-container.pm-rs{display:block;min-height:0;padding-bottom:0!important}
+ #pm-rs-nav{right:auto;bottom:auto;grid-auto-flow:row;display:flex;flex-direction:column;gap:2px;width:168px;padding:8px;border:1px solid var(--ln);border-radius:16px;box-shadow:0 6px 20px -12px rgba(48,44,39,.25)}
+ #pm-rs-nav button{flex-direction:row;gap:10px;justify-content:flex-start;padding:11px 12px;font-size:14px;text-align:left}
+ #pm-rs-nav button i{font-size:13px;width:18px}
+ .pm-rs>#pm-rs-head,.pm-rs>div[id^="section-"]{margin-left:196px!important;max-width:780px;scroll-margin-top:16px}
+}
+/* 論表 */
+#rh-problem-detail,#rh-result-panel{--ac:var(--pm-accent,#7b6a9a);--ink:#302c27;--sub:#5f574c;--ln:#e9e3d7;--sf:#fff;--bg2:#faf8f4}
+:is(.dark) #rh-problem-detail{--ink:#ece7de;--sub:#b9b0a2;--ln:#2e2c29;--sf:#14171c;--bg2:#181b21}
+@media(max-width:1023px){#rh-problem-detail{--pm-off:calc(var(--sticky-top,0px) + 46px)}}
+#rh-problem-detail>div[class~="sticky"]{top:var(--pm-off,0px)!important}
+#rh-problem-detail [class~="font-extrabold"],#rh-problem-detail [class~="font-bold"],#rh-problem-detail [class~="font-semibold"]{font-weight:500}
+#rh-problem-detail p[class~="text-[9px]"]{font-size:12px!important;font-weight:700!important;letter-spacing:.06em!important;text-transform:none!important}
+#rh-problem-detail p[class~="text-sm"]{font-size:17px!important;line-height:2!important;color:var(--ink)!important}
+#rh-problem-detail p[class~="text-xs"]{font-size:15px!important;line-height:2!important;color:var(--ink)!important}
+
+/* 右側の文ジャンプバー */
+#pm-rs-rail{--ac:var(--pm-accent,#a8587a);--sub:#5f574c;--ln:#d9d1c2;position:fixed;right:2px;z-index:39;width:30px;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+:is(.dark) #pm-rs-rail{--sub:#b9b0a2;--ln:#3a3834}
+#pm-rs-rail .trk{position:absolute;left:50%;top:0;bottom:0;width:4px;margin-left:-2px;border-radius:2px;background:var(--ln);opacity:.8}
+#pm-rs-rail .tk{position:absolute;left:50%;width:14px;height:3px;margin-left:-7px;margin-top:-1px;border-radius:2px;background:color-mix(in srgb,var(--sub) 60%,transparent);transition:width .15s,margin .15s,background .15s}
+#pm-rs-rail .tk.on{width:22px;margin-left:-11px;height:4px;background:var(--ac)}
+#pm-rs-rail .tip{position:absolute;right:34px;width:max-content;max-width:min(260px,66vw);padding:9px 13px;border-radius:12px;background:#302c27;color:#fff;font-size:13.5px;line-height:1.5;font-weight:500;pointer-events:none;opacity:0;transform:translateX(4px);transition:opacity .12s,transform .12s;box-shadow:0 6px 18px -6px rgba(0,0,0,.4)}
+#pm-rs-rail .tip.show{opacity:1;transform:none}
+.pm-rs [id^="body-section-"]>div{scroll-margin-top:calc(var(--sticky-top,0px) + 70px)}
+@media(min-width:1024px){.pm-rs [id^="body-section-"]>div{scroll-margin-top:24px}}
+.pm-rs>div[id^="section-"]{padding-right:30px!important}
 </style>
 </head>
 <body class="bg-white dark:bg-black text-slate-800 dark:text-slate-100 min-h-screen flex flex-col font-sans transition-colors duration-500 antialiased relative overflow-x-hidden w-full" style="padding-bottom: 72px;">
@@ -1881,7 +2003,7 @@ html.dark .pmwc-main{color:#10201f}
 (function(){
 var TH=90*60*1000,KEY='pm_last_active',SK='pm_splash_done';
 var el=document.getElementById('pm-splash');if(!el)return;
-var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='ad0d805f86';
+var TPL=el.outerHTML,pane=!!window.__PM_PANE,last=0,seen=false,force=false,updated=false,BUILD='bc78e84fa8';
 try{last=+localStorage.getItem(KEY)||0;seen=!!sessionStorage.getItem(SK);
 force=localStorage.getItem('pm_splash_force')==='1';localStorage.removeItem('pm_splash_force');
 var pb=localStorage.getItem('pm_build_seen');updated=!!pb&&pb!==BUILD;localStorage.setItem('pm_build_seen',BUILD);}catch(e){}
@@ -2942,10 +3064,7 @@ window.addEventListener('pagehide',stamp);
                         </div>
                     </div>
                     </div>
-                    <button onclick="exportToPDF()" id="pdf-export-btn" class="hidden items-center space-x-1.5 px-3 py-1.5 bg-slate-100 hover:bg-blue-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 hover:text-blue-600 dark:hover:text-cyan-300 rounded-lg text-[11px] font-black transition-all border border-slate-200 dark:border-slate-700" title="PDFとして保存・印刷">
-                            <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                            <span>PDF</span>
-                        </button>
+                    
                     </div>
 
                     <div class="flex-1 p-5 sm:p-6 overflow-y-auto bg-slate-50/20 dark:bg-slate-900/10 min-h-[380px] flex flex-col scroll-smooth animate-fade-in" id="notebook-display-area">
@@ -8895,7 +9014,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                 if (!lessons[s.lessonLabel]) lessons[s.lessonLabel] = [];
                 lessons[s.lessonLabel].push(s);
             });
-            grid.innerHTML = Object.keys(lessons).map(lk => `
+            grid.innerHTML = Object.keys(lessons).sort(pmLessonDesc).map(lk => `
                 <div class="col-span-full mt-1">
                     <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 px-1">${lk}</p>
                     <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -11941,7 +12060,7 @@ const dk = isDocked(d);
                              "1. transcription/transcriptionAnalysis: 各英文について①日本語での内容要約 ②文法・構文の解説 ③文の構造（SVOC等の文型・どの語がどの働きをしているか） ④文中で使われている重要表現・イディオムとその意味（英文そのものの転記は最小限にとどめ、解説を中心にすること）。\n" +
                              "2. putIntoJapaneseAnswers: 丸数字付き英文の自然な日本語訳と訳出ポイント、および和訳の際に間違えやすいポイント（直訳と意訳の違いなど）（英文の転記は番号と冒頭数語程度にとどめること）。\n" +
                              "3. vocabulary: 重要語彙の語義、プリント本文とは全く異なる独自の学習用例文、同義語・反意語、派生語（名詞形・動詞形・形容詞形など）、発音やアクセントで注意すべき点、大学入試での頻出度の目安。\n" +
-                             "4. questions: Questions欄の模範解答(英語)・日本語訳・本文根拠を含む解説、および理解度を確認できる類題を1問。\n" +
+                             "4. questions: Questions欄の設問ごとに、必ず本文から答えの根拠となる1文（または語句）を抜き出し、それを加工して模範解答(英語)を作ること。加工とは、設問の主語に合わせて名詞を代名詞(he/she/it/they など)に置き換える、設問の時制に合わせて動詞を過去形・現在形などに変える、不要な部分を削って完全な英文にする、などである。answerにはその模範解答、answerJapaneseにはその日本語訳を入れる。explanationは「【本文の該当箇所】抜き出した英文 → 【加工】代名詞化・時制変更などの具体的な変更点とその理由」の形で書く。さらに理解度を確認できる類題を1問付ける。\n" +
                              "5. lessonTitle: Lesson/Unit番号など。";
             
             let responseSchema = {
@@ -12107,7 +12226,7 @@ const dk = isDocked(d);
                 if (errMsg === "RECITATION_RETRY" && activeTabIndex === targetModeIndex) {
                     showToast("フィルター検知。別の解析方法で再試行中...");
                     try {
-                        const parts2 = [{ text: "この英語学習プリントの内容を日本語で解説してください。英文を直接転記せず、各文の内容説明・文法解説・構文解説・重要単語のみをJSON形式で出力してください。フォーマット: {transcription:'',transcriptionAnalysis:[{english:'',japanese:'',grammarExplanation:'',sentenceStructure:'',keyExpressions:''}],putIntoJapaneseAnswers:[{num:'',english:'',japanese:'',translationPoint:'',commonMistake:''}],vocabulary:[{word:'',meaning:'',usage:'',synonymsAntonyms:'',derivatives:'',pronunciation:'',examFrequency:''}],questions:[{question:'',questionJapanese:'',answer:'',answerJapanese:'',explanation:'',similarQuestion:''}],lessonTitle:''}" }];
+                        const parts2 = [{ text: "この英語学習プリントの内容を日本語で解説してください。英文を直接転記せず、各文の内容説明・文法解説・構文解説・重要単語のみをJSON形式で出力してください。フォーマット: {transcription:'',transcriptionAnalysis:[{english:'',japanese:'',grammarExplanation:'',sentenceStructure:'',keyExpressions:''}],putIntoJapaneseAnswers:[{num:'',english:'',japanese:'',translationPoint:'',commonMistake:''}],vocabulary:[{word:'',meaning:'',usage:'',synonymsAntonyms:'',derivatives:'',pronunciation:'',examFrequency:''}],questions:[{question:'',questionJapanese:'',answer:'',answerJapanese:'',explanation:'',similarQuestion:''}],lessonTitle:''}。questionsは、設問ごとに本文から根拠の1文を抜き出し、主語に合わせて代名詞に置き換えたり時制を過去形などに変えたりして模範解答を作り、explanationに「【本文の該当箇所】→【加工】」の形で示すこと。" }];
                         if (currentUploadedImage && currentUploadedImage.base64) {
                             parts2.push({ inlineData: { mimeType: currentUploadedImage.mimeType, data: currentUploadedImage.base64 } });
                         }
@@ -15677,7 +15796,7 @@ slogFillTimer();
                     <div class="py-5 border-b border-slate-100 dark:border-slate-800/60 last:border-0 space-y-4 select-text animate-fade-in">
 ${pmReportPairHtml('eikomi', 'transcriptionAnalysis.' + li, data, [['text', '本文', '本文がおかしい'], ['translation', '訳', '訳・解説がおかしい']])}
                         <p class="text-base sm:text-lg font-black text-blue-600 dark:text-cyan-400 leading-relaxed tracking-wide">
-                            ${formatSentenceBreaks(line.english, { comma: true })}
+                            ${formatSentenceBreaks(line.english)}
                         </p>
                         <p class="text-xs sm:text-sm font-extrabold text-slate-700 dark:text-slate-300 leading-relaxed tracking-wide bg-slate-50 dark:bg-slate-900/40 px-3 py-2 rounded-xl border-l-4 border-blue-400 dark:border-cyan-500">
                             <strong>[日本語訳]:</strong> ${formatSentenceBreaks(line.japanese)}
@@ -15722,7 +15841,7 @@ ${pmReportPairHtml('eikomi', 'transcriptionAnalysis.' + li, data, [['text', '本
 ${pmReportButtonHtml('eikomi', 'putIntoJapaneseAnswers.' + idx, data)}
                             <div class="flex items-start space-x-3 animate-fade-in">
                                 <span class="px-3.5 py-1 rounded-xl bg-blue-100 text-blue-600 dark:bg-slate-800 dark:text-cyan-400 text-sm font-black shrink-0">${escapeHtml(parsedNum)}</span>
-                                <p class="text-base font-black text-blue-500 dark:text-cyan-400 leading-relaxed tracking-wide pt-0.5">${formatSentenceBreaks(item.english, { comma: true })}</p>
+                                <p class="text-base font-black text-blue-500 dark:text-cyan-400 leading-relaxed tracking-wide pt-0.5">${formatSentenceBreaks(item.english)}</p>
                             </div>
                             <div class="bg-pink-50/50 dark:bg-slate-900/40 p-4 rounded-2xl border border-pink-100 dark:border-slate-800 space-y-2.5 text-slate-700 dark:text-slate-300">
                                 <p class="text-sm font-extrabold text-slate-800 dark:text-slate-100 leading-relaxed tracking-wide">
@@ -15821,14 +15940,14 @@ ${pmReportButtonHtml('eikomi', 'questions.' + qi, data)}
                         <div class="flex items-start space-x-3 animate-fade-in">
                             <span class="px-3 py-1 rounded-xl bg-blue-100 text-blue-600 dark:bg-slate-800 dark:text-cyan-400 text-xs font-black shrink-0 mt-0.5">Q</span>
                             <div>
-                                <p class="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 leading-relaxed tracking-wide">${formatSentenceBreaks(q.question, { comma: true })}</p>
+                                <p class="text-sm sm:text-base font-black text-slate-900 dark:text-slate-100 leading-relaxed tracking-wide">${formatSentenceBreaks(q.question)}</p>
                                 <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1 leading-relaxed">${formatSentenceBreaks(q.questionJapanese || '')}</p>
                             </div>
                         </div>
                         <div class="bg-slate-50 dark:bg-[#090d16]/50 p-5 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3.5">
                             <div class="flex items-start space-x-2 leading-relaxed tracking-wide text-sm font-black text-emerald-600 dark:text-emerald-400">
                                 <i data-lucide="check" class="w-5 h-5 text-emerald-500 shrink-0 mt-0.5"></i>
-                                <span><strong>A (Answer):</strong> ${formatSentenceBreaks(q.answer, { comma: true })}</span>
+                                <span><strong>A (Answer):</strong> ${formatSentenceBreaks(q.answer)}</span>
                             </div>
                             <div class="text-xs font-bold text-slate-600 dark:text-slate-300 pl-7 leading-relaxed">
                                 <strong>[日本語訳]:</strong> ${formatSentenceBreaks(q.answerJapanese)}
@@ -18186,6 +18305,12 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             }
             return t || '(無題)';
         }
+        // セクション選択のレッスンは、新しいほうを上に（2 → 1）。「その他」は最後
+        function pmLessonDesc(a, b) {
+            if (a === 'その他') return 1;
+            if (b === 'その他') return -1;
+            return String(b).localeCompare(String(a), 'ja', { numeric: true });
+        }
         function ronriGroupByLesson(sections) {
             const map = new Map();
             sections.forEach((sec, idx) => {
@@ -18214,7 +18339,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 return;
             }
             empty.classList.add('hidden');
-            grid.innerHTML = ronriGroupByLesson(sections).map((g, gi) => `
+            grid.innerHTML = ronriGroupByLesson(sections).slice().sort((a, b) => pmLessonDesc(a.lesson, b.lesson)).map((g, gi) => `
                 <div class="col-span-full flex items-center gap-2 px-1 ${gi === 0 ? '' : 'mt-2'}">
                     <span class="text-xs font-bold text-slate-500 dark:text-slate-400">${escapeHtml(g.lesson)}</span>
                     <span class="text-[10px] font-semibold text-slate-400">${g.items.length}セクション</span>
@@ -23757,7 +23882,7 @@ async function devUsageLoadTrend(selected) {
             "1. transcription/transcriptionAnalysis: 各英文について①日本語での内容要約 ②文法・構文の解説 ③文の構造（SVOC等の文型・どの語がどの働きをしているか） ④文中で使われている重要表現・イディオムとその意味（英文そのものの転記は最小限にとどめ、解説を中心にすること）。\n" +
             "2. putIntoJapaneseAnswers: 丸数字付き英文の自然な日本語訳と訳出ポイント、および和訳の際に間違えやすいポイント（直訳と意訳の違いなど）（英文の転記は番号と冒頭数語程度にとどめること）。\n" +
             "3. vocabulary: 重要語彙の語義、プリント本文とは全く異なる独自の学習用例文、同義語・反意語、派生語（名詞形・動詞形・形容詞形など）、発音やアクセントで注意すべき点、大学入試での頻出度の目安。\n" +
-            "4. questions: Questions欄の模範解答(英語)・日本語訳・本文根拠を含む解説、および理解度を確認できる類題を1問。\n" +
+            "4. questions: Questions欄の設問ごとに、必ず本文から答えの根拠となる1文（または語句）を抜き出し、それを加工して模範解答(英語)を作ること。加工とは、設問の主語に合わせて名詞を代名詞(he/she/it/they など)に置き換える、設問の時制に合わせて動詞を過去形・現在形などに変える、不要な部分を削って完全な英文にする、などである。answerにはその模範解答、answerJapaneseにはその日本語訳を入れる。explanationは「【本文の該当箇所】抜き出した英文 → 【加工】代名詞化・時制変更などの具体的な変更点とその理由」の形で書く。さらに理解度を確認できる類題を1問付ける。\n" +
             "5. lessonTitle: Lesson/Unit番号など。";
         const CMS_SECTION_ANALYSIS_SCHEMA = {
             type: "OBJECT",
@@ -29605,10 +29730,169 @@ html.dark .tp-paste summary { color:#9cc0cf; }
         label.insertAdjacentElement('afterend', b);
         if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
     }
-    function init() { addCamera('image-input', 'upload-placeholder'); addCamera('rh-photo-input', 'rh-photo-upload-area'); addCamera('kobun-photo-input', 'kobun-photo-upload-area'); addEssayCamera(); }
+    // 英コホーム・論表ホームを開いたときは、いつも先頭の位置から（スクロールを固定するため）
+    function watchHome() {
+        ['english-entry-selector', 'ronri-entry-selector'].forEach(function (id) {
+            var el = document.getElementById(id); if (!el || el.__pmWatch) return; el.__pmWatch = true;
+            new MutationObserver(function () { if (!el.classList.contains('hidden')) window.scrollTo(0, 0); }).observe(el, { attributes: true, attributeFilter: ['class'] });
+        });
+    }
+    function init() { addCamera('image-input', 'upload-placeholder'); addCamera('rh-photo-input', 'rh-photo-upload-area'); addCamera('kobun-photo-input', 'kobun-photo-upload-area'); addEssayCamera(); watchHome(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
 
+<script id="pm-result3">
+(function(){
+var SEC=[['section-transcription','①','本文・対訳','本文'],['section-put-into','②','和訳','和訳'],['section-vocabulary','③','単語','単語'],['section-quiz-box','④','単語テスト','テスト'],['section-questions','⑤','設問','設問']];
+var KEY='pm_rs_view',view='tab',cur=null;
+try{var v=localStorage.getItem(KEY);if(v==='flow'||v==='tab')view=v}catch(e){}
+function C(){return document.getElementById('scan-result-container')}
+function mk(label,els){if(!els.length)return null;var d=document.createElement('details');d.className='pm-ex';var s=document.createElement('summary');s.textContent=label;var inn=document.createElement('div');inn.className='pm-ex-in';d.appendChild(s);d.appendChild(inn);els[0].parentNode.insertBefore(d,els[0]);els.forEach(function(e){inn.appendChild(e)});return d}
+function kids(p,fn){return Array.prototype.slice.call(p.children).filter(fn)}
+function splitSentences(c){
+ c.querySelectorAll('#body-section-transcription>div').forEach(function(it){
+  var en=it.querySelector('p[class~="text-blue-600"]'),jp=it.querySelector('p[class~="border-l-4"]');
+  if(!en||!jp)return;
+  var es=en.innerHTML.split(/<br\s*\/?>/i).map(function(x){return x.trim()}).filter(Boolean);
+  var m=jp.innerHTML.match(/^([\s\S]*?<\/strong>)([\s\S]*)$/);if(!m)return;
+  var js=m[2].split(/<br\s*\/?>/i).map(function(x){return x.trim()}).filter(Boolean);
+  if(es.length<2||es.length!==js.length)return;
+  for(var k=0;k<es.length-1;k++){
+   var d=document.createElement('div');d.className=it.className;
+   var e2=en.cloneNode(false);e2.innerHTML=es[k];var j2=jp.cloneNode(false);j2.innerHTML=m[1]+' '+js[k];
+   d.appendChild(e2);d.appendChild(j2);it.parentNode.insertBefore(d,it);
+  }
+  en.innerHTML=es[es.length-1];jp.innerHTML=m[1]+' '+js[js.length-1];
+ });
+}
+function fold(c){
+ splitSentences(c);
+ c.querySelectorAll('#body-section-transcription>div').forEach(function(it){mk('解説を見る',kids(it,function(e){return e.classList.contains('border-l-2')}))});
+ c.querySelectorAll('#body-section-put-into>div').forEach(function(it){var b=it.querySelector('[class~="bg-pink-50/50"]');if(b)mk('訳し方のポイントを見る',kids(b,function(e){return e.tagName==='DIV'}))});
+ c.querySelectorAll('#body-section-vocabulary>div').forEach(function(it){var g=it.querySelector('[class~="sm:grid-cols-3"]');if(g)mk('同義語・派生語・発音を見る',[g])});
+ c.querySelectorAll('#body-section-questions>div').forEach(function(it){var b=it.querySelector('[class~="rounded-2xl"]');if(b)mk('理由と類題を見る',kids(b,function(e){return /\bpt-4\b/.test(e.className)}))});
+ c.querySelectorAll('[id^="body-section-"]>div').forEach(function(it){it.querySelectorAll('.pm-report-row').forEach(function(r){it.appendChild(r)})});
+}
+function lab(s){var h=document.querySelector('#'+s[0]+' h4');var t=h&&h.textContent.replace(/\s+/g,' ').trim();return t||s[2]}
+function sections(c){return SEC.filter(function(s){return document.getElementById(s[0])&&document.getElementById(s[0]).parentNode===c})}
+function setView(v){view=v;try{localStorage.setItem(KEY,v)}catch(e){}apply()}
+function apply(){
+ var c=C();if(!c||!c.classList.contains('pm-rs'))return;
+ c.classList.toggle('pm-rs-tabs',view==='tab');
+ var secs=sections(c);if(!secs.length)return;
+ if(!cur||!secs.some(function(s){return s[0]===cur}))cur=secs[0][0];
+ secs.forEach(function(s){document.getElementById(s[0]).classList.toggle('pm-rs-on',s[0]===cur)});
+ mark();scheduleRail();
+ var h=document.getElementById('pm-rs-head');if(h)h.querySelectorAll('.pm-seg button').forEach(function(b){b.classList.toggle('on',b.dataset.v===view)});
+}
+function mark(){var n=document.getElementById('pm-rs-nav');if(n)n.querySelectorAll('button').forEach(function(b){b.classList.toggle('on',b.dataset.t===cur)})}
+var railItems=[],railTimer=0;
+function words(t,n){t=(t||'').replace(/\s+/g,' ').trim();var w=t.split(' ');return w.length>n?w.slice(0,n).join(' ')+'…':t}
+function labelOf(sec,el){
+ var q=function(s){var x=el.querySelector(s);return x?x.textContent:''};
+ if(sec==='section-transcription')return words(q('p[class~="text-blue-600"]'),6);
+ if(sec==='section-put-into')return words(q('span[class~="shrink-0"]')+' '+q('p[class~="text-blue-500"]'),6);
+ if(sec==='section-vocabulary')return q('span[class~="border-b-2"]');
+ if(sec==='section-questions')return words(q('p[class~="text-slate-900"]'),7);
+ return words(el.textContent,6);
+}
+function buildRail(){
+ Array.prototype.forEach.call(document.querySelectorAll('#pm-rs-rail'),function(o){o.remove()});railItems=[];
+ var c=C();if(!c||!c.classList.contains('pm-rs')||!cur)return;
+ var body=document.getElementById('body-'+cur);if(!body)return;
+ var els=Array.prototype.slice.call(body.children).filter(function(e){return e.tagName==='DIV'&&e.offsetHeight>0});
+ if(els.length<2)return;
+ var top0=els[0].getBoundingClientRect().top,last=els[els.length-1].getBoundingClientRect(),span=Math.max(1,last.bottom-top0);
+ var rail=document.createElement('div');rail.id='pm-rs-rail';rail.setAttribute('aria-label','文ジャンプ');
+ var h='<div class="trk"></div>';
+ els.forEach(function(e,i){var f=(e.getBoundingClientRect().top-top0)/span;railItems.push({el:e,label:(i+1)+'. '+labelOf(cur,e),f:f});h+='<i class="tk" style="top:'+(4+f*92).toFixed(2)+'%"></i>'});
+ h+='<div class="tip"></div>';rail.innerHTML=h;document.body.appendChild(rail);
+ var tip=rail.querySelector('.tip'),tks=rail.querySelectorAll('.tk');
+ function near(y,show){
+  var best=0,bd=1e9;
+  for(var i=0;i<tks.length;i++){var r=tks[i].getBoundingClientRect();var d=Math.abs(r.top+r.height/2-y);if(d<bd){bd=d;best=i}}
+  if(show){var r=tks[best].getBoundingClientRect(),rr=rail.getBoundingClientRect();tip.textContent=railItems[best].label;tip.style.top=Math.max(0,Math.min(rr.height-44,r.top-rr.top-14))+'px';tip.classList.add('show')}
+  return railItems[best];
+ }
+ rail.addEventListener('pointerdown',function(e){try{rail.setPointerCapture(e.pointerId)}catch(_){}near(e.clientY,true)});
+ rail.addEventListener('pointermove',function(e){near(e.clientY,true)});
+ rail.addEventListener('pointerup',function(e){var it=near(e.clientY,false);if(it)it.el.scrollIntoView({behavior:'smooth',block:'start'});if(e.pointerType!=='mouse')setTimeout(function(){tip.classList.remove('show')},500)});
+ rail.addEventListener('pointerleave',function(){tip.classList.remove('show')});
+ rail.addEventListener('pointercancel',function(){tip.classList.remove('show')});
+ place();spy();
+}
+function scheduleRail(){clearTimeout(railTimer);railTimer=setTimeout(buildRail,80)}
+document.addEventListener('toggle',scheduleRail,true);
+window.addEventListener('resize',scheduleRail);
+function go(id){
+ var el=document.getElementById(id);if(!el)return;cur=id;apply();
+ var c=C();
+ setTimeout(function(){
+  if(view==='tab'){var t=c;var off=0;try{t.scrollIntoView({block:'start',behavior:'auto'})}catch(e){}}
+  else el.scrollIntoView({behavior:'smooth',block:'start'});
+ },30);
+}
+function build(c){
+ var secs=sections(c);if(!secs.length)return;
+ c.classList.add('pm-rs');
+ var head=document.createElement('div');head.id='pm-rs-head';
+ head.innerHTML='<div class="pm-seg" role="group" aria-label="表示方法"><button type="button" data-v="tab">タブ表示</button><button type="button" data-v="flow">ひと続き</button></div><button type="button" id="pm-rs-all">解説をすべて開く</button>';
+ var nav=document.createElement('nav');nav.id='pm-rs-nav';nav.setAttribute('aria-label','目次');
+ nav.innerHTML=secs.map(function(s){return '<button type="button" data-t="'+s[0]+'"><i>'+s[1]+'</i><span class="pm-lb">'+s[3]+'</span></button>'}).join('');
+ c.insertBefore(head,c.firstChild);Array.prototype.forEach.call(document.querySelectorAll('#pm-rs-nav,#pm-rs-rail'),function(o){o.remove()});document.body.appendChild(nav);
+ nav.querySelectorAll('button').forEach(function(b){var w=window.matchMedia('(min-width:1024px)');var l=b.querySelector('.pm-lb');var s=secs.filter(function(x){return x[0]===b.dataset.t})[0];b.dataset.full=lab(s);b.dataset.short=lab(s)});
+ nav.addEventListener('click',function(e){var b=e.target.closest('button');if(b)go(b.dataset.t)});
+ head.addEventListener('click',function(e){
+  var b=e.target.closest('button');if(!b)return;
+  if(b.dataset.v)setView(b.dataset.v);
+  else if(b.id==='pm-rs-all'){var ds=c.querySelectorAll('details.pm-ex');var open=!(b.dataset.open==='1');ds.forEach(function(d){d.open=open});b.dataset.open=open?'1':'0';b.textContent=open?'解説をすべて閉じる':'解説をすべて開く'}
+ });
+ var mq=window.matchMedia('(min-width:1024px)');
+ function labels(){nav.querySelectorAll('button').forEach(function(b){b.querySelector('.pm-lb').textContent=mq.matches?b.dataset.full:b.dataset.short})}
+ labels();if(mq.addEventListener)mq.addEventListener('change',labels);
+ cur=secs[0][0];apply();place();
+}
+function hdrBottom(){var h=document.getElementById('sticky-header');if(!h)return 0;var s=getComputedStyle(h).position;return(s==='fixed'||s==='sticky')?Math.max(0,h.getBoundingClientRect().bottom):0}
+function place(){
+ var n=document.getElementById('pm-rs-nav'),rl=document.getElementById('pm-rs-rail'),c=C();
+ var show=!!(c&&c.classList.contains('pm-rs')&&c.offsetParent!==null&&!document.documentElement.classList.contains('pm-modal-open'));
+ var r=show?c.getBoundingClientRect():null;
+ if(show&&(r.height<40||r.bottom<80||r.top>innerHeight-80))show=false;
+ var desk=window.matchMedia('(min-width:1024px)').matches;
+ if(n){n.style.display=show?'':'none';if(show&&desk){n.style.left=Math.round(r.left)+'px';n.style.top=Math.round(Math.max(r.top,hdrBottom()+12))+'px'}else if(show){n.style.left='';n.style.top=''}}
+ if(rl){rl.style.display=show?'':'none';if(show){
+  var tab=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--bottom-tab-h'))||0;
+  rl.style.top=Math.max(hdrBottom()+64,desk?90:100)+'px';
+  rl.style.bottom=(desk?28:(tab+(n?n.offsetHeight:56)+14))+'px';
+ }}
+}
+var raf=0;
+function spy(){
+ if(raf)return;
+ raf=requestAnimationFrame(function(){raf=0;
+  var c=C();if(!c||!c.classList.contains('pm-rs'))return;
+  var st=parseFloat(getComputedStyle(c).getPropertyValue('--sticky-top'))||0;
+  var d=document.getElementById('notebook-display-area');
+  var inner=d&&getComputedStyle(d).overflowY!=='visible'&&d.scrollHeight>d.clientHeight+2;
+  var lim=(inner?d.getBoundingClientRect().top:st)+100;
+  if(view==='flow'){var pick=null;sections(c).forEach(function(s){if(document.getElementById(s[0]).getBoundingClientRect().top<=lim)pick=s[0]});
+   if(pick&&pick!==cur){cur=pick;mark();scheduleRail()}}
+  var tks=document.querySelectorAll('#pm-rs-rail .tk');if(tks.length&&railItems.length===tks.length){var a=0;railItems.forEach(function(it,i){if(it.el.getBoundingClientRect().top<=lim+24)a=i});tks.forEach(function(t,i){t.classList.toggle('on',i===a)})}
+ });
+}
+document.addEventListener('scroll',function(){place();spy()},{capture:true,passive:true});window.addEventListener('resize',place);setInterval(place,400);
+function hook(){
+ if(typeof renderAnalysisResult!=='function'){setTimeout(hook,300);return}
+ var orig=renderAnalysisResult;
+ renderAnalysisResult=function(){
+  var r=orig.apply(this,arguments);
+  try{var c=C();if(c&&c.querySelector('[id^="section-"]')){c.classList.remove('pm-rs');fold(c);build(c)}}catch(e){console.error('pm-rs',e)}
+  return r;
+ };
+}
+hook();
+})();
+</script>
 </body>
 </html>
