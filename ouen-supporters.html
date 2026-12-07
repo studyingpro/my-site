@@ -187,6 +187,7 @@ const yen = (n) => '¥' + (Number(n) || 0).toLocaleString('ja-JP');
 const toast = (m) => { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove('show'), 2600); };
 const paras = (text) => String(text || '').split(/\n{2,}/).map(p => h('p', { text: p.trim() })).filter(p => p.textContent);
 const safeUrl = (u) => /^https?:\/\//i.test(String(u || '')) ? u : null;
+const fdatetime = (ts) => { try { const d = ts.toDate(), z = (n) => String(n).padStart(2, '0'); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate() + ' ' + z(d.getHours()) + ':' + z(d.getMinutes()); } catch (e) { return ''; } };
 const fdate = (ts) => { try { const d = ts.toDate(); return d.getFullYear() + '/' + (d.getMonth() + 1) + '/' + d.getDate(); } catch (e) { return ''; } };
 const msgOf = (e) => e && e.code === 'permission-denied' ? 'この操作は許可されていません。' : '通信に失敗しました。少し待ってからもう一度試してください。';
 const hexEmpty = (t) => h('div', { class: 'empty' }, h('div', { class: 'hex' }), h('p', { text: t }));
@@ -396,6 +397,7 @@ function pledgeCard(p) {
     h('div', { class: 'kv' },
       h('div', null, h('b', { text: '予定金額' }), h('span', { class: 'num', text: yen(p.amount) })),
       p.status === 'received' ? h('div', null, h('b', { text: '受取金額' }), h('span', { class: 'num', text: yen(p.receivedAmount) })) : null,
+      p.status === 'received' ? h('div', null, h('b', { text: '受け取り日時' }), p.receivedAt ? fdatetime(p.receivedAt) : '（記録なし）') : null,
       h('div', null, h('b', { text: '連絡先' }), (p.contactMethod || '') + '：' + (p.contactValue || '')),
       h('div', null, h('b', { text: '受け渡し希望' }), p.handoff || ''),
       h('div', null, h('b', { text: '一覧への掲載' }), p.listOk ? '希望する' : '希望しない'),
@@ -405,8 +407,8 @@ function pledgeCard(p) {
 async function drawAdminAgain() { const panel = document.querySelector('.panel'); if (panel) { panel.replaceChildren(); await drawAdmin(panel); } }
 const cell = (v) => String(v ?? '').replace(/[\t\r\n]+/g, ' ');
 function tsv() {
-  const head = ['申込日', '申込ID', 'ニックネーム', '予定金額', '連絡方法', '連絡先', '受け渡し希望', '一覧掲載', '状態', '受取金額', '協力者コード'];
-  const rows = pledges.map(p => [fdate(p.createdAt), p.id, p.nickname, p.amount, p.contactMethod, p.contactValue, p.handoff, p.listOk ? '希望する' : '希望しない', STL[p.status] || p.status, p.receivedAmount ?? '', p.codeId || '']);
+  const head = ['申込日', '申込ID', 'ニックネーム', '予定金額', '連絡方法', '連絡先', '受け渡し希望', '一覧掲載', '状態', '受取金額', '受け取り日時', '協力者コード'];
+  const rows = pledges.map(p => [fdate(p.createdAt), p.id, p.nickname, p.amount, p.contactMethod, p.contactValue, p.handoff, p.listOk ? '希望する' : '希望しない', STL[p.status] || p.status, p.receivedAmount ?? '', p.status === 'received' ? fdatetime(p.receivedAt) : '', p.codeId || '']);
   return [head, ...rows].map(r => r.map(cell).join('\t')).join('\n');
 }
 

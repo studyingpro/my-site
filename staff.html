@@ -314,6 +314,10 @@ body.fs .pgtitle,body.fs footer{display:none}
 .ap-btns{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.ap-btns.two{grid-template-columns:repeat(2,auto);justify-content:start}
 .ap-btns span{padding:9px 0;border-radius:12px;font-size:12px;font-weight:900;background:#f1f5f9;border:1px solid #e2e8f0;color:#475569}.ap-btns.two span{padding:9px 18px;border-radius:999px}
 .ap-btns span.on{background:#34436b;border-color:#34436b;color:#fff}
+.ap-u{text-decoration:underline;text-underline-offset:4px;font-weight:700}.ap-u.bad{color:#dc2626}
+.ap-fill{color:#059669;font-weight:900;border-bottom:2px solid #059669;padding:0 .2em}
+.ap-opts{display:grid;gap:6px}.ap-opt{border:1px solid #e2e8f0;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:700;background:#fff;color:#0f172a;line-height:1.6}.ap-opt.ok{background:#d1fae5;border-color:#059669;color:#065f46}
+.book .ap-blank{min-width:3.5em}
 .ap-sheet{background:#fff;border-radius:22px 22px 0 0;padding:16px 14px 20px;display:grid;gap:10px;border:1px solid #e2e8f0}
 .ap-pill{border:1px solid #cbd5e1;border-radius:999px;padding:5px 12px;font-size:12px;color:#475569}
 .ap-ja{font-size:15px;font-weight:900;margin:0 0 4px;line-height:1.7}
@@ -686,6 +690,110 @@ function appScramble(o) {
     h('div', { class: 'ap-bank' }, (q ? bank : dm).map(x => h('span', { class: 'ap-tk out', text: x }))),
     q ? h('div', { class: 'ap-btns two' }, h('span', { class: 'on', text: '確認する' }), h('span', { text: 'やり直す' })) : h('div', { class: 'ap-okmsg', text: '正解です' })));
 }
+/* ---------- スクランブル：9つの問題形式 ---------- */
+const CIRC = ['', '①', '②', '③', '④', '⑤', '⑥'];
+const SKINDS = [
+  ['sel', '1', 'かっこに入るものを選ぶ', '【やり方】 ① 完成した英文を打つ → ② 空欄にしたい部分をドラッグして「空欄にする」を押す → ③ まちがいの選択肢を②③④に入れる（①が正解です）'],
+  ['order', '2', '並べ替える（日本語訳つき）', '【やり方】 ① 日本語訳を打つ → ② 正しい語順の英文を打つ → ③ 不要な語が1つあるときだけ、その語を入れる'],
+  ['err', '3', 'まちがいを見つけて直す', '【やり方】 ① 英文を打つ → ② 教科書の下線の部分を1つずつドラッグして「下線を付ける」を押す → ③ まちがいの番号と、正しく直した形を入れる'],
+  ['fill', '4', 'かっこに入る英語を書く', '【やり方】 ① 日本語訳を打つ → ② 完成した英文を打つ → ③ 書かせる部分をドラッグして「空欄にする」を押す（答えは自動で入ります）'],
+  ['inner', '5', 'かっこの中を並べ替える', '【やり方】 ① 完成した英文を打つ → ② 並べ替えさせる部分をドラッグして「( ) で囲む」を押す（日本語訳はふつう不要です）'],
+  ['sel2', '6', 'かっこが2つ・組み合わせを選ぶ', '【やり方】 ① 完成した英文を打つ → ② 空欄にしたい部分を、1つ目・2つ目の順にドラッグして「空欄にする」を押す → ③ まちがいの組み合わせを②③④に入れる（①が正解です）'],
+  ['same', '7', '下線と同じ使い方を選ぶ', '【やり方】 ① 問題の英文を打ち、下線の語を選んで「下線を付ける」を押す → ② ①〜④の選択肢の英文を打ち、それぞれ下線を付ける → ③ 正解の番号を選ぶ'],
+  ['eq', '8', '同じ意味の文に書き換える', '【やり方】 ① 1つ目の英文を打つ → ② 2つ目の英文を完成した形で打つ → ③ 書かせる部分をドラッグして「空欄にする」を押す（空欄はいくつでもOK）'],
+  ['idiom', '9', '同じ意味の熟語を答える', '【やり方】 ① 日本語訳を打つ → ② 熟語まで入れた完成した英文を打つ → ③ 熟語をドラッグして「空欄にする」を押す → ④ 同じ意味の語（ヒント）を入れる']
+];
+const kindOf = (e) => (e && e.k) || 'order';
+const kindName = (k) => { const x = SKINDS.find(a => a[0] === k); return x ? x[1] + ' ' + x[2] : k; };
+const nBlank = (s) => (String(s).match(/\(\s*\)/g) || []).length;
+const nSeg = (s) => (String(s).match(/\[[^\[\]]+\]/g) || []).length;
+const badBr = (s) => /[\[\]]/.test(String(s).replace(/\[[^\[\]]+\]/g, ''));
+const normBlank = (s) => String(s).replace(/\(\s*\)/g, '( )');
+const splitAns = (a) => String(a || '').split('/').map(x => x.trim()).filter(Boolean);
+const fillBlanks = (text, arr) => { let i = 0; return String(text).replace(/\(\s*\)/g, () => arr[i++] || '( )'); };
+/* 問題を解いて完成した英文（フラッシュカードの英語面） */
+function scrFull(e) {
+  const k = kindOf(e), c = parseInt(e.c) || 0, ans = splitAns(e.a);
+  if (k === 'sel' || k === 'sel2') return fillBlanks(e.s, String((e.o || [])[c - 1] || '').split(' ─ '));
+  if (k === 'err') { let i = 0; return String(e.s).replace(/\[([^\[\]]+)\]/g, (_, w) => (++i === c ? e.fix : w)); }
+  if (k === 'fill' || k === 'idiom') return fillBlanks(e.s, ans);
+  if (k === 'inner') return String(e.s).replace(/\(([^()]+)\)/g, (_, w) => w.trim());
+  if (k === 'same') return String(e.s).replace(/\[([^\[\]]+)\]/g, '$1');
+  return e.s;
+}
+const scrOut = (e) => { const x = { n: e.n, k: kindOf(e), s: e.s, t: e.t || '', e: scrFull(e) }; ['o', 'c', 'fix', 's2', 'a', 'hint'].forEach(f => { if (e[f] != null && e[f] !== '') x[f] = e[f]; }); if (e.extra) x.x = e.extra; return x; };
+const SCR_KEYS = ['k', 's', 't', 'extra', 'o', 'c', 'fix', 's2', 'a', 'hint'];
+/* 本文の [ ] は下線、( ) は空欄として見せる */
+function richText(text, o) {
+  o = o || {}; text = String(text || '');
+  const out = [], re = /\[([^\[\]]+)\]|\(\s*\)/g; let last = 0, m, bi = 0, ui = 0;
+  while ((m = re.exec(text))) {
+    if (m.index > last) out.push(text.slice(last, m.index));
+    if (m[1] !== undefined) { ui++; out.push(h('span', { class: 'ap-u' + (o.bad === ui ? ' bad' : '') }, o.num ? CIRC[ui] : '', m[1])); }
+    else { const a = o.fill && o.fill[bi]; out.push(a ? h('span', { class: 'ap-fill', text: a }) : h('span', { class: 'ap-blank', text: '____' })); bi++; }
+    last = re.lastIndex;
+  }
+  if (last < text.length) out.push(text.slice(last)); return out;
+}
+/* アプリの出題画面に近い形で、プレビューを出す */
+function appScr(kind, d) {
+  if (kind === 'order') return appScramble({ s: d.s, t: d.t, x: d.x });
+  const q = pvSt.scr === 'q', c = parseInt(d.c) || 0, ans = splitAns(d.a), o = d.o || [], sub = (t) => h('p', { class: 'ap-sub b', text: t }), ja = () => d.t ? h('p', { class: 'ap-ja', text: d.t }) : null;
+  const opts = (list) => h('div', { class: 'ap-opts' }, list.map((x, i) => h('div', { class: 'ap-opt' + (!q && i + 1 === c ? ' ok' : '') }, h('b', { text: CIRC[i + 1] }), ' ', richText(x))));
+  const inputBox = (txt) => h('div', { class: 'ap-input' + (q ? '' : ' dis'), text: q ? '答えを入力' : txt });
+  const body = []; let okTxt = '正解です';
+  if (kind === 'sel' || kind === 'sel2') {
+    const fill = !q && c && o[c - 1] ? o[c - 1].split(' ─ ') : null;
+    body.push(sub(kind === 'sel2' ? '( ) に入る組み合わせを選びましょう' : '( ) に入るものを選びましょう'), ja(), h('p', { class: 'ap-sent' }, richText(d.s, { fill })), opts(o));
+  } else if (kind === 'err') {
+    const ns = nSeg(d.s);
+    body.push(sub('誤りのある部分を選んで、直しましょう'), ja(), h('p', { class: 'ap-sent' }, richText(d.s, { num: true, bad: q ? 0 : c })), h('div', { class: 'ap-btns' }, Array.from({ length: Math.max(ns, 2) }, (_, i) => h('span', { class: !q && i + 1 === c ? 'on' : '', text: CIRC[i + 1] }))), inputBox(d.fix || ''));
+    okTxt = '誤りは ' + (CIRC[c] || '') + '　正しくは ' + (d.fix || '');
+  } else if (kind === 'fill') {
+    body.push(sub('日本語に合うように、( ) に英語を入れましょう'), ja(), h('p', { class: 'ap-sent' }, richText(d.s, { fill: q ? null : ans })), inputBox(ans.join(' / ')));
+    okTxt = '答え：' + ans.join(' / ');
+  } else if (kind === 'inner') {
+    const gs = [...String(d.s || '').matchAll(/\(([^()]+)\)/g)], words = gs.flatMap(g => g[1].trim().split(/\s+/).filter(Boolean));
+    const shown = String(d.s || '').replace(/\(([^()]+)\)/g, (_, w) => q ? '( ＿＿＿ )' : '( ' + w.trim() + ' )');
+    body.push(sub('( ) の中の語を並べ替えましょう'), ja(), h('p', { class: 'ap-sent', text: shown }), q ? h('div', { class: 'ap-bank' }, seedShuffle(words, d.s || '').map(x => h('span', { class: 'ap-tk out', text: x }))) : null);
+  } else if (kind === 'same') {
+    body.push(sub('下線部と同じ用法のものを選びましょう'), ja(), h('p', { class: 'ap-sent' }, richText(d.s)), opts(o));
+  } else if (kind === 'eq') {
+    body.push(sub('ほぼ同じ意味になるように、( ) に入る語を入れましょう'), ja(), h('p', { class: 'ap-sent', text: d.s || '' }), h('p', { class: 'ap-sub', text: '＝' }), h('p', { class: 'ap-sent' }, richText(d.s2, { fill: q ? null : ans })), inputBox(ans.join(' / ')));
+    okTxt = '答え：' + ans.join(' / ');
+  } else if (kind === 'idiom') {
+    body.push(sub('( ) に入る、下の語と同じ意味の熟語を書きましょう'), ja(), h('p', { class: 'ap-sent' }, richText(d.s, { fill: q ? null : ans })), h('p', { class: 'ap-sub', text: '＝ ' + (d.hint || '（ヒント）') }), inputBox(ans.join(' / ')));
+    okTxt = '答え：' + ans.join(' / ');
+  }
+  return h('div', { class: 'ap' }, h('div', { class: 'ap-sheet' }, h('div', { class: 'ap-top' }, h('b', { text: 'スクランブル　1 / 10' }), h('span', { class: 'ap-pill', text: '閉じる' })), ...body.filter(Boolean),
+    q ? h('div', { class: 'ap-btns two' }, h('span', { class: 'on', text: '確認する' })) : h('div', { class: 'ap-okmsg', text: okTxt }),
+    q ? null : h('p', { class: 'ap-src', text: 'フラッシュカード：' + scrFull({ ...d, k: kind }) + (d.t ? '　／　' + d.t : '') })));
+}
+/* 確認画面・一覧用の表示 */
+function scrOptText(e) { return (e.o || []).map((x, i) => CIRC[i + 1] + ' ' + x).join('　'); }
+function scrAnsText(e) {
+  const k = kindOf(e), c = parseInt(e.c) || 0;
+  if (k === 'sel' || k === 'sel2' || k === 'same') return (CIRC[c] || '') + ' ' + ((e.o || [])[c - 1] || '');
+  if (k === 'err') return (CIRC[c] || '') + ' → ' + (e.fix || '');
+  if (k === 'fill' || k === 'eq') return e.a || '';
+  if (k === 'idiom') return (e.a || '') + '（＝' + (e.hint || '') + '）';
+  if (k === 'order') return e.extra ? 'ダミー語：' + e.extra : '';
+  return '';
+}
+function scrView(e, color) {
+  const k = kindOf(e);
+  if (k === 'order') return [bookCard(color, { full: e.s, t: e.t }), e.extra ? h('div', { class: 'mini', text: 'ダミー語：' + e.extra }) : null];
+  const ans = splitAns(e.a), cn = parseInt(e.c) || 0, fill = (k === 'fill' || k === 'idiom') ? ans : null, rows = [];
+  if (k === 'sel' || k === 'sel2' || k === 'same') rows.push(h('div', { class: 'ja' }, (e.o || []).map((x, i) => h('div', { style: i + 1 === cn ? 'color:var(--ok);font-weight:700' : '' }, CIRC[i + 1] + ' ', richText(x)))));
+  if (k === 'err') rows.push(h('div', { class: 'ja', text: '誤り：' + (CIRC[cn] || '') + '　正しくは：' + (e.fix || '') }));
+  if (k === 'fill' || k === 'eq' || k === 'idiom') rows.push(h('div', { class: 'ja', style: 'color:var(--ok);font-weight:700', text: '答え：' + (e.a || '') + (k === 'idiom' ? '　（ヒント＝' + (e.hint || '') + '）' : '') }));
+  return [h('div', { class: 'book', style: '--c:' + color },
+    h('div', { class: 'mini', style: 'font-weight:700;margin-bottom:4px', text: kindName(k) }),
+    h('div', { class: 'en' }, richText(e.s, { num: k === 'err', bad: k === 'err' ? cn : 0, fill })),
+    k === 'eq' ? h('div', { class: 'en', style: 'margin-top:8px' }, '＝ ', richText(e.s2, { fill: ans })) : null,
+    e.t ? h('div', { class: 'ja', text: e.t }) : null, ...rows)];
+}
+let scrK = 'order'; const scrKinds = {};   // scrK＝新しい番号で最初に開く形式 ／ scrKinds＝番号ごとに選んだ形式
 function pEntry(b) {
   const uid = myUid(), mySets = SET_KEYS.filter(k => rangeOf(me, k));
   if (!mySets.length) return b.append(empty('担当の範囲が、まだ決まっていません。開発者が割り振ると、入力できるようになります。'));
@@ -700,7 +808,8 @@ function pEntry(b) {
   const numIn = h('input', { type: 'number', class: 'sm', style: 'width:100px', min: String(r.a), max: String(r.b), value: String(cur.n), inputmode: 'numeric', 'aria-label': '番号', onchange: (e) => go(parseInt(e.target.value) || r.a) });
   const w = set.vocab ? (V[cur.book] || []).find(x => x.n === cur.n) : null;
   const err = h('div', { class: 'notice notice-err', hidden: true, role: 'alert' }), fail = (t) => { err.hidden = false; err.textContent = t; };
-  const fields = [], useDraft = !preview, dkey = 'pm_draft_' + uid + '_' + cur.book + '_' + cur.n; let doSubmit = () => {}, nbFn = () => 1, saveT;
+  const kind = cur.book === 'SCR' ? (scrKinds[cur.n] || (mine ? kindOf(mine) : scrK)) : '';
+  const fields = [], useDraft = !preview, dkey = 'pm_draft_' + uid + '_' + cur.book + '_' + cur.n + (kind ? '_' + kind : ''); let doSubmit = () => {}, nbFn = () => 1, saveT;
   const draft = (() => { if (!useDraft) return null; try { return JSON.parse(localStorage.getItem(dkey) || 'null'); } catch (e) { return null; } })();
   const saveDraft = () => { if (!useDraft) return; clearTimeout(saveT); saveT = setTimeout(() => { try { if (fields.some(f => f.tagName === 'INPUT' && f.value.trim())) localStorage.setItem(dkey, JSON.stringify({ nb: nbFn(), v: fields.map(f => f.value) })); else localStorage.removeItem(dkey); } catch (e) {} }, 400); };
   const toAscii = (v) => String(v).replace(/[！-～]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0)).replace(/\u3000/g, ' ').replace(/[’‘]/g, "'").replace(/[“”]/g, '"');
@@ -730,11 +839,74 @@ function pEntry(b) {
       const s2 = f.slice(0, i) + '____' + f.slice(i + av.length); if (s2.length < 5 || s2.length > 200) return fail('英文は5〜200文字にしてください');
       return { s: s2, t: tv, a: f.slice(i, i + av.length), hl: hv }; };
   } else if (cur.book === 'SCR') {
-    const sx = inp(mine ? mine.s : '', 'I have been studying English for three years.', 200, true), t = inp(mine ? mine.t : '', '私は3年間、英語を勉強している。'), ex = inp(mine ? mine.extra || '' : '', 'ダミー語（任意・スペース区切り）', 60, true);
-    const paint = () => { previewBox.replaceChildren(pvTabs('scr', ['出題画面', '答え合わせ後'], paint), appScramble({ s: sx.value, t: t.value, x: ex.value })); };
-    [sx, t, ex].forEach(x => x.addEventListener('input', paint)); paint();
-    form = [lab('英文（正しい語順・半角の英字だけ）', sx), lab('日本語訳', t), lab('ダミー語（任意・半角の英字だけ）', ex)];
-    collect = () => { const sv = sx.value.trim().replace(/\s+/g, ' '), tv = t.value.trim(), n = sv.split(' ').filter(Boolean).length; if (!/^[\x20-\x7E]+$/.test(sv) || !/^[\x20-\x7E]*$/.test(ex.value)) return fail('英文とダミー語は、半角の英字・数字・記号だけで入力してください'); if (n < 3 || n > 20) return fail('英文は3〜20語にしてください（いまは' + n + '語）'); if (!tv) return fail('日本語訳を入れてください'); return { s: sv, t: tv, extra: ex.value.trim() }; };
+    const K = kind, src = mine && kindOf(mine) === K ? mine : {}, tx = (v) => String(v || '').trim(), nz = (v) => tx(v).replace(/\s+/g, ' ');
+    const hintTx = (t) => h('div', { class: 'hint', text: t });
+    const fire = (el, ev) => el.dispatchEvent(new Event(ev || 'input'));
+    const selBox = (cnt, v) => { const s = h('select', { disabled: locked }, Array.from({ length: cnt }, (_, i) => h('option', { value: String(i + 1), text: CIRC[i + 1] }))); s.value = String(v || 1); fields.push(s); return s; };
+    let lastOpt = null;
+    const optRows = (list, parts, phs) => Array.from({ length: 4 }, (_, i) => { const vs = parts > 1 ? String((list || [])[i] || '').split(' ─ ') : [(list || [])[i] || '']; return Array.from({ length: parts }, (_, j) => { const x = inp(vs[j] || '', phs[j] || phs[0], 120, true); x.addEventListener('focus', () => { lastOpt = x; }); return x; }); });
+    const optBlock = (rows) => h('div', { class: 'stack' }, rows.map((ins, i) => h('div', { style: 'display:flex;gap:8px;align-items:center' }, h('span', { class: 'mini', style: 'min-width:1.6em', text: CIRC[i + 1] }), ins.map(x => h('div', { style: 'flex:1;min-width:0' }, x)))));
+    const getOpts = (rows) => { const out = []; let gap = false; for (let i = 0; i < rows.length; i++) { const p = rows[i].map(x => nz(x.value)); if (p.every(x => !x)) { gap = true; continue; } if (p.some(x => !x)) return { err: CIRC[i + 1] + 'の選択肢が、途中までしか入っていません' }; if (gap) return { err: '選択肢は、上から順に詰めて入れてください' }; out.push(p.join(' ─ ')); } return { list: out }; };
+    /* 文の中の「選んだ部分」を、ボタン1つで ( ) や [ ] にする */
+    const mark = (srcEl, label, fn, after) => h('button', { class: 'btn btn-ghost btn-sm pickbtn', type: 'button', disabled: locked, onmousedown: (e) => e.preventDefault(), onclick: () => {
+      const el = typeof srcEl === 'function' ? srcEl() : srcEl; if (!el) return toast('先に、入力欄をクリックしてください');
+      const a0 = el.selectionStart, b0 = el.selectionEnd; if (a0 == null || b0 <= a0) return toast('先に、文の中で対象の部分をドラッグして選んでください');
+      const part = el.value.slice(a0, b0); if (!part.trim()) return toast('空白ではなく、文字を選んでください');
+      el.value = el.value.slice(0, a0) + fn(part) + el.value.slice(b0); fire(el); el.focus(); if (after) after(part.trim().replace(/^[\s"'(]+|[\s"'.,!?;:)]+$/g, ''));
+    } }, label);
+    const BLANK = () => ' ( ) ', UL = (p) => '[' + p.trim() + ']', PAR = (p) => '( ' + p.trim() + ' )';
+    const addAns = (a) => (part) => { a.value = tx(a.value) ? tx(a.value) + ' / ' + part : part; fire(a); };
+    const kindSel = h('select', { 'aria-label': '問題の種類', disabled: locked, onchange: (ev) => { scrKinds[cur.n] = ev.target.value; scrK = ev.target.value; draw(); } }, SKINDS.map(([id, no, nm]) => h('option', { value: id, text: no + '　' + nm })));
+    kindSel.value = K;
+    let read = () => ({}); form = [lab('問題の種類', kindSel), h('div', { class: 'notice notice-info', style: 'font-size:13.5px', text: (SKINDS.find(x => x[0] === K) || [])[3] || '' })];
+    const add = (...x) => form.push(...x), tOpt = () => inp(src.t, '日本語訳（ある問題だけ。なければ空でOK）');
+    const chkS = (sv) => { if (sv.length < 5 || sv.length > 200) { fail('英文は5〜200文字にしてください'); return true; } return false; };
+    const needBlank = (n, parts) => fail('空欄 ( ) が' + n + '個です。空欄にしたい部分をドラッグして、「空欄にする」ボタンを押してください（' + parts + '個にします）');
+    if (K === 'order') {
+      const sx = inp(src.s, 'I have been studying English for three years.', 200, true), t = inp(src.t, '私は3年間、英語を勉強している。'), ex = inp(src.extra, '不要な語が1つあるときだけ（例：did）', 60, true);
+      read = () => ({ s: sx.value, t: t.value, x: ex.value });
+      add(lab('日本語訳', t), lab('英文（正しい語順で打つ）', sx), lab('不要な語（ある問題だけ）', ex));
+      collect = () => { const sv = nz(sx.value), tv = tx(t.value), n = sv.split(' ').filter(Boolean).length; if (!/^[\x20-\x7E]+$/.test(sv) || !/^[\x20-\x7E]*$/.test(ex.value)) return fail('英文と不要な語は、半角の英字・数字・記号だけで入力してください'); if (n < 3 || n > 20) return fail('英文は3〜20語にしてください（いまは' + n + '語）'); if (!tv) return fail('日本語訳を入れてください'); return { k: 'order', s: sv, t: tv, extra: ex.value.trim() }; };
+    } else if (K === 'sel' || K === 'sel2') {
+      const parts = K === 'sel2' ? 2 : 1, s = inp(src.s, parts === 2 ? 'I wish I had a car so that I could drive there.' : 'She has lived in Tokyo for ten years.', 200, true), t = tOpt(),
+        rows = optRows(src.o, parts, parts === 2 ? ['1つ目の空欄の候補', '2つ目の空欄の候補'] : ['選択肢']), cs = selBox(4, src.c);
+      read = () => ({ s: s.value, t: t.value, o: getOpts(rows).list || [], c: cs.value });
+      const btn = mark(s, parts === 2 ? '選んだ部分を空欄にする（1回目＝1つ目、2回目＝2つ目）' : '選んだ部分を空欄にする', BLANK, (part) => { const f = rows[0].find(x => !x.value); if (f) { f.value = part; fire(f); cs.value = '1'; fire(cs, 'change'); } });
+      add(lab('英文（完成した形で打つ）', s, btn, hintTx('空欄にした部分は、選択肢①（正解）に自動で入ります。')), lab('日本語訳（任意）', t), lab('選択肢（①が正解。②③④に、まちがいの選択肢を入れる）', optBlock(rows), hintTx(parts === 2 ? '1つの選択肢を、左右2つの欄に入れます。アプリでは「A ─ B」と表示されます。' : '')), lab('正解の番号', cs, hintTx('ふつうは①のままでOKです。')));
+      collect = () => { const sv = normBlank(nz(s.value)), nb = nBlank(sv); if (chkS(sv)) return; if (nb !== parts) return needBlank(nb, parts); const o = getOpts(rows); if (o.err) return fail(o.err); if (o.list.length < 2) return fail('選択肢を2つ以上入れてください（①が正解です）'); const c = parseInt(cs.value); if (c > o.list.length) return fail('正解の番号が、選択肢の数より大きくなっています'); return { k: K, s: sv, t: tx(t.value), o: o.list, c }; };
+    } else if (K === 'err') {
+      const s = inp(src.s, 'My sister have lived in Tokyo for three years.', 200, true), t = tOpt(), cs = selBox(5, src.c), fx = inp(src.fix, '直した形（例：has）', 60, true);
+      read = () => ({ s: s.value, t: t.value, c: cs.value, fix: fx.value });
+      add(lab('英文（教科書の下線の部分を、1つずつ選んで下線にする）', s, mark(s, '選んだ部分に下線を付ける', UL), hintTx('下線は2〜5か所。付けた順に①②③…になります。')), lab('日本語訳（任意）', t), lab('まちがいがある下線の番号', cs), lab('正しく直した形', fx, hintTx('下線の部分だけを、直した形で入れます。')));
+      collect = () => { const sv = nz(s.value), ns = nSeg(sv), c = parseInt(cs.value), f = nz(fx.value); if (chkS(sv)) return; if (badBr(sv)) return fail('[ ] の対応がおかしいです。下線を付け直してください'); if (ns < 2 || ns > 5) return fail('下線を2〜5か所付けてください（いまは' + ns + 'か所）'); if (c > ns) return fail('まちがいの番号が、下線の数（' + ns + '）より大きくなっています'); if (!f) return fail('正しく直した形を入れてください'); const seg = [...sv.matchAll(/\[([^\[\]]+)\]/g)].map(m => m[1].trim()); if (seg[c - 1].toLowerCase() === f.toLowerCase()) return fail('直した形が、元の形と同じです'); return { k: K, s: sv, t: tx(t.value), c, fix: f }; };
+    } else if (K === 'fill') {
+      const t = inp(src.t, '彼は3年間、東京に住んでいます。'), s = inp(src.s, 'He has lived in Tokyo for three years.', 200, true), a = inp(src.a, '答え（空欄にした部分が自動で入ります）', 120, true);
+      read = () => ({ s: s.value, t: t.value, a: a.value });
+      add(lab('日本語訳', t), lab('英文（完成した形で打つ）', s, mark(s, '選んだ部分を空欄にする', BLANK, addAns(a))), lab('答え', a, hintTx('空欄が2つ以上のときは、「 / 」で区切って、前から順に入ります。')));
+      collect = () => { const sv = normBlank(nz(s.value)), tv = tx(t.value), nb = nBlank(sv), ans = a.value.split('/').map(x => x.trim()); if (!tv) return fail('日本語訳を入れてください'); if (chkS(sv)) return; if (nb < 1) return needBlank(nb, '1個以上'); if (ans.length !== nb || ans.some(x => !x)) return fail('空欄が' + nb + '個なので、答えも' + nb + '個必要です（「 / 」で区切る）'); return { k: K, s: sv, t: tv, a: ans.join(' / ') }; };
+    } else if (K === 'inner') {
+      const s = inp(src.s, 'I wonder what time the party starts tomorrow.', 200, true), t = tOpt();
+      read = () => ({ s: s.value, t: t.value });
+      add(lab('英文（完成した形で打つ）', s, mark(s, '選んだ語を ( ) で囲む（並べ替える部分）', PAR), hintTx('囲んだ中の語が、アプリでバラバラになります。囲む場所は複数でもOKです。')), lab('日本語訳（ふつうは空でOK）', t));
+      collect = () => { const sv = nz(s.value), gs = [...sv.matchAll(/\(([^()]+)\)/g)]; if (chkS(sv)) return; if (nBlank(sv)) return fail('( ) の中が空です。並べ替える語を選んで、ボタンで囲んでください'); if (/[()]/.test(sv.replace(/\(([^()]+)\)/g, ''))) return fail('( ) の対応がおかしいです'); if (!gs.length) return fail('並べ替える部分を、ドラッグして選んで、ボタンで ( ) で囲んでください'); if (gs.some(g => g[1].trim().split(/\s+/).length < 2)) return fail('( ) の中には、2語以上入れてください'); return { k: K, s: sv, t: tx(t.value) }; };
+    } else if (K === 'same') {
+      const s = inp(src.s, 'I like the music of Beethoven.', 200, true), t = tOpt(), rows = optRows(src.o, 1, ['She likes to swim in the sea.']), cs = selBox(4, src.c);
+      read = () => ({ s: s.value, t: t.value, o: getOpts(rows).list || [], c: cs.value });
+      add(lab('問題の英文（下線の語を選んで、下線にする）', s, mark(s, '選んだ部分に下線を付ける', UL)), lab('日本語訳（任意）', t), lab('選択肢の英文（①〜④。それぞれ下線の語に下線を付ける）', optBlock(rows), mark(() => lastOpt, '選んだ部分に下線を付ける（クリックした選択肢）', UL)), lab('同じ用法の番号（正解）', cs));
+      collect = () => { const sv = nz(s.value); if (chkS(sv)) return; if (badBr(sv) || nSeg(sv) !== 1) return fail('問題の英文に、下線をちょうど1か所付けてください'); const o = getOpts(rows); if (o.err) return fail(o.err); if (o.list.length < 2) return fail('選択肢を2つ以上入れてください'); const bad = o.list.findIndex(x => badBr(x) || nSeg(x) !== 1); if (bad >= 0) return fail(CIRC[bad + 1] + 'の選択肢に、下線をちょうど1か所付けてください'); const c = parseInt(cs.value); if (c > o.list.length) return fail('正解の番号が、選択肢の数より大きくなっています'); return { k: K, s: sv, t: tx(t.value), o: o.list, c }; };
+    } else if (K === 'eq') {
+      const s = inp(src.s, 'He is too tired to walk.', 200, true), s2 = inp(src.s2, 'He is so tired that he cannot walk.', 200, true), a = inp(src.a, '答え（空欄にした部分が自動で入ります）', 120, true), t = tOpt();
+      read = () => ({ s: s.value, s2: s2.value, a: a.value, t: t.value });
+      add(lab('1つ目の英文（そのまま）', s), lab('＝ 2つ目の英文（完成した形で打つ）', s2, mark(s2, '選んだ部分を空欄にする', BLANK, addAns(a)), hintTx('空欄はいくつでもOKです。1つの空欄に、1語でも複数語でも入ります。')), lab('答え', a), lab('日本語訳（任意）', t));
+      collect = () => { const sv = nz(s.value), s2v = normBlank(nz(s2.value)), nb = nBlank(s2v), ans = a.value.split('/').map(x => x.trim()); if (chkS(sv) || chkS(s2v)) return; if (nBlank(sv)) return fail('1つ目の英文には、空欄 ( ) を入れないでください'); if (nb < 1) return needBlank(nb, '1個以上'); if (ans.length !== nb || ans.some(x => !x)) return fail('空欄が' + nb + '個なので、答えも' + nb + '個必要です（「 / 」で区切る）'); return { k: K, s: sv, s2: s2v, a: ans.join(' / '), t: tx(t.value) }; };
+    } else {   // idiom
+      const t = inp(src.t, '台風のため、会議を延期しなければならなかった。'), s = inp(src.s, 'I had to put off the meeting because of the typhoon.', 200, true), hn = inp(src.hint, '同じ意味の語（例：postpone）', 60, true), a = inp(src.a, '答えの熟語（空欄にした部分が自動で入ります）', 60, true);
+      read = () => ({ s: s.value, t: t.value, hint: hn.value, a: a.value });
+      add(lab('日本語訳', t), lab('英文（完成した形で打つ）', s, mark(s, '選んだ熟語を空欄にする', BLANK, addAns(a))), lab('同じ意味の語（問題の最後に出すヒント）', hn), lab('答えの熟語', a));
+      collect = () => { const sv = normBlank(nz(s.value)), tv = tx(t.value), hv = nz(hn.value), av = nz(a.value); if (chkS(sv)) return; if (!tv) return fail('日本語訳を入れてください'); if (nBlank(sv) !== 1) return needBlank(nBlank(sv), 1); if (!hv) return fail('同じ意味の語（ヒント）を入れてください'); if (!av) return fail('答えの熟語を入れてください'); return { k: K, s: sv, t: tv, hint: hv, a: av }; };
+    }
+    const paint = () => { previewBox.replaceChildren(pvTabs('scr', ['出題画面', '答え合わせ後'], paint), appScr(K, read())); };
+    fields.forEach(f => { f.addEventListener('input', paint); f.addEventListener('change', paint); }); paint();
   } else {   // 古文単語：1語に、意味ごとの例文を最大3つ
     const blocks = []; nbFn = () => blocks.length; let init = mine ? [{ m: mine.m || 0, s: mine.s, a: mine.a, t: mine.t, hl: mine.hl, src: mine.src }].concat(mine.more || []) : [{}];
     if (draft && draft.nb > init.length) init = init.concat(Array(Math.min(3, draft.nb) - init.length).fill({}));
@@ -758,10 +930,10 @@ function pEntry(b) {
   }
   const btn = h('button', { class: 'btn btn-primary', type: 'button', disabled: locked, style: 'background:' + color }, '入力して次へ（承認待ちになります）');
   const submit = async () => {
-    if (noWrite()) return; err.hidden = true; const d = collect(); if (!d) return; btn.disabled = true;
+    if (noWrite()) return; err.hidden = true; const d = collect(); if (!d) return; if (kind) scrK = kind; btn.disabled = true;
     try {
       const id = eid(cur.book, cur.n);
-      if (mine) { const upd = { ...d, state: 'pending', updatedAt: F.serverTimestamp() }; if (cur.book !== 'KOBUN') { delete upd.src; delete upd.m; delete upd.more; } await F.setDoc(F.doc(db, 'staff_entries', id), upd, { merge: true }); Object.assign(S.entries[id], d, { state: 'pending' }); }
+      if (mine) { const upd = { ...d, state: 'pending', updatedAt: F.serverTimestamp() }; if (cur.book !== 'KOBUN') { delete upd.src; delete upd.m; delete upd.more; } if (cur.book === 'SCR') SCR_KEYS.forEach(k => { const v = d[k]; if (v == null || v === '' || (Array.isArray(v) && !v.length)) { upd[k] = F.deleteField(); delete S.entries[id][k]; } }); await F.setDoc(F.doc(db, 'staff_entries', id), upd, { merge: true }); Object.assign(S.entries[id], d, { state: 'pending' }); }
       else { const base = { uid, book: cur.book, n: cur.n, ...d }; Object.keys(base).forEach(k => { if (base[k] === '' || base[k] == null || (Array.isArray(base[k]) && !base[k].length)) delete base[k]; }); base.state = 'pending'; base.createdAt = F.serverTimestamp(); await F.setDoc(F.doc(db, 'staff_entries', id), base); S.entries[id] = { id, ...base, _t: today() }; }
       clearTimeout(saveT); try { localStorage.removeItem(dkey); } catch (e) {} await flush(); toast('入力しました。開発者が確認すると、アプリに反映されます');
       const nx = nextEmpty(cur.n + 1); if (nx) cur.n = nx; draw();
@@ -792,7 +964,7 @@ function pPay(b) {
   const po = S.payouts.find(p => p.uid === me.id);
   b.append(h('div', { class: 'card stack' }, h('b', { text: '分配' }),
     po ? h('div', { class: 'kpis' }, h('div', { class: 'kpi', style: 'grid-column:span 2' }, h('small', { text: '確定した金額' }), h('b', { text: yen(po.amount) })), h('div', { class: 'kpi' }, h('small', { text: '入力時間' }), h('b', { text: hms(po.sec) })), h('div', { class: 'kpi' }, h('small', { text: '担当の語数' }), h('b', { text: po.words + '語' })))
-      : h('p', { class: 'muted', text: '分配は、まだ確定していません。開発者が、入力時間と担当の語数をもとに確定すると、ここに金額が出ます。' }),
+      : me.noPay ? h('p', { class: 'muted', text: '管理者は、分配の対象外（0円）です。' }) : h('p', { class: 'muted', text: '分配は、まだ確定していません。開発者が、入力時間と担当の語数をもとに確定すると、ここに金額が出ます。' }),
     h('p', { class: 'small muted', text: '金額は、開発者が決めた総額を、入力時間と担当の語数の割合で分けたものです。' })));
 }
 
@@ -804,9 +976,10 @@ async function syncLive(books) {
   const bt = F.writeBatch(db); const all = Object.values(S.entries).filter(e => e.state === 'approved');
   [...new Set(books)].forEach(book => {
     if (BOOK_KEYS.includes(book)) { const o = {}; all.filter(e => e.book === book).forEach(e => { const x = { s: e.s, t: e.t || '' }; ['a', 'hl', 'src'].forEach(k => { if (e[k]) x[k] = e[k]; }); if (e.m) x.m = e.m; if (e.more && e.more.length) x.more = e.more; o[e.n] = x; }); bt.set(F.doc(db, 'protected_vocab', 'ex_' + book), { json: liveSize(o), count: Object.keys(o).length, updatedAt: F.serverTimestamp() }); }
-    else if (book === 'SCR') { for (let c = 0; c < 3; c++) { const lo = c * 500 + 1, hi = lo + 499; const arr = all.filter(e => e.book === 'SCR' && e.n >= lo && e.n <= hi).sort((a, z) => a.n - z.n).map(e => ({ n: e.n, s: e.s, t: e.t || '', x: e.extra || '' })); bt.set(F.doc(db, 'protected_vocab', 'sc_' + (c + 1)), { json: liveSize(arr), count: arr.length, updatedAt: F.serverTimestamp() }); } }
+    else if (book === 'SCR') { for (let c = 0; c < 3; c++) { const lo = c * 500 + 1, hi = lo + 499; const arr = all.filter(e => e.book === 'SCR' && kindOf(e) === 'order' && e.n >= lo && e.n <= hi).sort((a, z) => a.n - z.n).map(e => ({ n: e.n, s: e.s, t: e.t || '', x: e.extra || '' })); bt.set(F.doc(db, 'protected_vocab', 'sc_' + (c + 1)), { json: liveSize(arr), count: arr.length, updatedAt: F.serverTimestamp() }); } }
   });
   await bt.commit();
+  if (books.includes('SCR')) { try { const b2 = F.writeBatch(db); for (let c = 0; c < 3; c++) { const lo = c * 500 + 1, hi = lo + 499, arr = all.filter(e => e.book === 'SCR' && e.n >= lo && e.n <= hi).sort((x, z) => x.n - z.n).map(scrOut); b2.set(F.doc(db, 'protected_vocab', 'scx_' + (c + 1)), { json: liveSize(arr), count: arr.length, updatedAt: F.serverTimestamp() }); } await b2.commit(); } catch (e) { console.warn('scx sync failed', e); toast('アプリ用データ（scx）の書き出しに失敗しました。Firestoreのルールを確認してください'); } }
 }
 async function decide(list, state, reason) {
   for (const e of list) { await F.updateDoc(F.doc(db, 'staff_entries', e.id), { state, reason: reason || '', updatedAt: F.serverTimestamp() }); e.state = state; e.reason = reason || ''; }
@@ -815,7 +988,7 @@ async function decide(list, state, reason) {
 const entryTitle = (e) => SETS[e.book].label + ' ' + e.n + '番' + (SETS[e.book].vocab && (V[e.book] || []).find(x => x.n === e.n) ? '（' + (V[e.book] || []).find(x => x.n === e.n).w + '）' : '');
 function entryCards(e) {
   const wd = (V[e.book] || []).find(x => x.n === e.n), c = SETS[e.book].color;
-  if (e.book === 'SCR') return [bookCard(c, { full: e.s, t: e.t }), e.extra ? h('div', { class: 'mini', text: 'ダミー語：' + e.extra }) : null];
+  if (e.book === 'SCR') return scrView(e, c);
   return [bookCard(c, { full: fullOf(e, wd && wd.w), a: e.a, t: e.t, hl: e.hl, src: e.src, m: e.m }), ...(e.more || []).map(x => bookCard(c, { full: x.s, a: x.a, t: x.t, hl: x.hl, src: x.src, m: x.m }))];
 }
 
@@ -824,12 +997,12 @@ let dataBook = 'T1900', dataQ = '';
 const fmtD = (ts) => { const t = ts && ts.seconds ? new Date(ts.seconds * 1000) : null; return t ? t.getFullYear() + '/' + pad(t.getMonth() + 1) + '/' + pad(t.getDate()) : ''; };
 function dataTable(book) {
   const M = ['', '❶', '❷', '❸', '❹', '❺', '❻', '❼', '❽', '❾'], list = entriesIn(null, book, 'approved').sort((a, z) => a.n - z.n), wd = (n) => (V[book] || []).find(x => x.n === n) || {};
-  const head = book === 'SCR' ? ['番号', '英文', '日本語訳', 'ダミー語', '入力者', '承認日']
+  const head = book === 'SCR' ? ['番号', '形式', '英文', '日本語訳', '選択肢', '答え', '入力者', '承認日']
     : book === 'KOBUN' ? ['番号', '単語', '意味', '例', '意味番号', '古文', '下線の語', '現代語訳', '訳の赤字', '出典', '入力者', '承認日']
     : ['番号', '単語', '意味', '英文', '赤字の語', '日本語訳', '訳の赤字', '入力者', '承認日'];
   const rows = [];
   list.forEach(e => { const nm = staffName(e.uid), d = fmtD(e.updatedAt || e.createdAt), w = wd(e.n);
-    if (book === 'SCR') rows.push([e.n, e.s, e.t, e.extra || '', nm, d]);
+    if (book === 'SCR') rows.push([e.n, kindName(kindOf(e)), e.s + (e.s2 ? ' ＝ ' + e.s2 : ''), e.t || '', scrOptText(e), scrAnsText(e), nm, d]);
     else if (book === 'KOBUN') [e].concat(e.more || []).forEach((x, k) => rows.push([e.n, w.w || '', w.m || '', k + 1, x.m ? M[x.m] : '', x.s || '', x.a || '', x.t || '', x.hl || '', x.src || '', nm, d]));
     else rows.push([e.n, w.w || '', w.m || '', fullOf(e, w.w), e.a || '', e.t || '', e.hl || '', nm, d]); });
   return { head, rows };
@@ -867,6 +1040,8 @@ function pReview(b) {
 /* 開発者：スタッフ・担当 */
 function pPeople(b) {
   b.append(h('div', { class: 'notice notice-info', text: 'スタッフの任命は、アプリの開発者モード →「ユーザー・公式マーク」の一覧にある「スタッフにする」ボタンで行います。ここでは、任命された人の担当範囲を割り振ります。' }));
+  if (isOfficial && !S.staff.some(x => x.id === user.uid)) b.append(h('div', { class: 'card stack' }, h('b', { text: '管理者（あなた）も担当を持つ' }), h('p', { class: 'small muted', text: 'あなた自身をスタッフに加えると、下の一覧で担当範囲を割り振れて、「データ入力」からあなたも入力できます。管理者は分配なし（0円）で登録されます。' }),
+    h('div', null, h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: async () => { try { const nm = (user.displayName || (user.email || '').split('@')[0] || '管理者').slice(0, 40); await F.setDoc(F.doc(db, 'staff', user.uid), { name: nm, active: true, admin: true, noPay: true, ranges: {}, updatedAt: F.serverTimestamp() }); toast('管理者として加えました。下で担当を割り振ってください'); await resolve(); } catch (e) { toast(msgOf(e)); } } }, '自分を担当者に加える（分配なし）'))));
   if (!S.staff.length) return b.append(empty('任命されたスタッフは、まだいません。'));
   S.staff.forEach(s => {
     const ins = {}; SET_KEYS.forEach(k => { const r = rangeOf(s, k); ins[k] = [h('input', { type: 'number', class: 'sm', style: 'width:84px', min: '1', max: String(SETS[k].total), value: r ? String(r.a) : '', placeholder: '最初', inputmode: 'numeric', 'aria-label': SETS[k].label + 'の最初' }), h('input', { type: 'number', class: 'sm', style: 'width:84px', min: '1', max: String(SETS[k].total), value: r ? String(r.b) : '', placeholder: '最後', inputmode: 'numeric', 'aria-label': SETS[k].label + 'の最後' })]; });
@@ -875,13 +1050,14 @@ function pPeople(b) {
       for (const k of SET_KEYS) { const a = parseInt(ins[k][0].value), z = parseInt(ins[k][1].value); if (!a && !z) continue; if (!(a >= 1 && z >= a && z <= SETS[k].total)) return toast(SETS[k].label + 'の範囲が正しくありません（1〜' + SETS[k].total + '、最初≦最後）'); ranges[k] = { a, b: z }; }
       const clash = []; S.staff.filter(o => o.id !== s.id).forEach(o => Object.keys(ranges).forEach(k => { const r = rangeOf(o, k); if (r && !(ranges[k].b < r.a || ranges[k].a > r.b)) clash.push(o.name + 'さんの' + SETS[k].label); }));
       if (clash.length && !confirm('他の人の担当と重なっています：' + clash.join('、') + '\nこのまま保存します。')) return;
-      try { await F.updateDoc(F.doc(db, 'staff', s.id), { ranges, updatedAt: F.serverTimestamp() }); s.ranges = ranges; toast('担当を保存しました'); draw(); } catch (e) { toast(msgOf(e)); }
+      try { await F.updateDoc(F.doc(db, 'staff', s.id), { ranges, updatedAt: F.serverTimestamp() }); s.ranges = ranges; if (realMe && realMe.id === s.id) realMe.ranges = ranges; if (me && me.id === s.id) me.ranges = ranges; toast('担当を保存しました'); draw(); } catch (e) { toast(msgOf(e)); }
     };
-    b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: s.name }), h('span', { class: 'st ' + (s.active ? 'st-approved' : 'st-todo'), text: s.active ? '任命中' : '解任済み' })),
+    b.append(h('div', { class: 'row' }, h('div', { class: 'r1' }, h('span', { class: 'nm', text: s.name + (s.admin ? '（管理者）' : '') }), h('span', { class: 'st ' + (s.active ? 'st-approved' : 'st-todo'), text: s.active ? '任命中' : '解任済み' }), s.noPay ? h('span', { class: 'mini', text: '分配なし（0円）' }) : null),
       h('div', { class: 'mini', text: '担当の語数：' + wordsOf(s) + '語　／　合計の入力時間：' + hms(secOf(s.id)) }),
       SET_KEYS.map(k => h('div', { class: 'acts' }, h('span', { class: 'mini', style: 'min-width:9em', text: SETS[k].label + '（全' + SETS[k].total + '）' }), ins[k][0], h('span', { class: 'mini', text: '〜' }), ins[k][1])),
       h('div', { class: 'acts' }, h('button', { class: 'btn btn-primary btn-sm', type: 'button', onclick: save }, '担当を保存'),
         h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { preview = s; me = s; tab = 'home'; draw(); window.scrollTo(0, 0); } }, 'この人の画面を見る'),
+        h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { try { const v = !s.noPay; await F.updateDoc(F.doc(db, 'staff', s.id), { noPay: v }); s.noPay = v; if (realMe && realMe.id === s.id) realMe.noPay = v; if (me && me.id === s.id) me.noPay = v; toast(v ? '分配なし（0円）にしました。分配の画面で、もう一度「確定して公開」を押すと反映されます' : '分配の対象に戻しました'); draw(); } catch (e) { toast(msgOf(e)); } } }, s.noPay ? '分配の対象にする' : '分配なしにする（管理者など）'),
         h('button', { class: 'btn btn-danger btn-sm', type: 'button', onclick: () => purgeStaff(s) }, '完全に削除'),
         h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { try { await F.updateDoc(F.doc(db, 'staff', s.id), { active: !s.active }); s.active = !s.active; toast(s.active ? '任命しました' : '解任しました（入力と時間の記録は残ります）'); draw(); } catch (e) { toast(msgOf(e)); } } }, s.active ? '解任する' : '任命し直す'))));
   });
@@ -934,12 +1110,13 @@ function pTime(b) {
 }
 /* 開発者：分配（総額を、入力時間と担当の語数の割合で分ける） */
 function shares() {
-  const list = S.staff.filter(s => s.active && wordsOf(s) > 0), P = Math.max(0, parseInt(S.settings.pool) || 0), wT = Math.max(0, Math.min(100, parseInt(S.settings.wTime) || 0)) / 100;
+  const all = S.staff.filter(s => s.active && wordsOf(s) > 0), list = all.filter(s => !s.noPay), P = Math.max(0, parseInt(S.settings.pool) || 0), wT = Math.max(0, Math.min(100, parseInt(S.settings.wTime) || 0)) / 100;
   const sumSec = list.reduce((a, s) => a + secOf(s.id), 0), sumW = list.reduce((a, s) => a + wordsOf(s), 0);
   const rows = list.map(s => { const ts = sumSec > 0 ? secOf(s.id) / sumSec : 0, ws = sumW > 0 ? wordsOf(s) / sumW : 0; const sh = sumSec > 0 && sumW > 0 ? wT * ts + (1 - wT) * ws : (sumW > 0 ? ws : ts); return { s, sec: secOf(s.id), words: wordsOf(s), ts, ws, share: sh, amount: 0 }; });
   const tot = rows.reduce((a, r) => a + r.share, 0) || 1; rows.forEach(r => r.share = r.share / tot);
   const raw = rows.map(r => P * r.share); rows.forEach((r, i) => r.amount = Math.floor(raw[i]));
   let rest = P - rows.reduce((a, r) => a + r.amount, 0); raw.map((v, i) => [v - Math.floor(v), i]).sort((a, z) => z[0] - a[0]).forEach(([, i]) => { if (rest > 0) { rows[i].amount++; rest--; } });
+  all.filter(s => s.noPay).forEach(s => rows.push({ s, sec: secOf(s.id), words: wordsOf(s), ts: 0, ws: 0, share: 0, amount: 0, noPay: true }));   // 管理者など：分配なし（0円）
   return { rows, P };
 }
 function pPayroll(b) {
@@ -951,11 +1128,11 @@ function pPayroll(b) {
     h('div', { class: 'acts', style: 'display:flex;gap:8px;flex-wrap:wrap;align-items:center' }, h('span', { class: 'mini', text: '総額' }), pool, h('span', { class: 'mini', text: '入力時間の比重' }), wt, h('span', { class: 'mini', text: '％（残りは担当の語数）' }),
       h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: async () => { const d = { pool: Math.max(0, parseInt(pool.value) || 0), wTime: Math.max(0, Math.min(100, parseInt(wt.value) || 0)) }; try { await F.setDoc(F.doc(db, 'staff_settings', 'main'), d); S.settings = d; toast('保存しました'); draw(); } catch (e) { toast(msgOf(e)); } } }, '保存')),
     rows.length ? h('div', { class: 'scroll' }, h('table', { class: 'pay' }, h('tr', null, ['名前', '入力時間', '担当語数', '時間の割合', '語数の割合', '配分', '金額', '確定'].map(t => h('th', { text: t }))),
-      rows.map(r => { const po = S.payouts.find(p => p.uid === r.s.id); return h('tr', null, h('td', { text: r.s.name }), h('td', { text: hms(r.sec) }), h('td', { text: r.words + '語' }), h('td', { text: (r.ts * 100).toFixed(1) + '%' }), h('td', { text: (r.ws * 100).toFixed(1) + '%' }), h('td', { text: (r.share * 100).toFixed(1) + '%' }), h('td', { text: yen(r.amount), style: 'font-weight:800' }), h('td', { text: po ? yen(po.amount) : '—' })); }),
+      rows.map(r => { const po = S.payouts.find(p => p.uid === r.s.id); return h('tr', null, h('td', { text: r.s.name + (r.noPay ? '（分配なし）' : '') }), h('td', { text: hms(r.sec) }), h('td', { text: r.words + '語' }), h('td', { text: (r.ts * 100).toFixed(1) + '%' }), h('td', { text: (r.ws * 100).toFixed(1) + '%' }), h('td', { text: (r.share * 100).toFixed(1) + '%' }), h('td', { text: yen(r.amount), style: 'font-weight:800' }), h('td', { text: po ? yen(po.amount) : '—' })); }),
       h('tr', null, h('td', { text: '合計', style: 'font-weight:800' }), h('td', { text: hms(rows.reduce((a, r) => a + r.sec, 0)) }), h('td', { text: rows.reduce((a, r) => a + r.words, 0) + '語' }), h('td'), h('td'), h('td'), h('td', { text: yen(rows.reduce((a, r) => a + r.amount, 0)) }), h('td')))) : empty('担当の範囲が決まっているスタッフが、まだいません。'),
-    !P && rows.length ? h('div', { class: 'notice notice-err', text: '総額が未設定です。総額を入れて保存してください。' }) : null,
+    !P && rows.some(r => !r.noPay) ? h('div', { class: 'notice notice-err', text: '総額が未設定です。総額を入れて保存してください。' }) : null,
     h('div', { style: 'display:flex;gap:8px;flex-wrap:wrap' },
-      h('button', { class: 'btn btn-primary', type: 'button', disabled: !rows.length || !P, onclick: async () => { if (!confirm('この金額で確定して、各スタッフに公開します。')) return; try { const bt = F.writeBatch(db); rows.forEach(r => { const d = { uid: r.s.id, amount: r.amount, sec: r.sec, words: r.words, publishedAt: F.serverTimestamp() }; bt.set(F.doc(db, 'staff_payouts', r.s.id), d); const i = S.payouts.findIndex(p => p.uid === r.s.id); const o = { id: r.s.id, ...d }; i >= 0 ? S.payouts[i] = o : S.payouts.push(o); }); await bt.commit(); toast('確定して公開しました'); draw(); } catch (e) { toast(msgOf(e)); } } }, '確定して公開'),
+      h('button', { class: 'btn btn-primary', type: 'button', disabled: !rows.some(r => !r.noPay) || !P, onclick: async () => { if (!confirm('この金額で確定して、各スタッフに公開します。')) return; try { const bt = F.writeBatch(db); rows.forEach(r => { const d = { uid: r.s.id, amount: r.amount, sec: r.sec, words: r.words, publishedAt: F.serverTimestamp() }; bt.set(F.doc(db, 'staff_payouts', r.s.id), d); const i = S.payouts.findIndex(p => p.uid === r.s.id); const o = { id: r.s.id, ...d }; i >= 0 ? S.payouts[i] = o : S.payouts.push(o); }); await bt.commit(); toast('確定して公開しました'); draw(); } catch (e) { toast(msgOf(e)); } } }, '確定して公開'),
       h('button', { class: 'btn btn-ghost', type: 'button', disabled: !rows.length, onclick: () => copyText(['名前\t入力時間(分)\t担当語数\t配分%\t金額'].concat(rows.map(r => [r.s.name, Math.round(r.sec / 60), r.words, (r.share * 100).toFixed(1), r.amount].join('\t'))).join('\n')) }, '表をコピー')),
     h('p', { class: 'small muted', text: '配分＝（時間の割合×時間の比重）＋（語数の割合×語数の比重）。端数は、大きい順に1円ずつ配って、総額とぴったり合わせています。「確定して公開」を押すまで、スタッフには金額が見えません。確定後に時間が増えたときは、もう一度確定すると上書きされます。'})));
 }

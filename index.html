@@ -6876,14 +6876,15 @@ window.addEventListener('pagehide',stamp);
             async loadVocab() {
                 const snap = await getDocs(collection(db, 'protected_vocab'));
                 const out = {};
-                out.examples = {}; out.scramble = [];
+                out.examples = {}; out.scramble = []; out.scx = [];
                 snap.docs.forEach(d => { try {
                     const a = JSON.parse(d.data().json || '[]');
                     if (['T1900', 'T1200', 'KOBUN'].includes(d.id) && Array.isArray(a)) out[d.id] = a;
                     else if (d.id.indexOf('ex_') === 0 && a && typeof a === 'object') out.examples[d.id.slice(3)] = a;
                     else if (d.id.indexOf('sc_') === 0 && Array.isArray(a)) a.forEach(x => out.scramble.push(x));
+                    else if (d.id.indexOf('scx_') === 0 && Array.isArray(a)) a.forEach(x => out.scx.push(x));
                 } catch (e) {} });
-                out.scramble.sort((x, y) => (x.n || 0) - (y.n || 0));
+                out.scramble.sort((x, y) => (x.n || 0) - (y.n || 0)); out.scx.sort((x, y) => (x.n || 0) - (y.n || 0));
                 return out;
             },
             async saveVocab(map) {
@@ -16281,16 +16282,20 @@ const TARGET1900 = [];   // 中身は、ログインして認められた人だ�
 
 const TARGET1200 = [];   // 中身は、ログインして認められた人だけが、Firestore（protected_vocab）から読み込みます
 
+const SCRAMBLE_DATA = [];   // スクランブル（9形式）：完成した英文＝w、日本語訳＝m、問題そのもの＝q
+
 const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だけが、Firestore（protected_vocab）から読み込みます
 
         // ===== 単語帳の読み込み（ワンタイムコードで認められた人だけ） =====
         const PM_VOCAB_TOTALS = { T1900: 1900, T1200: 1700, KOBUN: 374 };   // 件数だけ（ホームの進み具合の表示用）
         const PM_VOCAB_ARR = { T1900: TARGET1900, T1200: TARGET1200, KOBUN: KOBUN_TANGO };
+        const PM_SCR_KIND = { sel: '（ ）の選択', order: '並べ替え', err: '誤り訂正', fill: '（ ）に書く', inner: '（ ）内の並べ替え', sel2: '（ ）2つの選択', same: '同じ用法', eq: '書き換え', idiom: '熟語' };
         let _pmVocabP = null;
         function pmVocabReady() { return Object.keys(PM_VOCAB_ARR).every(k => PM_VOCAB_ARR[k].length > 0); }
         function pmVocabApply(map) {
             if (map && map.examples && typeof map.examples === 'object') { Object.keys(T19_EXAMPLES).forEach(k => { if (map.examples[k] && typeof map.examples[k] === 'object') T19_EXAMPLES[k] = map.examples[k]; }); }
-            if (map && Array.isArray(map.scramble)) window.PM_SCRAMBLE = map.scramble;   // スタッフが入力して、開発者がOKにしたスクランブル問題
+            if (map && Array.isArray(map.scramble)) window.PM_SCRAMBLE = map.scramble;
+            if (map && Array.isArray(map.scx)) { window.PM_SCRAMBLE_X = map.scx; SCRAMBLE_DATA.length = 0; map.scx.filter(q => q && q.s && q.e).forEach(q => SCRAMBLE_DATA.push({ n: q.n, w: q.e, m: q.t || '（日本語訳なし）', q, kn: (PM_SCR_KIND[q.k || 'order'] || '') })); }   // スタッフが入力して、開発者がOKにしたスクランブル問題
             Object.keys(PM_VOCAB_ARR).forEach(k => { if (Array.isArray(map[k]) && map[k].length) { PM_VOCAB_ARR[k].length = 0; map[k].forEach(x => PM_VOCAB_ARR[k].push(x)); } }); }
         function pmVocabEnsure() {
             if (pmVocabReady()) return Promise.resolve('ok');
@@ -16331,7 +16336,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         // ===== スクランブル練習（スタッフが入力して、開発者がOKにした問題が、自動で出ます） =====
         function pmScrBtn() {
             const panel = document.getElementById('target1900-panel'); if (!panel) return;
-            const n = (window.PM_SCRAMBLE || []).length; let b = document.getElementById('pm-scr-btn');
+            const n = pmScrItems().length; let b = document.getElementById('pm-scr-btn');
             if (!n) { if (b) b.remove(); return; }
             if (!b) { b = document.createElement('button'); b.id = 'pm-scr-btn'; b.type = 'button'; b.className = 'w-full mb-3 py-3 rounded-2xl text-sm font-black border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-slate-800 dark:text-white active:scale-[.98] transition'; b.onclick = pmScrOpen; panel.insertBefore(b, panel.firstChild); }
             b.textContent = '英文スクランブル練習（' + n + '問）';
@@ -16340,51 +16345,151 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         async function pmScrLaunch() {
             if (window.PM_VIEW_AS === 'user') { showToast('英文スクランブルは、ワンタイムコードで認められた人だけが使えます'); return; }
             let st = 'ok';
-            if (!(window.PM_SCRAMBLE || []).length) {
+            if (!pmScrItems().length) {
                 showToast('読み込んでいます…');
                 try { st = await pmVocabEnsure(); } catch (e) { st = 'error'; }
             }
             if (st === 'denied') { showToast('英文スクランブルは、ワンタイムコードで認められた人だけが使えます。マイページからコードを入力してください'); return; }
-            if (!(window.PM_SCRAMBLE || []).filter(q => q && q.s).length) { showToast(st === 'error' ? '読み込めませんでした。通信を確認して、もう一度開いてください' : 'スクランブルの問題が、まだ登録されていません'); return; }
+            if (!pmScrItems().length) { showToast(st === 'error' ? '読み込めませんでした。通信を確認して、もう一度開いてください' : 'スクランブルの問題が、まだ登録されていません'); return; }
             pmScrOpen();
         }
-        function pmScrOpen() {
-            const all = (window.PM_SCRAMBLE || []).filter(q => q && q.s); if (!all.length) return;
-            const pool = all.slice().sort(() => Math.random() - 0.5).slice(0, 10);
-            let i = 0, score = 0, picked = [], done = false;
+        function pmScrItems() {
+            const x = (window.PM_SCRAMBLE_X || []).filter(q => q && q.s);
+            if (x.length) return x.map(q => ({ n: q.n, q }));
+            return (window.PM_SCRAMBLE || []).filter(q => q && q.s).map(q => ({ n: q.n, q: { k: 'order', s: q.s, t: q.t, x: q.x } }));   // 古い形式のデータ
+        }
+        function pmScrOpen() { const it = pmScrItems(); if (it.length) pmScrQuiz(it, {}); }
+
+        // ===== スクランブル問題（9形式）：スタッフが入力して承認された問題を解く =====
+        // ホームの「英文スクランブル」（ランダム10問）と、単語帳の「スクランブル」のセクションテストから開く
+        function pmScrQuiz(items, opts) {
+            opts = opts || {};
+            const pool = items.filter(it => it && it.q && it.q.s).sort(() => Math.random() - 0.5).slice(0, opts.fromBook ? 20 : 10);
+            if (!pool.length) { showToast('問題が、まだ登録されていません'); return; }
+            const old = document.getElementById('pm-scr-ov'); if (old) old.remove();
+            let i = 0, score = 0, st = {};
             const ov = document.createElement('div'); ov.id = 'pm-scr-ov';
             ov.style.cssText = 'position:fixed;inset:0;z-index:9000;background:rgba(15,23,42,.55);display:flex;align-items:flex-end;justify-content:center;padding:0';
             const box = document.createElement('div');
             box.className = 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white';
             box.style.cssText = 'width:100%;max-width:560px;max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:20px 18px 28px';
             ov.appendChild(box); document.body.appendChild(ov);
-            const close = () => ov.remove();
+            const close = () => { ov.remove(); if (opts.fromBook) { try { t19SaveData(); updateT19Stats(); renderT19Sections(); } catch (e) {} } };
             ov.addEventListener('click', e => { if (e.target === ov) close(); });
+            const CIRC = ['', '①', '②', '③', '④', '⑤', '⑥'];
             const el = (t, cls, txt) => { const e = document.createElement(t); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; };
             const btn = (txt, fn, primary) => { const b = el('button', 'px-4 py-2.5 rounded-full text-sm font-black ' + (primary ? 'text-white' : 'border border-slate-300 dark:border-slate-600'), txt); b.type = 'button'; if (primary) b.style.background = 'var(--pm-accent, #3f6b77)'; b.onclick = fn; return b; };
-            let tokens = [];
-            const mk = () => { const q = pool[i]; tokens = String(q.s).split(' ').filter(Boolean).concat(String(q.x || '').split(' ').filter(Boolean)); const ans = String(q.s).split(' ').filter(Boolean).join(' '); let g = 0; do { tokens.sort(() => Math.random() - 0.5); g++; } while (g < 8 && tokens.join(' ') === ans); picked = []; done = false; };
+            const N = (s) => String(s || '').normalize('NFKC').replace(/[’‘`´]/g, "'").replace(/\s+/g, ' ').trim().toLowerCase().replace(/[.!?,;:]+$/, '');
+            const shuf = (a) => a.slice().sort(() => Math.random() - 0.5);
+            const splitA = (a) => String(a || '').split('/').map(x => x.trim()).filter(Boolean);
+            // [ ] は下線、( ) は空欄として見せる
+            const rich = (tag, cls, text, o) => {
+                o = o || {}; text = String(text || ''); const p = el(tag, cls), re = /\[([^\[\]]+)\]|\(\s*\)/g; let last = 0, m, ui = 0, bi = 0;
+                while ((m = re.exec(text))) {
+                    if (m.index > last) p.appendChild(document.createTextNode(text.slice(last, m.index)));
+                    if (m[1] !== undefined) { ui++; const u = el('u', '', (o.num ? CIRC[ui] : '') + m[1]); u.style.textUnderlineOffset = '4px'; if (o.bad === ui) u.style.color = '#dc2626'; p.appendChild(u); }
+                    else { const a = o.fill && o.fill[bi]; const s = el('span', '', a || '＿＿＿＿'); s.style.cssText = a ? 'color:#059669;border-bottom:2px solid #059669;padding:0 .2em' : 'display:inline-block;min-width:4.5em;border-bottom:2px solid #94a3b8;color:transparent;text-align:center'; p.appendChild(s); bi++; }
+                    last = re.lastIndex;
+                }
+                if (last < text.length) p.appendChild(document.createTextNode(text.slice(last)));
+                return p;
+            };
+            const mk = () => {
+                const q = pool[i].q, k = q.k || 'order'; st = { k, q, done: false, ok: false, picked: [], sel: -1, vals: [] };
+                if (k === 'order') { const ans = String(q.s).split(' ').filter(Boolean).join(' '); let tk = String(q.s).split(' ').filter(Boolean).concat(String(q.x || '').split(' ').filter(Boolean)), g = 0; do { tk = shuf(tk); g++; } while (g < 8 && tk.join(' ') === ans); st.tokens = tk; st.ans = ans; }
+                else if (k === 'inner') { st.groups = [...String(q.s).matchAll(/\(([^()]+)\)/g)].map(m => m[1].trim().split(/\s+/).filter(Boolean)); const flat = st.groups.flat(); let tk = flat.slice(), g = 0; do { tk = shuf(tk); g++; } while (g < 8 && flat.length > 1 && tk.join(' ') === flat.join(' ')); st.tokens = tk; }
+                else if (k === 'sel' || k === 'sel2' || k === 'same') { const c = (parseInt(q.c) || 1) - 1; st.opts = shuf((q.o || []).map((t, idx) => ({ t, ok: idx === c }))); }
+                else if (k === 'fill' || k === 'idiom' || k === 'eq') st.ans = splitA(q.a);
+            };
+            const finish = (ok) => {
+                st.done = true; st.ok = ok; if (ok) score++;
+                const n = parseInt(pool[i].n);
+                if (opts.fromBook && n) { if (ok) { t19_masteredSet[n] = true; if (t19_weakSet[n] > 0) t19_weakSet[n] = Math.max(0, t19_weakSet[n] - 1); } else { t19_weakSet[n] = (t19_weakSet[n] || 0) + 1; } }
+                draw();
+            };
+            const PROMPT = { order: '日本語に合う英文に並べ替えましょう', sel: '( ) に入るものを選びましょう', sel2: '( ) に入る組み合わせを選びましょう', err: '誤りのある下線部を選びましょう', fill: '日本語に合うように、( ) に入る英語を書きましょう', inner: '( ) の中の語を並べ替えましょう', same: '下線部と同じ用法のものを選びましょう', eq: 'ほぼ同じ意味になるように、( ) に入る語を書きましょう', idiom: '( ) に入る、下の語と同じ意味の熟語を書きましょう' };
             const draw = () => {
                 box.textContent = '';
                 const top = el('div', 'flex items-center justify-between mb-3'); top.appendChild(el('b', 'text-sm', 'スクランブル　' + Math.min(i + 1, pool.length) + ' / ' + pool.length)); top.appendChild(btn('閉じる', close)); box.appendChild(top);
-                if (i >= pool.length) { box.appendChild(el('p', 'text-center text-lg font-black my-8', pool.length + '問中 ' + score + '問 正解')); const w = el('div', 'flex justify-center'); w.appendChild(btn('もう一度', () => pmScrOpenAgain(), true)); box.appendChild(w); return; }
-                const q = pool[i];
-                box.appendChild(el('p', 'text-sm font-bold text-slate-500 mb-2', '日本語に合う英文に並べ替えましょう'));
-                box.appendChild(el('p', 'text-base font-black mb-4', q.t || ''));
-                const ans = el('div', 'flex flex-wrap gap-2 p-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 mb-3'); ans.style.minHeight = '56px';
-                picked.forEach((ti, k) => { const c = el('button', 'px-3 py-1.5 rounded-full text-sm font-bold bg-slate-100 dark:bg-slate-800', tokens[ti]); c.type = 'button'; c.disabled = done; c.onclick = () => { picked.splice(k, 1); draw(); }; ans.appendChild(c); });
-                box.appendChild(ans);
-                const bank = el('div', 'flex flex-wrap gap-2 mb-4');
-                tokens.forEach((tk, ti) => { if (picked.includes(ti)) return; const c = el('button', 'px-3 py-1.5 rounded-full text-sm font-bold border border-slate-300 dark:border-slate-600', tk); c.type = 'button'; c.disabled = done; c.onclick = () => { picked.push(ti); draw(); }; bank.appendChild(c); });
-                box.appendChild(bank);
-                const row = el('div', 'flex gap-2 flex-wrap');
-                if (!done) {
-                    row.appendChild(btn('確認する', () => { const mine = picked.map(t => tokens[t]).join(' '), ok = mine === String(q.s).split(' ').filter(Boolean).join(' '); done = true; if (ok) score++; draw(); const r = el('p', 'mt-3 text-sm font-black ' + (ok ? 'text-emerald-600' : 'text-rose-500'), ok ? '正解です' : '正解：' + q.s); box.appendChild(r); }, true));
-                    row.appendChild(btn('やり直す', () => { picked = []; draw(); }));
-                } else { row.appendChild(btn(i + 1 >= pool.length ? '結果を見る' : '次の問題へ', () => { i++; if (i < pool.length) mk(); draw(); }, true)); }
+                if (i >= pool.length) {
+                    box.appendChild(el('p', 'text-center text-lg font-black my-8', pool.length + '問中 ' + score + '問 正解'));
+                    const w = el('div', 'flex justify-center gap-2'); w.appendChild(btn('もう一度', () => { ov.remove(); pmScrQuiz(items, opts); }, true)); w.appendChild(btn('終わる', close)); box.appendChild(w); return;
+                }
+                const q = st.q, k = st.k, d = st.done, row = el('div', 'flex gap-2 flex-wrap mt-3');
+                box.appendChild(el('p', 'text-sm font-bold text-slate-500 mb-2', PROMPT[k] || ''));
+                if (q.t) box.appendChild(el('p', 'text-base font-black mb-3', q.t));
+                let detail = '';
+                if (k === 'order') {
+                    const ans = el('div', 'flex flex-wrap gap-2 p-3 rounded-2xl border-2 border-dashed border-slate-300 dark:border-slate-600 mb-3'); ans.style.minHeight = '56px';
+                    st.picked.forEach((ti, x) => { const c = el('button', 'px-3 py-1.5 rounded-full text-sm font-bold bg-slate-100 dark:bg-slate-800', st.tokens[ti]); c.type = 'button'; c.disabled = d; c.onclick = () => { st.picked.splice(x, 1); draw(); }; ans.appendChild(c); });
+                    box.appendChild(ans);
+                    const bank = el('div', 'flex flex-wrap gap-2 mb-2');
+                    st.tokens.forEach((tk, ti) => { if (st.picked.includes(ti)) return; const c = el('button', 'px-3 py-1.5 rounded-full text-sm font-bold border border-slate-300 dark:border-slate-600', tk); c.type = 'button'; c.disabled = d; c.onclick = () => { st.picked.push(ti); draw(); }; bank.appendChild(c); });
+                    box.appendChild(bank);
+                    if (!d) { row.appendChild(btn('確認する', () => { if (!st.picked.length) return; finish(st.picked.map(t => st.tokens[t]).join(' ') === st.ans); }, true)); row.appendChild(btn('やり直す', () => { st.picked = []; draw(); })); }
+                    detail = '正解：' + st.ans;
+                } else if (k === 'sel' || k === 'sel2' || k === 'same') {
+                    const good = (st.opts.find(o => o.ok) || { t: '' }).t;
+                    box.appendChild(rich('p', 'text-lg font-black leading-relaxed mb-4', q.s, { fill: d && k !== 'same' ? good.split(' ─ ') : null }));
+                    st.opts.forEach((o, idx) => {
+                        const cls = d ? (o.ok ? 'bg-emerald-100 border-emerald-500 text-emerald-700' : (idx === st.sel ? 'bg-rose-100 border-rose-400 text-rose-600' : 'border-slate-300 dark:border-slate-600')) : 'border-slate-300 dark:border-slate-600';
+                        const b = el('button', 'block w-full text-left px-4 py-3 mb-2 rounded-xl text-sm font-bold border ' + cls); b.type = 'button'; b.disabled = d;
+                        b.appendChild(el('span', 'mr-2 font-black', CIRC[idx + 1])); b.appendChild(rich('span', '', o.t)); b.onclick = () => { st.sel = idx; finish(o.ok); }; box.appendChild(b);
+                    });
+                    detail = '正解：' + good.replace(/[\[\]]/g, '');
+                } else if (k === 'err') {
+                    const ns = (String(q.s).match(/\[[^\[\]]+\]/g) || []).length, c = parseInt(q.c) || 1;
+                    box.appendChild(rich('p', 'text-lg font-black leading-relaxed mb-4', q.s, { num: true, bad: d ? c : 0 }));
+                    const r2 = el('div', 'flex gap-2 flex-wrap');
+                    for (let n = 1; n <= ns; n++) { const cls = d ? (n === c ? 'bg-emerald-100 border-emerald-500 text-emerald-700' : (n === st.sel ? 'bg-rose-100 border-rose-400 text-rose-600' : 'border-slate-300 dark:border-slate-600')) : 'border-slate-300 dark:border-slate-600'; const b = el('button', 'px-5 py-2.5 rounded-xl text-base font-black border ' + cls, CIRC[n]); b.type = 'button'; b.disabled = d; b.onclick = () => { st.sel = n; finish(n === c); }; r2.appendChild(b); }
+                    box.appendChild(r2);
+                    detail = '誤りは ' + (CIRC[c] || '') + '　正しくは「' + (q.fix || '') + '」';
+                } else if (k === 'fill' || k === 'idiom' || k === 'eq') {
+                    if (k === 'eq') { box.appendChild(el('p', 'text-lg font-black leading-relaxed', q.s)); box.appendChild(el('p', 'text-sm font-black text-slate-400 my-1', '＝')); }
+                    box.appendChild(rich('p', 'text-lg font-black leading-relaxed mb-1', k === 'eq' ? q.s2 : q.s, { fill: d ? st.ans : null }));
+                    if (k === 'idiom') box.appendChild(el('p', 'text-sm font-black text-slate-500 mb-2', '＝ ' + (q.hint || '')));
+                    const ins = el('div', 'grid gap-2 mt-3');
+                    st.ans.forEach((a, j) => {
+                        const inp = el('input', 'w-full px-4 py-3 border rounded-xl text-base font-bold bg-slate-50 dark:bg-slate-800/60 ' + (d ? (N(st.vals[j]) === N(a) ? 'border-emerald-500' : 'border-rose-400') : 'border-slate-300 dark:border-slate-600'));
+                        inp.type = 'text'; inp.autocomplete = 'off'; inp.setAttribute('autocapitalize', 'off'); inp.setAttribute('spellcheck', 'false'); inp.placeholder = st.ans.length > 1 ? (j + 1) + '個目の空欄' : 'ここに入力'; inp.value = st.vals[j] || ''; inp.disabled = d;
+                        inp.oninput = () => { st.vals[j] = inp.value; };
+                        inp.onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing && !d) { e.preventDefault(); const nx = ins.children[j + 1]; if (nx) nx.focus(); else check(); } };
+                        ins.appendChild(inp);
+                    });
+                    box.appendChild(ins);
+                    const check = () => { if (st.ans.some((a, j) => !String(st.vals[j] || '').trim())) { showToast('すべての空欄に入力してください'); return; } finish(st.ans.every((a, j) => N(st.vals[j]) === N(a))); };
+                    if (!d) { row.appendChild(btn('確認する', check, true)); row.appendChild(btn('わからない', () => finish(false))); }
+                    detail = '正解：' + st.ans.join(' / ');
+                } else if (k === 'inner') {
+                    const text = String(q.s), re = /\(([^()]+)\)/g, p = el('p', 'text-lg font-black leading-relaxed mb-4'); let last = 0, m, off = 0;
+                    while ((m = re.exec(text))) {
+                        if (m.index > last) p.appendChild(document.createTextNode(text.slice(last, m.index)));
+                        const len = m[1].trim().split(/\s+/).filter(Boolean).length, slot = el('span', 'inline-flex flex-wrap gap-1 align-middle px-1.5 py-1 rounded-xl border-2 border-dashed border-slate-300 dark:border-slate-600'); slot.style.minWidth = '3em'; slot.style.minHeight = '2.2em';
+                        for (let x = off; x < Math.min(off + len, st.picked.length); x++) { const c = el('button', 'px-2.5 py-0.5 rounded-full text-sm font-bold bg-slate-100 dark:bg-slate-800', st.tokens[st.picked[x]]); c.type = 'button'; c.disabled = d; c.onclick = () => { st.picked.splice(x, 1); draw(); }; slot.appendChild(c); }
+                        p.appendChild(slot); off += len; last = re.lastIndex;
+                    }
+                    if (last < text.length) p.appendChild(document.createTextNode(text.slice(last)));
+                    box.appendChild(p);
+                    const bank = el('div', 'flex flex-wrap gap-2 mb-2');
+                    st.tokens.forEach((tk, ti) => { if (st.picked.includes(ti)) return; const c = el('button', 'px-3 py-1.5 rounded-full text-sm font-bold border border-slate-300 dark:border-slate-600', tk); c.type = 'button'; c.disabled = d; c.onclick = () => { st.picked.push(ti); draw(); }; bank.appendChild(c); });
+                    box.appendChild(bank);
+                    const total = st.groups.flat().length;
+                    if (!d) {
+                        row.appendChild(btn('確認する', () => { if (st.picked.length < total) { showToast('すべての語を並べてください'); return; } const mine = st.picked.map(t => st.tokens[t]); let o2 = 0; finish(st.groups.every(g => { const part = mine.slice(o2, o2 + g.length); o2 += g.length; return N(part.join(' ')) === N(g.join(' ')); })); }, true));
+                        row.appendChild(btn('やり直す', () => { st.picked = []; draw(); }));
+                    }
+                }
                 box.appendChild(row);
+                if (d) {
+                    const fb = el('div', 'mt-4 p-3 rounded-xl text-sm font-black space-y-1 ' + (st.ok ? 'bg-emerald-100 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-400' : 'bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400'));
+                    fb.appendChild(el('p', '', st.ok ? '正解です' : '不正解…' + detail));
+                    if (st.ok && k === 'err') fb.appendChild(el('p', 'text-xs font-bold', detail));
+                    if (q.e) fb.appendChild(el('p', 'text-xs font-bold opacity-90', '完成した文：' + q.e));
+                    if (q.t && k !== 'order') fb.appendChild(el('p', 'text-xs font-bold opacity-90', q.t));
+                    box.appendChild(fb);
+                    const nr = el('div', 'flex gap-2 mt-3'); nr.appendChild(btn(i + 1 >= pool.length ? '結果を見る' : '次の問題へ', () => { i++; if (i < pool.length) mk(); draw(); }, true)); box.appendChild(nr);
+                }
             };
-            window.pmScrOpenAgain = () => { close(); pmScrOpen(); };
             mk(); draw();
         }
 
@@ -16429,6 +16534,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         const T19_BOOKS = {
             T1900: { label: 'ターゲット1900', data: TARGET1900, icon: 'book-marked', color: '#5a77a3', dark: '#455f86', text: '#ffffff', lang: 'en', wordLabel: '英単語', meaningLabel: '意味', group: 'english', badge: '19' },
             T1200: { label: 'ターゲット1200', data: TARGET1200, icon: 'book-open', color: '#c4a04c', dark: '#a0813a', text: '#ffffff', lang: 'en', wordLabel: '英単語', meaningLabel: '意味', group: 'english', badge: '12' },
+            SCR: { label: '英文スクランブル', data: SCRAMBLE_DATA, icon: 'shuffle', color: '#4f8a76', dark: '#3b6b5b', text: '#ffffff', lang: 'en', wordLabel: '完成した英文', meaningLabel: '日本語訳', group: 'english', badge: 'ス' },
             KOBUN: { label: 'Look＠古文単語337改訂版', data: KOBUN_TANGO, icon: 'scroll-text', color: '#b5645f', dark: '#93524e', text: '#ffffff', lang: 'ja', wordLabel: '古語', meaningLabel: '意味', group: 'kobun', noVoice: true, badge: '古' },
         };
         let t19_currentGroup = 'english';
@@ -16436,7 +16542,8 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         if (!T19_BOOKS[t19_currentBook]) t19_currentBook = 'T1900';
 
         function t19Words() { return T19_BOOKS[t19_currentBook].data; }
-        function t19Max() { return t19Words().length; }
+        function t19Max() { const w = t19Words(); return t19_currentBook === 'SCR' ? w.reduce((m, x) => Math.max(m, parseInt(x.n) || 0), 0) : w.length; }
+        function t19Count() { return t19Words().length; }
         function t19Label() { return T19_BOOKS[t19_currentBook].label; }
         function t19BookLang() { return T19_BOOKS[t19_currentBook].lang || 'en'; }
         function t19WordLabel() { return T19_BOOKS[t19_currentBook].wordLabel || '英語'; }
@@ -16516,7 +16623,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             t19ApplyTheme();
             const wrap = document.getElementById('t19-book-switcher');
             if (wrap) {
-                const keysInGroup = Object.keys(T19_BOOKS).filter(key => (T19_BOOKS[key].group || 'english') === t19_currentGroup);
+                const keysInGroup = Object.keys(T19_BOOKS).filter(key => (T19_BOOKS[key].group || 'english') === t19_currentGroup && (key !== 'SCR' || SCRAMBLE_DATA.length));
                 if (keysInGroup.length <= 1) {
                     wrap.innerHTML = '';
                     wrap.classList.add('hidden');
@@ -16625,6 +16732,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 return;
             }
             pmVocabGate('ok'); pmScrBtn();
+            if (t19_currentBook === 'SCR' && !SCRAMBLE_DATA.length) t19_currentBook = 'T1900';
             t19LoadData();
             renderT19BookTabs();
             renderT19Sections();
@@ -16642,6 +16750,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             for (let s = 1; s <= max; s += T19_SECTION_SIZE) {
                 const end = Math.min(s + T19_SECTION_SIZE - 1, max);
                 const words = t19Words().filter(w => w.n >= s && w.n <= end);
+                if (!words.length) continue;
                 const mastered = words.filter(w => t19_masteredSet[w.n]).length;
                 const pct = Math.round(mastered / words.length * 100);
                 const isComplete = mastered === words.length;
@@ -16875,7 +16984,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         function updateT19Stats() {
             const mastered = Object.values(t19_masteredSet).filter(Boolean).length;
             const weak = Object.keys(t19_weakSet).filter(k => t19_weakSet[k] > 0).length;
-            const pct = Math.round(mastered / t19Max() * 100);
+            const pct = t19Count() ? Math.round(mastered / t19Count() * 100) : 0;
             const mEl = document.getElementById('t19-stat-mastered');
             const wEl = document.getElementById('t19-stat-weak');
             const tEl = document.getElementById('t19-stat-total');
@@ -16883,7 +16992,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             const bEl = document.getElementById('t19-stat-bar');
             if (mEl) mEl.textContent = mastered;
             if (wEl) wEl.textContent = weak;
-            if (tEl) tEl.textContent = t19Max();
+            if (tEl) tEl.textContent = t19Count();
             if (pEl) pEl.textContent = pct + '% 習得';
             if (bEl) bEl.style.width = pct + '%';
         }
@@ -16949,7 +17058,9 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             if (numEl)  numEl.textContent  = 'No.' + w.n;
             if (progEl) progEl.textContent = (t19_flashIdx + 1) + ' / ' + t19_flashWords.length;
             if (barEl)  barEl.style.width  = ((t19_flashIdx + 1) / t19_flashWords.length * 100) + '%';
-            if (posEl)  posEl.textContent  = t19GuessPos(w.m);
+            const isScr = t19_currentBook === 'SCR';
+            if (posEl)  posEl.textContent  = isScr ? (w.kn || '') : t19GuessPos(w.m);
+            [wordEl, mEl, word2El].forEach(x => { if (x) x.style.fontSize = isScr ? (x === wordEl ? '1.35rem' : '1.1rem') : ''; });
 
             t19fUpdateStatusBtns(w);
 
@@ -17280,6 +17391,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         }
 
         function t19StartQuiz(words) {
+            if (t19_currentBook === 'SCR') { pmScrQuiz(words.map(x => ({ n: x.n, q: x.q })), { fromBook: true }); return; }
             t19_quizWordsAll = words;
             t19_quizWords = words;
             t19_quizIdx = 0;
@@ -20488,7 +20600,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 mastered = Object.values(m).filter(Boolean).length;
                 weak = Object.keys(w).filter(k => w[k] > 0).length;
             } catch (e) {  }
-            const total = book && book.data && book.data.length ? book.data.length : (PM_VOCAB_TOTALS[bookKey] || 0);
+            const total = book && book.data && book.data.length ? book.data.length : (PM_VOCAB_TOTALS[bookKey] || 0);   // スクランブルは、承認された問題数
             return { mastered, weak, total, pct: total ? Math.round(mastered / total * 100) : 0 };
         }
         function pmEnglishBookKey() {
