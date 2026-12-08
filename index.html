@@ -2811,23 +2811,22 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 .nw-side{ display:none; }
 .nw-desk-only{ display:none; }
 .am-col{ display:flex; flex-direction:column; gap:.9rem; min-width:0; }
-/* ===== パソコン：画面全体を使う ===== */
+/* ===== 入力画面は、画面の真ん中に出す ===== */
+.nw-root:not(.am-root) .nw-page{ min-height:calc(100vh - 4rem); min-height:calc(100dvh - 4rem); justify-content:center; padding-top:1rem; padding-bottom:3rem; }
+.nw-opts{ display:flex; flex-direction:column; gap:.7rem; }
+.nw-opt{ display:flex; align-items:flex-start; gap:.85rem; width:100%; padding:1rem; border-radius:.75rem; text-align:left; background:var(--field); border:1px solid var(--line); transition:border-color .15s, background .15s; }
+.nw-opt.on{ border-color:var(--accent); background:var(--nd-accent-soft,#e6eff1); }
+.dark .nw-root .nw-opt.on{ background:rgba(143,186,196,.11); }
+.nw-radio{ width:1.15rem; height:1.15rem; margin-top:.15rem; border-radius:50%; border:2px solid var(--mut); flex-shrink:0; position:relative; }
+.nw-opt.on .nw-radio{ border-color:var(--accent); }
+.nw-opt.on .nw-radio::after{ content:""; position:absolute; inset:2px; border-radius:50%; background:var(--accent); }
+.nw-opt-tx{ display:flex; flex-direction:column; gap:.2rem; min-width:0; }
+.nw-opt-tx b{ font-size:.9rem; font-weight:700; }
+.nw-opt-tx small{ font-size:.72rem; line-height:1.6; font-weight:600; color:var(--sub); }
 @media (min-width:900px){
-  .nw-side{ display:flex; flex-direction:column; justify-content:center; gap:1.1rem; position:fixed; left:0; top:0; bottom:0; width:46%; padding:4rem min(5vw,5rem); background:var(--nd-paper2,#efeadf); border-right:1px solid var(--line); }
-  .nw-side-h{ font-size:clamp(1.8rem,2.6vw,2.6rem); line-height:1.4; font-weight:700; letter-spacing:-.01em; }
-  .nw-side .nw-lead{ font-size:1rem; }
-  .nw-side .pm-features{ font-size:.85rem; margin-top:.4rem; }
-  .nw-root:not(.am-root) .nw-top{ max-width:none; margin:0 0 0 46%; padding:1.2rem min(4vw,3.5rem); }
-  .nw-root:not(.am-root) .nw-page{ max-width:none; margin:0 0 0 46%; padding:2rem max(2rem, calc((54vw - 30rem) / 2)) 4rem; }
-  .nw-root:not(.am-root) .nw-page .nw-hero{ display:none; }
-  .nw-root:not(.am-root) .nw-page[data-sw-step="method"]{ justify-content:center; min-height:calc(100vh - 6rem); }
-  .nw-desk-only{ display:block; }
+  .nw-root:not(.am-root) .nw-top{ max-width:34rem; margin:0 auto; padding:1.2rem 1rem; }
+  .nw-root:not(.am-root) .nw-page{ max-width:30rem; margin:0 auto; padding-left:1.5rem; padding-right:1.5rem; }
   .nw-root:not(.am-root) .nw-h1{ font-size:2rem; }
-  .nw-root[data-step="welcome"] .nw-side{ display:none; }
-  .nw-root[data-step="welcome"] .nw-top{ margin:0; }
-  .nw-root[data-step="welcome"] .nw-page{ margin:0 auto; max-width:34rem; padding:2rem 1.5rem; }
-  .nw-root[data-step="welcome"] .nw-logo.lg{ width:8rem; }
-  .nw-root[data-step="welcome"] .nw-welcome{ font-size:2.4rem; }
   .nw-guide{ align-items:center; }
   .nw-guide-in{ max-width:34rem; padding:1.6rem 2rem 1.8rem; }
   .am-root .nw-top{ max-width:none; padding:1.2rem 2.5rem; }
@@ -2835,19 +2834,20 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
   .am-wrap > .am-col{ gap:1rem; }
 }
 @media (min-width:1500px){ .am-wrap{ padding-left:8vw; padding-right:8vw; } }
+@media (min-width:900px){
+  .nw-root[data-step="welcome"] .nw-side{ display:none; }
+  .nw-root[data-step="welcome"] .nw-top{ margin:0; }
+  .nw-root[data-step="welcome"] .nw-page{ margin:0 auto; max-width:34rem; padding:2rem 1.5rem; }
+  .nw-root[data-step="welcome"] .nw-logo.lg{ width:8rem; }
+  .nw-root[data-step="welcome"] .nw-welcome{ font-size:2.4rem; }
+}
+
 .am-sheet{ position:fixed; inset:0; z-index:5; background:rgba(15,23,42,.5); display:flex; align-items:flex-end; justify-content:center; padding:1rem; animation:nwIn .2s both; }
 .am-sheet-in{ width:100%; max-width:26rem; background:var(--bg); border-radius:1.2rem; padding:1.3rem; display:flex; flex-direction:column; gap:.7rem; }
 .am-sheet-h{ font-size:1rem; font-weight:700; }
 @media (min-width:900px){ .am-sheet{ align-items:center; } }
 </style>
     <div id="signup-wizard-modal" class="nw-root hidden">
-        <aside class="nw-side" aria-hidden="true">
-            <div class="nw-logo xl"></div>
-            <p class="nw-brand">学習ProMaster</p>
-            <h2 class="nw-side-h">勉強を変える便利さ、<br>授業を彩る楽しさ。</h2>
-            <p class="nw-lead">毎日の学習を記録して、<br>学習時間をコツコツ積み上げよう。</p>
-            <p class="pm-features"><b>マイページ</b><i></i><b>カレンダー</b><i></i><b>成績管理</b><i></i><b>学習コンテンツ</b><i></i><b>期間限定</b></p>
-        </aside>
         <div class="nw-top">
             <button id="nw-back" type="button" onclick="swBack()" aria-label="戻る" class="nw-iconbtn"><i data-lucide="arrow-left"></i></button>
             <div id="nw-dots" class="nw-bar" aria-hidden="true"><i id="nw-bar-fill"></i></div>
@@ -2855,7 +2855,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         </div>
 
         <div class="sw-page nw-page" data-sw-step="method">
-            <h1 class="nw-h1 nw-desk-only">はじめましょう</h1>
             <div class="nw-hero">
                 <div class="nw-logo" role="img" aria-label="学習ProMaster"></div>
                 <p class="nw-brand">学習ProMaster</p>
@@ -2970,6 +2969,17 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <p id="sw-google-error" class="nw-error hidden"></p>
             <button type="button" onclick="swAfterGoogle()" class="nw-btn ghost">あとで</button>
             <p class="nw-note">設定のアカウント欄から、いつでも連携できます。</p>
+        </div>
+
+        <div class="sw-page nw-page hidden" data-sw-step="class">
+            <p class="nw-step">STEP 5 / 5</p>
+            <h1 class="nw-h1">クラスを<br>選びましょう</h1>
+            <p class="nw-lead">クラスに参加すると、そのクラス向けの予定・お知らせが表示されます。</p>
+            <div id="sw-class-list" class="nw-opts" role="radiogroup" aria-label="クラス"></div>
+            <p id="sw-class-error" class="nw-error hidden"></p>
+            <button id="sw-class-submit-btn" type="button" onclick="swSubmitClass()" disabled class="nw-btn solid">このクラスに参加する</button>
+            <button type="button" onclick="swGoto('welcome', { noHistory: true })" class="nw-btn ghost">あとで</button>
+            <p class="nw-note">設定のアカウント画面（プロフィール）から、いつでも変更できます。</p>
         </div>
 
         <div class="sw-page nw-page center welcome hidden" data-sw-step="welcome">
@@ -7268,6 +7278,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     console.warn('ユーザーデータの削除に失敗しました（アカウント自体の削除は続行します）', e);
                 }
                 await deleteUser(user);
+                // アカウントの切り替え一覧からも、このアカウントを消す
+                try { const k = 'pm_saved_accounts_v1'; const l = JSON.parse(localStorage.getItem(k) || '[]'); localStorage.setItem(k, JSON.stringify((Array.isArray(l) ? l : []).filter(a => a.uid !== uid))); } catch (e) {}
             },
             async signupEmail(email, password) {
                 const user = auth.currentUser;
@@ -8479,20 +8491,28 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         let swHistory = [];
         let swCurrentStep = 'method';
         let swVerifyTimer = null, swResendTimer = null, swEffectRaf = null;
-        const SW_PROGRESS = { email: 1, verify: 2, nickname: 3, google: 4, invite: 5 };
-        // 限定機能のワンタイムコードが必要なときだけ、登録の最後にその画面が加わる
+        // 登録の手順。ワンタイムコードとクラス設定は、必要なときだけ最後に加わる
         function swInviteNeeded() { return !!(window._remoteProtectedInFirestore && typeof pmIsAllowed === 'function' && !pmIsAllowed()); }
-        function swAfterGoogle() { swGoto(swInviteNeeded() ? 'invite' : 'welcome', { noHistory: true }); }
+        function swClassAvailable() { return !swInviteNeeded() && (window._remoteClasses || []).length > 0; }
+        function swStepList(current) {
+            const l = ['email', 'verify', 'nickname', 'google'];
+            if (swInviteNeeded() || current === 'invite') l.push('invite');
+            if (swClassAvailable() || current === 'class') l.push('class');
+            return l;
+        }
+        function swAfterGoogle() { swGoto(swInviteNeeded() ? 'invite' : (swClassAvailable() ? 'class' : 'welcome'), { noHistory: true }); }
+        function swAfterInvite() { swGoto(swClassAvailable() ? 'class' : 'welcome', { noHistory: true }); }
         function swRenderChrome(step) {
-            const n = SW_PROGRESS[step] || 0;
+            const list = swStepList(step);
+            const n = list.indexOf(step) + 1;
+            const total = list.length;
             const dots = document.getElementById('nw-dots');
             if (dots) {
                 dots.style.visibility = n ? 'visible' : 'hidden';
                 const fill = document.getElementById('nw-bar-fill');
-                if (fill) { const total = swInviteNeeded() ? 5 : 4;
-                fill.style.width = (n / total * 100) + '%'; fill.style.setProperty('--bw', n ? (total * 100 / n) + '%' : '100%'); }
+                if (fill) { fill.style.width = (n / total * 100) + '%'; fill.style.setProperty('--bw', n ? (total * 100 / n) + '%' : '100%'); }
             }
-            { const pg = document.querySelector('#signup-wizard-modal .sw-page[data-sw-step="' + step + '"] .nw-step'); if (pg && n) pg.textContent = 'STEP ' + n + ' / ' + (swInviteNeeded() ? 5 : 4); }
+            { const pg = document.querySelector('#signup-wizard-modal .sw-page[data-sw-step="' + step + '"] .nw-step'); if (pg && n) pg.textContent = 'STEP ' + n + ' / ' + total; }
             const back = document.getElementById('nw-back'), close = document.getElementById('nw-close');
             if (back) back.style.visibility = (step === 'email' || step === 'login') ? 'visible' : 'hidden';
             if (close) close.style.visibility = (step === 'method' && window.currentAppUser) ? 'visible' : 'hidden';
@@ -8522,6 +8542,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             }
             if (step === 'nickname') swValidateNickname();
             if (step === 'email') swUpdatePasswordStrength();
+            if (step === 'class') { swRenderClasses(); swRenderChrome(step); }
         }
         function swBack() {
             const prev = swHistory.pop();
@@ -8773,7 +8794,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 pmMarkPrompted();
                 await pmRefreshMembership();
                 showToast('確認できました。限定内容が使えます');
-                swGoto('welcome', { noHistory: true });
+                swAfterInvite();
             } catch (e) {
                 if (err) {
                     err.textContent = (e && e.code === 'permission-denied') ? 'コードが違うか、期限が切れています。開発者に確認して、もう一度送信してください' : '通信に失敗しました。時間をおいてもう一度お試しください';
@@ -8785,7 +8806,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const b2 = document.getElementById('sw-invite-submit-btn'); if (b2) b2.disabled = pmInviteNormalize((input && input.value) || '').length !== 6;
             }
         }
-        function swSkipInvite() { pmMarkPrompted(); swGoto('welcome', { noHistory: true }); }
+        function swSkipInvite() { pmMarkPrompted(); swGoto('welcome', { noHistory: true }); }   // コードを入れずに進むときは、クラス設定（限定機能）も出さない
 
         async function swLinkGoogle() {
             swHideErr('sw-google-error');
@@ -8799,6 +8820,43 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 if (e && e.code === 'auth/credential-already-in-use') msg = 'このGoogleアカウントはすでに別のアカウントで使われています';
                 if (e && e.code === 'auth/popup-closed-by-user') msg = '連携がキャンセルされました';
                 swShowErr('sw-google-error', msg);
+            }
+        }
+
+        // ---- クラス設定（登録の最後） ----
+        let swClassId = null;
+        function swRenderClasses() {
+            swClassId = null;
+            const box = document.getElementById('sw-class-list'); if (!box) return;
+            const esc = (t) => String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            box.innerHTML = (window._remoteClasses || []).map(c =>
+                '<button type="button" class="nw-opt" role="radio" aria-checked="false" data-cid="' + esc(c.id) + '"><span class="nw-radio"></span><span class="nw-opt-tx"><b>' + esc(c.name || '') + '</b>' +
+                ((c.subjects && c.subjects.length) ? '<small>' + esc(c.subjects.join('、')) + '</small>' : '') + '</span></button>').join('');
+            box.querySelectorAll('.nw-opt').forEach(b => b.addEventListener('click', () => swSelectClass(b.getAttribute('data-cid'))));
+            const btn = document.getElementById('sw-class-submit-btn'); if (btn) btn.disabled = true;
+        }
+        function swSelectClass(id) {
+            swClassId = id;
+            document.querySelectorAll('#sw-class-list .nw-opt').forEach(b => {
+                const on = b.getAttribute('data-cid') === id; b.classList.toggle('on', on); b.setAttribute('aria-checked', on ? 'true' : 'false');
+            });
+            const btn = document.getElementById('sw-class-submit-btn'); if (btn && !btn.dataset.loading) btn.disabled = !id;
+        }
+        async function swSubmitClass() {
+            if (!swClassId) return;
+            swHideErr('sw-class-error');
+            const btn = document.getElementById('sw-class-submit-btn'); if (btn) btn.dataset.loading = '1';
+            swSetBtnLoading('sw-class-submit-btn', true, '送信中…', 'このクラスに参加する');
+            try {
+                await window.AppFirebase.setMyClass(swClassId);
+                swGoto('welcome', { noHistory: true });
+            } catch (e) {
+                console.error('set class error', e);
+                swShowErr('sw-class-error', 'クラスの設定に失敗しました。時間をおいて、もう一度お試しください');
+            } finally {
+                if (btn) delete btn.dataset.loading;
+                swSetBtnLoading('sw-class-submit-btn', false, '', 'このクラスに参加する');
+                if (btn) btn.disabled = !swClassId;
             }
         }
 
@@ -8883,10 +8941,13 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         function amInitial(name) { const t = String(name || '').trim(); return t ? Array.from(t)[0].toUpperCase() : 'G'; }
         function amUpsert(user) {
             if (!user || user.isAnonymous) return;
-            const provider = (user.providerData || []).some(pd => pd.providerId === 'password') ? 'password' : ((user.providerData || [])[0] || {}).providerId || 'password';
+            const pds = user.providerData || [];
+            const gpd = pds.find(pd => pd.providerId === 'google.com');
+            const hasPw = pds.some(pd => pd.providerId === 'password');
+            const provider = gpd ? 'google.com' : (hasPw ? 'password' : ((pds[0] || {}).providerId || 'password'));
             const list = amLoad().filter(x => x.uid !== user.uid);
             const prev = amLoad().find(x => x.uid === user.uid) || {};
-            list.unshift({ uid: user.uid, email: user.email || prev.email || '', provider,
+            list.unshift({ uid: user.uid, email: user.email || prev.email || '', provider, hasPassword: hasPw, googleEmail: gpd ? (gpd.email || '') : '',
                 name: window.currentAppProfileName || user.displayName || prev.name || (user.email || ''),
                 username: window.currentAppUsername || prev.username || '', lastUsed: Date.now() });
             amSave(list);
@@ -8909,7 +8970,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const list = amLoad().sort((a, b) => (b.uid === (cur && cur.uid)) - (a.uid === (cur && cur.uid)) || b.lastUsed - a.lastUsed);
             box.innerHTML = list.map(a => {
                 const isCur = !!(cur && cur.uid === a.uid);
-                const sub = (a.username ? '@' + a.username + ' ・ ' : '') + (a.email || '');
+                const sub = (a.username ? '@' + a.username + ' ・ ' : '') + (a.email || '') + (a.googleEmail ? ' ・ Google：' + a.googleEmail : '');
                 const tag = isCur ? '<span class="am-tag">使用中</span>' : '';
                 const main = '<span class="am-avatar">' + amEsc(amInitial(a.name)) + '</span><span class="am-acc-main"><b>' + amEsc(a.name || a.email) + '</b><small>' + amEsc(sub) + '</small></span>' + tag;
                 return isCur
@@ -8980,7 +9041,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             try { if (typeof pmFlushPending === 'function') pmFlushPending(); } catch (e) {}
             if (a.provider === 'google.com') {
                 try {
-                    await window.AppFirebase.loginWithGoogle(a.email);
+                    await window.AppFirebase.loginWithGoogle(a.googleEmail || a.email);
                     closeAccountModal();
                     showToast('「' + (a.name || a.email) + '」に切り替えました');
                 } catch (e) {
