@@ -2485,13 +2485,37 @@ window.addEventListener('pagehide',stamp);
         </div>
     </aside>
 
+    <div id="profile-setup-modal" class="fixed inset-0 z-[10050] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-5 hidden">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-700">
+            <div class="text-center mb-5">
+                <div class="w-12 h-12 mx-auto rounded-full bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 flex items-center justify-center text-white mb-3">
+                    <i data-lucide="user-plus" class="w-6 h-6"></i>
+                </div>
+                <h2 class="text-lg font-black text-slate-800 dark:text-white">学習ProMasterアカウントを作成</h2>
+                <p class="text-xs font-semibold text-slate-400 mt-1"><span class="text-rose-500">ニックネームとユーザーネームは必須です。</span>どちらも入力するまで、アプリは使えません。予定・成績・進行度は、このアカウントで別の端末からも続きから使えるようになります。</p>
+            </div>
+            <input type="text" id="profile-setup-name" maxlength="20" placeholder="ニックネーム（必須・例：やまだ たろう）"
+                class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-400 mb-3">
+            <div class="mb-3">
+                <div class="flex items-center px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus-within:border-blue-400">
+                    <span class="text-sm font-black text-slate-400 mr-0.5">@</span>
+                    <input type="text" id="profile-setup-username" maxlength="20" placeholder="ユーザーネーム（必須・半角英数・アンダースコア）"
+                        class="flex-1 min-w-0 bg-transparent text-sm font-bold text-slate-900 dark:text-white focus:outline-none">
+                </div>
+                <p class="text-[10px] font-bold text-slate-400 mt-1 ml-1">アプリ内で使うIDです（3〜20文字）。あとから変更できます。</p>
+            </div>
+            <button onclick="submitProfileSetup()" class="w-full py-3 bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 text-white rounded-xl text-sm font-black hover:opacity-90 transition-all">保存して始める</button>
+            <p id="profile-setup-error" class="hidden text-[11px] font-bold text-rose-500 text-center mt-2"></p>
+        </div>
+    </div>
+
     <div id="account-modal" class="nw-root am-root hidden" role="dialog" aria-modal="true" aria-label="アカウント">
         <div class="nw-top">
             <button type="button" onclick="closeAccountModal()" aria-label="閉じる" class="nw-iconbtn"><i data-lucide="arrow-left"></i></button>
             <h2 class="am-title">アカウント</h2>
             <span class="nw-iconbtn" aria-hidden="true"></span>
         </div>
-        <div class="am-wrap">
+        <div class="am-wrap"><div class="am-col">
             <section class="am-me">
                 <span id="am-avatar" class="am-avatar">G</span>
                 <div class="am-me-tx">
@@ -2511,6 +2535,7 @@ window.addEventListener('pagehide',stamp);
                 <button id="account-menu-change-password" type="button" onclick="openPasswordChangeModal()" class="am-row hidden"><i data-lucide="key-round"></i><span class="am-rt"><b>パスワードを変更</b></span><i data-lucide="chevron-right" class="am-chev"></i></button>
             </div>
 
+            </div><div class="am-col">
             <p class="am-label">アカウントの切り替え</p>
             <div class="am-list" id="am-accounts"></div>
             <div class="am-list">
@@ -2521,6 +2546,15 @@ window.addEventListener('pagehide',stamp);
             <div class="am-list">
                 <button  type="button" onclick="closeAccountModal(); AppAuthUI.logout()" class="am-row "><i data-lucide="log-out"></i><span class="am-rt"><b>ログアウト</b></span><i data-lucide="chevron-right" class="am-chev"></i></button>
                 <button id="account-menu-delete" type="button" onclick="openAccountDeleteModal()" class="am-row danger hidden"><i data-lucide="user-x"></i><span class="am-rt"><b>アカウントを削除する（退会）</b></span><i data-lucide="chevron-right" class="am-chev"></i></button>
+            </div>
+        </div></div>
+        <div id="am-sheet" class="am-sheet hidden" role="dialog" aria-modal="true" aria-label="Googleアカウントの連携">
+            <div class="am-sheet-in">
+                <h3 class="am-sheet-h">Googleアカウントの連携</h3>
+                <p id="am-sheet-note" class="nw-lead"></p>
+                <button id="am-sheet-change" type="button" onclick="amChangeGoogle()" class="nw-btn solid">別のGoogleアカウントに変更</button>
+                <button id="am-sheet-unlink" type="button" onclick="amUnlinkGoogle()" class="nw-btn ghost">連携を解除</button>
+                <button type="button" onclick="closeGoogleSheet()" class="nw-btn ghost">キャンセル</button>
             </div>
         </div>
     </div>
@@ -2646,29 +2680,6 @@ window.addEventListener('pagehide',stamp);
     </div>
 
 
-    <div id="profile-setup-modal" class="fixed inset-0 z-[10050] bg-slate-900/95 backdrop-blur-sm flex items-center justify-center p-5 hidden">
-        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-700">
-            <div class="text-center mb-5">
-                <div class="w-12 h-12 mx-auto rounded-full bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 flex items-center justify-center text-white mb-3">
-                    <i data-lucide="user-plus" class="w-6 h-6"></i>
-                </div>
-                <h2 class="text-lg font-black text-slate-800 dark:text-white">学習ProMasterアカウントを作成</h2>
-                <p class="text-xs font-semibold text-slate-400 mt-1"><span class="text-rose-500">ニックネームとユーザーネームは必須です。</span>どちらも入力するまで、アプリは使えません。予定・成績・進行度は、このアカウントで別の端末からも続きから使えるようになります。</p>
-            </div>
-            <input type="text" id="profile-setup-name" maxlength="20" placeholder="ニックネーム（必須・例：やまだ たろう）"
-                class="w-full px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-400 mb-3">
-            <div class="mb-3">
-                <div class="flex items-center px-4 py-3 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl focus-within:border-blue-400">
-                    <span class="text-sm font-black text-slate-400 mr-0.5">@</span>
-                    <input type="text" id="profile-setup-username" maxlength="20" placeholder="ユーザーネーム（必須・半角英数・アンダースコア）"
-                        class="flex-1 min-w-0 bg-transparent text-sm font-bold text-slate-900 dark:text-white focus:outline-none">
-                </div>
-                <p class="text-[10px] font-bold text-slate-400 mt-1 ml-1">アプリ内で使うIDです（3〜20文字）。あとから変更できます。</p>
-            </div>
-            <button onclick="submitProfileSetup()" class="w-full py-3 bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 text-white rounded-xl text-sm font-black hover:opacity-90 transition-all">保存して始める</button>
-            <p id="profile-setup-error" class="hidden text-[11px] font-bold text-rose-500 text-center mt-2"></p>
-        </div>
-    </div>
 
 <style id="nw-style">
 .nw-root{ --bg:var(--nd-paper,#f7f4ee); --fg:var(--nd-ink,#2a2723); --sub:var(--nd-sub,#6f685d); --mut:#8d8576; --line:var(--nd-line,#e4ddd0); --field:var(--nd-surface,#fffdf9); --accent:var(--nd-accent-deep,#3f6b77); --solid:var(--nd-accent-deep,#3f6b77); --solidfg:#fffdf9; --blue:#3478f0; --sky:#339af8; --yel:#fbbf2c; --pink:#f4457f;
@@ -2795,8 +2806,48 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 .am-x{ width:2rem; height:2rem; border-radius:.6rem; display:flex; align-items:center; justify-content:center; color:var(--mut); flex-shrink:0; }
 .am-x:hover{ background:var(--line); }
 .am-note{ font-size:.66rem; line-height:1.7; font-weight:600; color:var(--mut); margin-top:-.3rem; }
+
+.nw-logo.xl{ width:8rem; }
+.nw-side{ display:none; }
+.nw-desk-only{ display:none; }
+.am-col{ display:flex; flex-direction:column; gap:.9rem; min-width:0; }
+/* ===== パソコン：画面全体を使う ===== */
+@media (min-width:900px){
+  .nw-side{ display:flex; flex-direction:column; justify-content:center; gap:1.1rem; position:fixed; left:0; top:0; bottom:0; width:46%; padding:4rem min(5vw,5rem); background:var(--nd-paper2,#efeadf); border-right:1px solid var(--line); }
+  .nw-side-h{ font-size:clamp(1.8rem,2.6vw,2.6rem); line-height:1.4; font-weight:700; letter-spacing:-.01em; }
+  .nw-side .nw-lead{ font-size:1rem; }
+  .nw-side .pm-features{ font-size:.85rem; margin-top:.4rem; }
+  .nw-root:not(.am-root) .nw-top{ max-width:none; margin:0 0 0 46%; padding:1.2rem min(4vw,3.5rem); }
+  .nw-root:not(.am-root) .nw-page{ max-width:none; margin:0 0 0 46%; padding:2rem max(2rem, calc((54vw - 30rem) / 2)) 4rem; }
+  .nw-root:not(.am-root) .nw-page .nw-hero{ display:none; }
+  .nw-root:not(.am-root) .nw-page[data-sw-step="method"]{ justify-content:center; min-height:calc(100vh - 6rem); }
+  .nw-desk-only{ display:block; }
+  .nw-root:not(.am-root) .nw-h1{ font-size:2rem; }
+  .nw-root[data-step="welcome"] .nw-side{ display:none; }
+  .nw-root[data-step="welcome"] .nw-top{ margin:0; }
+  .nw-root[data-step="welcome"] .nw-page{ margin:0 auto; max-width:34rem; padding:2rem 1.5rem; }
+  .nw-root[data-step="welcome"] .nw-logo.lg{ width:8rem; }
+  .nw-root[data-step="welcome"] .nw-welcome{ font-size:2.4rem; }
+  .nw-guide{ align-items:center; }
+  .nw-guide-in{ max-width:34rem; padding:1.6rem 2rem 1.8rem; }
+  .am-root .nw-top{ max-width:none; padding:1.2rem 2.5rem; }
+  .am-wrap{ max-width:none; padding:1rem 2.5rem 3rem; display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); gap:2rem; align-items:start; }
+  .am-wrap > .am-col{ gap:1rem; }
+}
+@media (min-width:1500px){ .am-wrap{ padding-left:8vw; padding-right:8vw; } }
+.am-sheet{ position:fixed; inset:0; z-index:5; background:rgba(15,23,42,.5); display:flex; align-items:flex-end; justify-content:center; padding:1rem; animation:nwIn .2s both; }
+.am-sheet-in{ width:100%; max-width:26rem; background:var(--bg); border-radius:1.2rem; padding:1.3rem; display:flex; flex-direction:column; gap:.7rem; }
+.am-sheet-h{ font-size:1rem; font-weight:700; }
+@media (min-width:900px){ .am-sheet{ align-items:center; } }
 </style>
     <div id="signup-wizard-modal" class="nw-root hidden">
+        <aside class="nw-side" aria-hidden="true">
+            <div class="nw-logo xl"></div>
+            <p class="nw-brand">学習ProMaster</p>
+            <h2 class="nw-side-h">勉強を変える便利さ、<br>授業を彩る楽しさ。</h2>
+            <p class="nw-lead">毎日の学習を記録して、<br>学習時間をコツコツ積み上げよう。</p>
+            <p class="pm-features"><b>マイページ</b><i></i><b>カレンダー</b><i></i><b>成績管理</b><i></i><b>学習コンテンツ</b><i></i><b>期間限定</b></p>
+        </aside>
         <div class="nw-top">
             <button id="nw-back" type="button" onclick="swBack()" aria-label="戻る" class="nw-iconbtn"><i data-lucide="arrow-left"></i></button>
             <div id="nw-dots" class="nw-bar" aria-hidden="true"><i id="nw-bar-fill"></i></div>
@@ -2804,6 +2855,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         </div>
 
         <div class="sw-page nw-page" data-sw-step="method">
+            <h1 class="nw-h1 nw-desk-only">はじめましょう</h1>
             <div class="nw-hero">
                 <div class="nw-logo" role="img" aria-label="学習ProMaster"></div>
                 <p class="nw-brand">学習ProMaster</p>
@@ -2916,7 +2968,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <p class="nw-lead">連携すると、次回からワンタップでログインできます。</p>
             <button type="button" onclick="swLinkGoogle()" class="nw-btn ghost"><svg viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92a5.06 5.06 0 0 1-2.2 3.32v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.1z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.99.66-2.25 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.84 14.09A6.6 6.6 0 0 1 5.5 12c0-.73.13-1.43.34-2.09V7.07H2.18A11 11 0 0 0 1 12c0 1.77.42 3.45 1.18 4.93z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1A11 11 0 0 0 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg><span>Googleアカウントと連携</span></button>
             <p id="sw-google-error" class="nw-error hidden"></p>
-            <button type="button" onclick="swGoto('welcome', { noHistory: true })" class="nw-btn ghost">あとで</button>
+            <button type="button" onclick="swAfterGoogle()" class="nw-btn ghost">あとで</button>
             <p class="nw-note">設定のアカウント欄から、いつでも連携できます。</p>
         </div>
 
@@ -6408,7 +6460,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             linkWithCredential, EmailAuthProvider, sendPasswordResetEmail,
             sendEmailVerification,
             GoogleAuthProvider, signInWithPopup, linkWithPopup,
-            deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, updatePassword, fetchSignInMethodsForEmail
+            deleteUser, reauthenticateWithCredential, reauthenticateWithPopup, updatePassword, fetchSignInMethodsForEmail, unlink
         } from "https://www.gstatic.com/firebasejs/10.13.0/firebase-auth.js";
         import {
             getFirestore, doc, getDoc, setDoc, updateDoc, deleteDoc, serverTimestamp,
@@ -7291,9 +7343,18 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
                 const provider = new GoogleAuthProvider();
+                provider.setCustomParameters({ prompt: 'select_account' });   // 連携するGoogleアカウントを、毎回選べるようにする
                 const result = await linkWithPopup(user, provider);
                 await ensureUserDoc(result.user);
                 return result.user;
+            },
+            // Googleの連携を解除する（メール＋パスワードでもログインできるアカウントだけ）
+            async unlinkGoogleAccount() {
+                const user = auth.currentUser;
+                if (!user) throw new Error('not logged in');
+                if (!(user.providerData || []).some(pd => pd.providerId === 'password')) throw Object.assign(new Error('only provider'), { code: 'app/only-provider' });
+                await unlink(user, 'google.com');
+                return user;
             },
             async loginWithGoogle(hintEmail) {
                 const provider = new GoogleAuthProvider();
@@ -8328,6 +8389,10 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 
         function swWizardActive() { const w = document.getElementById('signup-wizard-modal'); return !!(w && !w.classList.contains('hidden')); }
         function openProfileSetupModal(user) { if (window.__PM_PANE) return; if (swWizardActive()) return;   // 新規登録の途中は、ここで名前の入力を出さない（ウィザードの中で入力する）
+            // 登録済みアカウントで、ニックネームかユーザーネームが空のときだけ出す（ゲストには出さない）
+            const _u = user || window.currentAppUser;
+            if (!_u || _u.isAnonymous) return;
+            if (!(isPlaceholderProfileName(window.currentAppProfileName) || !window.currentAppUsername)) return;   // 新規登録の途中は、ここで名前の入力を出さない（ウィザードの中で入力する）
             const modal = document.getElementById('profile-setup-modal');
             const input = document.getElementById('profile-setup-name');
             const usernameInput = document.getElementById('profile-setup-username');
@@ -8414,21 +8479,27 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         let swHistory = [];
         let swCurrentStep = 'method';
         let swVerifyTimer = null, swResendTimer = null, swEffectRaf = null;
-        const SW_PROGRESS = { email: 1, verify: 2, nickname: 3, invite: 3, google: 4 };
+        const SW_PROGRESS = { email: 1, verify: 2, nickname: 3, google: 4, invite: 5 };
+        // 限定機能のワンタイムコードが必要なときだけ、登録の最後にその画面が加わる
+        function swInviteNeeded() { return !!(window._remoteProtectedInFirestore && typeof pmIsAllowed === 'function' && !pmIsAllowed()); }
+        function swAfterGoogle() { swGoto(swInviteNeeded() ? 'invite' : 'welcome', { noHistory: true }); }
         function swRenderChrome(step) {
             const n = SW_PROGRESS[step] || 0;
             const dots = document.getElementById('nw-dots');
             if (dots) {
                 dots.style.visibility = n ? 'visible' : 'hidden';
                 const fill = document.getElementById('nw-bar-fill');
-                if (fill) { fill.style.width = (n * 25) + '%'; fill.style.setProperty('--bw', n ? (400 / n) + '%' : '100%'); }
+                if (fill) { const total = swInviteNeeded() ? 5 : 4;
+                fill.style.width = (n / total * 100) + '%'; fill.style.setProperty('--bw', n ? (total * 100 / n) + '%' : '100%'); }
             }
+            { const pg = document.querySelector('#signup-wizard-modal .sw-page[data-sw-step="' + step + '"] .nw-step'); if (pg && n) pg.textContent = 'STEP ' + n + ' / ' + (swInviteNeeded() ? 5 : 4); }
             const back = document.getElementById('nw-back'), close = document.getElementById('nw-close');
             if (back) back.style.visibility = (step === 'email' || step === 'login') ? 'visible' : 'hidden';
             if (close) close.style.visibility = (step === 'method' && window.currentAppUser) ? 'visible' : 'hidden';
         }
         function swShowStep(step) {
             swCurrentStep = step;
+            { const r = document.getElementById('signup-wizard-modal'); if (r) r.setAttribute('data-step', step); }
             document.querySelectorAll('#signup-wizard-modal .sw-page').forEach(el => {
                 el.classList.toggle('hidden', el.getAttribute('data-sw-step') !== step);
             });
@@ -8679,7 +8750,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 await window.AppFirebase.setProfileName(nickname);
                 if (typeof refreshStudyProfile === 'function') refreshStudyProfile();
                 const wn = document.getElementById('sw-welcome-name'); if (wn) wn.textContent = nickname;
-                swGoto((window._remoteProtectedInFirestore && typeof pmIsAllowed === 'function' && !pmIsAllowed()) ? 'invite' : 'google', { noHistory: true });
+                swGoto('google', { noHistory: true });
             } catch (e) {
                 console.error('save nickname error', e);
                 showErr('保存に失敗しました。もう一度お試しください');
@@ -8702,7 +8773,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 pmMarkPrompted();
                 await pmRefreshMembership();
                 showToast('確認できました。限定内容が使えます');
-                swGoto('google', { noHistory: true });
+                swGoto('welcome', { noHistory: true });
             } catch (e) {
                 if (err) {
                     err.textContent = (e && e.code === 'permission-denied') ? 'コードが違うか、期限が切れています。開発者に確認して、もう一度送信してください' : '通信に失敗しました。時間をおいてもう一度お試しください';
@@ -8714,14 +8785,14 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const b2 = document.getElementById('sw-invite-submit-btn'); if (b2) b2.disabled = pmInviteNormalize((input && input.value) || '').length !== 6;
             }
         }
-        function swSkipInvite() { pmMarkPrompted(); swGoto('google', { noHistory: true }); }
+        function swSkipInvite() { pmMarkPrompted(); swGoto('welcome', { noHistory: true }); }
 
         async function swLinkGoogle() {
             swHideErr('sw-google-error');
             try {
                 await window.AppFirebase.linkGoogleAccount();
                 showToast('Googleアカウントと連携しました');
-                swGoto('welcome', { noHistory: true });
+                swAfterGoogle();
             } catch (e) {
                 console.error('google link error', e);
                 let msg = 'Google連携に失敗しました。時間をおいて再度お試しください';
@@ -8860,6 +8931,47 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         function closeAccountModal() {
             const modal = document.getElementById('account-modal'); if (modal) modal.classList.add('hidden');
             document.documentElement.classList.remove('am-open');
+        }
+        // ---- Googleアカウントの連携：変更・解除 ----
+        function openGoogleSheet() {
+            const u = window.currentAppUser; if (!u) return;
+            const g = (u.providerData || []).find(pd => pd.providerId === 'google.com');
+            const hasPw = (u.providerData || []).some(pd => pd.providerId === 'password');
+            const note = document.getElementById('am-sheet-note');
+            if (note) note.textContent = '連携中：' + ((g && g.email) || 'Googleアカウント') + (hasPw ? '' : '\nこのアカウントはGoogleでログインしているため、連携の変更・解除はできません。');
+            if (note) note.style.whiteSpace = 'pre-line';
+            ['am-sheet-change', 'am-sheet-unlink'].forEach(id => { const b = document.getElementById(id); if (b) b.classList.toggle('hidden', !hasPw); });
+            const sh = document.getElementById('am-sheet'); if (sh) sh.classList.remove('hidden');
+        }
+        function closeGoogleSheet() { const sh = document.getElementById('am-sheet'); if (sh) sh.classList.add('hidden'); }
+        async function amChangeGoogle() {
+            closeGoogleSheet();
+            try {
+                await window.AppFirebase.unlinkGoogleAccount();
+                updateAccountMenuDisplay(window.currentAppUser);
+                await window.AppFirebase.linkGoogleAccount();
+                showToast('Googleアカウントを変更しました');
+            } catch (e) {
+                console.error('change google error', e);
+                let msg = '変更に失敗しました。時間をおいて再度お試しください';
+                if (e && e.code === 'auth/credential-already-in-use') msg = 'このGoogleアカウントはすでに別のアカウントで使われています。連携は解除されたままです';
+                else if (e && e.code === 'auth/popup-closed-by-user') msg = '変更がキャンセルされました。連携は解除されたままなので、もう一度連携してください';
+                else if (e && e.code === 'app/only-provider') msg = 'このアカウントはGoogleでログインしているため、変更できません';
+                showToast(msg);
+            }
+            updateAccountMenuDisplay(window.currentAppUser);
+        }
+        async function amUnlinkGoogle() {
+            if (!confirm('Googleアカウントとの連携を解除しますか？（これからは、メールアドレスとパスワードでログインします）')) return;
+            closeGoogleSheet();
+            try {
+                await window.AppFirebase.unlinkGoogleAccount();
+                showToast('Googleアカウントとの連携を解除しました');
+            } catch (e) {
+                console.error('unlink google error', e);
+                showToast(e && e.code === 'app/only-provider' ? 'このアカウントはGoogleでログインしているため、解除できません' : '解除に失敗しました。時間をおいて再度お試しください');
+            }
+            updateAccountMenuDisplay(window.currentAppUser);
         }
         function amForget(uid) { amSave(amLoad().filter(a => a.uid !== uid)); amRender(); }
         function amAddAccount() { closeAccountModal(); openSignupWizard('login'); }
@@ -11839,10 +11951,10 @@ const dk = isDocked(d);
                 if (linkGoogleBtn) {
                     const googleLinked = (user.providerData || []).some(pd => pd.providerId === 'google.com');
                     linkGoogleBtn.classList.remove('hidden');
-                    linkGoogleBtn.disabled = googleLinked;
-                    linkGoogleBtn.classList.toggle('cursor-default', googleLinked);
+                    linkGoogleBtn.disabled = false;
+                    const gpd = (user.providerData || []).find(pd => pd.providerId === 'google.com');
                     const st = document.getElementById('account-menu-link-google-state');
-                    if (st) st.textContent = googleLinked ? '連携済み' : '未連携（タップして連携）';
+                    if (st) st.textContent = googleLinked ? ('連携中：' + (gpd && gpd.email ? gpd.email : 'Googleアカウント') + '（タップして変更）') : '未連携（タップして連携）';
                 }
                 if (messagesBtn) messagesBtn.classList.remove('hidden');
                 if (privacyToggle) privacyToggle.classList.remove('hidden');
@@ -11855,7 +11967,7 @@ const dk = isDocked(d);
         async function linkGoogleFromMenu() {
             const user = window.currentAppUser;
             if (!user || user.isAnonymous) return;
-            if ((user.providerData || []).some(pd => pd.providerId === 'google.com')) return;
+            if ((user.providerData || []).some(pd => pd.providerId === 'google.com')) { openGoogleSheet(); return; }
             try {
                 await window.AppFirebase.linkGoogleAccount();
                 showToast('Googleアカウントと連携しました');
