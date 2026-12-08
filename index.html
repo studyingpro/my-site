@@ -2846,6 +2846,14 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 .am-sheet-in{ width:100%; max-width:26rem; background:var(--bg); border-radius:1.2rem; padding:1.3rem; display:flex; flex-direction:column; gap:.7rem; }
 .am-sheet-h{ font-size:1rem; font-weight:700; }
 @media (min-width:900px){ .am-sheet{ align-items:center; } }
+/* ===== 入力画面を、画面（縦・横）の真ん中に置く ===== */
+.nw-root:not(.am-root):not(.hidden){ display:flex; flex-direction:column; padding:4.5rem 0; }
+.nw-root:not(.am-root) .nw-top{ position:fixed; top:0; left:0; right:0; margin:0 auto; z-index:6; }
+.nw-root:not(.am-root) .nw-page{ margin:auto; width:100%; min-height:0; flex-shrink:0; padding-top:0; padding-bottom:0; }
+.nw-root:not(.am-root) .nw-page.welcome{ min-height:0; }
+.nw-root:not(.am-root)[data-step="welcome"] .nw-page{ margin:auto; }
+.nw-root:not(.am-root) .nw-step, .nw-root:not(.am-root) .nw-eyebrow{ margin-top:0; }
+.nw-root:not(.am-root) .nw-hero{ margin:0 0 .4rem; }
 </style>
     <div id="signup-wizard-modal" class="nw-root hidden">
         <div class="nw-top">
@@ -7267,11 +7275,28 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     await reauthenticateWithPopup(user, new GoogleAuthProvider());
                 }
                 const uid = user.uid;
+                const forgetSaved = () => { try { const k = 'pm_saved_accounts_v1'; const l = JSON.parse(localStorage.getItem(k) || '[]'); localStorage.setItem(k, JSON.stringify((Array.isArray(l) ? l : []).filter(a => a.uid !== uid))); } catch (e) {} };
+                // まず Worker（サーバー側）に、Authentication と Firestore のデータをまとめて消してもらう
+                try {
+                    const token = await user.getIdToken(true);
+                    const res = await fetch('https://promaster-api.kawaa1456.workers.dev/admin/delete-user', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ uid }) });
+                    if (res.ok) { forgetSaved(); try { await signOut(auth); } catch (e) {} return; }
+                } catch (e) { console.warn('Worker経由の削除に失敗。この端末から直接削除します', e); }
+                // Worker が使えないときは、この端末から消す（開発者のユーザー一覧に出る publicProfiles なども一緒に）
                 try {
                     const snap = await getDoc(doc(db, 'users', uid));
                     const uname = snap.exists() ? snap.data().username : null;
                     if (uname) {
                         try { await deleteDoc(doc(db, 'usernames', uname)); } catch (e) {  }
+                    }
+                    for (const sub of ['appData', 'privateFeedPosts']) {
+                        try { const ss = await getDocs(collection(db, 'users', uid, sub)); for (const d of ss.docs) { try { await deleteDoc(d.ref); } catch (e) {} } } catch (e) {}
+                    }
+                    for (const [col, field] of [['posts', 'uid'], ['follows', 'followerUid'], ['follows', 'followeeUid']]) {
+                        try { const qs = await getDocs(query(collection(db, col), where(field, '==', uid), limit(300))); for (const d of qs.docs) { try { await deleteDoc(d.ref); } catch (e) {} } } catch (e) {}
+                    }
+                    for (const col of ['publicProfiles', 'members', 'inviteCodes', 'inviteRequests', 'staff', 'leaderboard']) {
+                        try { await deleteDoc(doc(db, col, uid)); } catch (e) {}
                     }
                     await deleteDoc(doc(db, 'users', uid));
                 } catch (e) {
@@ -7536,6 +7561,22 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const ref = doc(db, 'staff', uid), cur = await getDoc(ref);
                 if (cur.exists()) await setDoc(ref, { active: !!on, name: cur.data().name || name, updatedAt: serverTimestamp() }, { merge: true });
                 else await setDoc(ref, { name, active: !!on, ranges: {}, createdAt: serverTimestamp() });
+            },
+            // 他のユーザーを完全に削除する（開発者用）。Firebase Authentication と Firestore のデータを、Worker（サーバー側）が消す
+            async adminDeleteUser(uid) {
+                const user = auth.currentUser;
+                if (!user) throw Object.assign(new Error('not logged in'), { code: 'app/not-logged-in' });
+                const token = await user.getIdToken();
+                let res;
+                try { res = await fetch('https://promaster-api.kawaa1456.workers.dev/admin/delete-user', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ uid }) }); }
+                catch (e) { throw Object.assign(new Error('network'), { code: 'app/worker-unreachable' }); }
+                if (res.ok) return true;
+                let detail = ''; try { detail = (await res.json()).error || ''; } catch (e) {}
+                const code = res.status === 404 || res.status === 405 ? 'app/worker-missing'
+                    : detail === 'target-is-official' ? 'app/target-is-official'
+                    : (res.status === 401 || res.status === 403) ? 'app/forbidden'
+                    : detail === 'not-configured' ? 'app/worker-not-configured' : 'app/delete-failed';
+                throw Object.assign(new Error(detail || ('status ' + res.status)), { code });
             },
             async setUserOfficialBadge(uid, isOfficial) {
                 await setDoc(doc(db, 'publicProfiles', uid), { isOfficial: !!isOfficial }, { merge: true });
@@ -22686,6 +22727,28 @@ async function devAutoEnter() {
                 if (document.getElementById('dev-official-search').value.trim()) runDevOfficialSearch(); else loadDevOfficialAllUsers();
             } catch (e) { showToast(e && e.code === 'permission-denied' ? 'この操作を行う権限がありません' : '変更に失敗しました'); btn.disabled = false; }
         }
+        async function onDeleteUserClick(uid, btn) {
+            const name = btn.getAttribute('data-del-name') || '名無しさん';
+            if (!confirm('「' + name + '」のアカウントを完全に削除します。\n\nFirebase（ログイン情報とデータ）から消え、このユーザー一覧からも消えます。元に戻せません。\n\n本当に削除しますか？')) return;
+            btn.disabled = true; const label = btn.textContent; btn.textContent = '削除中…';
+            try {
+                await window.AppFirebase.adminDeleteUser(uid);
+                showToast('「' + name + '」のアカウントを削除しました');
+                const row = btn.closest('div.flex'); if (row) row.remove();
+                if (typeof loadDevUserCount === 'function') loadDevUserCount();
+            } catch (e) {
+                console.error('admin delete user error', e);
+                const m = {
+                    'app/worker-missing': '未対応：Workerに worker-deleteuser.js を組み込んでください',
+                    'app/worker-not-configured': 'Workerの設定（FIREBASE_SERVICE_ACCOUNT / FIREBASE_API_KEY）が足りません',
+                    'app/worker-unreachable': 'Workerに届きませんでした。通信とWorkerのデプロイを確認してください',
+                    'app/forbidden': '削除する権限がありません（admins登録または公式マークが必要です）',
+                    'app/target-is-official': '公式・開発者のアカウントは、ここからは削除できません',
+                }[e && e.code] || '削除に失敗しました。時間をおいて再度お試しください';
+                showToast(m);
+                btn.disabled = false; btn.textContent = label;
+            }
+        }
         async function onToggleStaffClick(uid, btn) {
             btn.disabled = true;
             try {
@@ -22707,6 +22770,7 @@ async function devAutoEnter() {
                 </div>
                 <button onclick="onToggleBanClick('${profile.uid}', this)" data-ban-name="${escapeHtmlText(profile.nickname || '名無しさん')}" ${isOfficial ? 'disabled title="公式アカウントはBANできません"' : ''} class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border ${devBanMap[profile.uid] ? 'bg-rose-500 border-rose-500 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'} ${isOfficial ? 'opacity-40' : ''}">${devBanMap[profile.uid] ? 'BAN中' : 'BAN'}</button>
                 <button onclick="onToggleStaffClick('${profile.uid}', this)" data-staff-name="${escapeHtmlText(profile.nickname || '名無しさん')}" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border ${devStaffMap[profile.uid] && devStaffMap[profile.uid].active ? 'bg-emerald-500 border-emerald-500 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'}">${devStaffMap[profile.uid] && devStaffMap[profile.uid].active ? 'スタッフ中' : 'スタッフにする'}</button>
+                <button onclick="onDeleteUserClick('${profile.uid}', this)" data-del-name="${escapeHtmlText(profile.nickname || '名無しさん')}" ${(isOfficial || (window.currentAppUser && window.currentAppUser.uid === profile.uid)) ? 'disabled title="公式アカウント・自分自身は、ここから削除できません"' : ''} class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border border-rose-300 dark:border-rose-700 text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-900/20 disabled:opacity-40 disabled:cursor-not-allowed">削除</button>
                 <button onclick="onToggleOfficialClick('${profile.uid}', ${isOfficial}, this)" class="shrink-0 px-3 py-1.5 rounded-full text-[11px] font-black border ${isOfficial ? 'bg-blue-500 border-blue-500 text-white' : 'border-slate-300 dark:border-slate-600 text-slate-500 dark:text-slate-400'}">
                     ${isOfficial ? '公式マークON' : '公式マークOFF'}
                 </button>
