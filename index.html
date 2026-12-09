@@ -8192,6 +8192,10 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             swGoto(step, { noHistory: true });
         }
         function swWizardActive() { const w = document.getElementById('signup-wizard-modal'); return !!(w && !w.classList.contains('hidden')); }
+        const PLACEHOLDER_PROFILE_NAMES = ['名無しさん', '名無し', 'ゲスト'];
+        function isPlaceholderProfileName(n) {
+            return !n || PLACEHOLDER_PROFILE_NAMES.includes(String(n).trim());
+        }
         function openProfileSetupModal(user) { swEnforceRegistration(); }   // 名前の入力も、登録の画面（途中から再開）で行う
         function enforceProfileSetup() { swEnforceRegistration(); }
         function closeProfileSetupModal() {
