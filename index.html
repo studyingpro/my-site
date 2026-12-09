@@ -2994,6 +2994,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <p id="sw-invite-error" class="nw-error hidden"></p>
             <button id="sw-invite-submit-btn" type="button" onclick="swSubmitInvite()" disabled class="pm-otp-submit nw-btn solid hidden">確認する</button>
             <button id="sw-invite-resend-btn" type="button" onclick="pmRequestInviteCode('sw')" class="nw-btn ghost hidden">コードが届かないときは、もう一度送信する</button>
+            <button id="sw-notice-btn" type="button" onclick="swToggleNotices()" class="nw-btn ghost">お知らせを見る（コードが届いているか確認）</button>
+            <div id="sw-notice-box" style="display:none;flex-direction:column;gap:.6rem;text-align:left"></div>
             <button type="button" onclick="swSignOutFromWizard()" class="nw-btn ghost">ログアウトして別のアカウントを使う</button>
             <p class="nw-note">登録を完了するには、コードの入力が必要です。※あとから、設定の「ワンタイムコードを入力」でも入力できます。</p>
         </div>
@@ -8143,6 +8145,37 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             }
         }
 
+        // ---- ワンタイムコードの画面で、お知らせ（コードが届く場所）をその場で見られるようにする ----
+        let swNoticeTimer = null, swNoticeOpen = false;
+        function swNoticeEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+        async function swLoadNotices() {
+            const box = document.getElementById('sw-notice-box'); if (!box) return;
+            let mine = []; try { mine = await window.AppFirebase.listInbox(); } catch (e) {}
+            const pub = (window._remoteAnnouncements || []).map(a => ({ title: a.title || '', body: a.body || '', from: '運営のお知らせ', createdMs: Date.parse(a.createdAt || a.date || '') || 0, pub: true }));
+            const list = mine.map(m => ({ title: m.title || '', body: m.body || '', from: m.from || '開発者から', createdMs: m.createdMs || 0 })).concat(pub).sort((a, b) => b.createdMs - a.createdMs).slice(0, 10);
+            box.innerHTML = list.length ? list.map(m => {
+                const code = (/(?:^|[^\d])(\d{3})[-\s]?(\d{3})(?!\d)/.exec(m.title + ' ' + m.body) || []);
+                const digits = code.length ? code[1] + code[2] : '';
+                return '<div style="border:1px solid var(--line);border-radius:.8rem;padding:.7rem .8rem;background:var(--field)"><p style="font-size:.66rem;font-weight:700;color:var(--mut)">' + swNoticeEsc(m.from) + '</p>'
+                    + (m.title ? '<p style="font-size:.85rem;font-weight:800;color:var(--fg);margin-top:.15rem">' + swNoticeEsc(m.title) + '</p>' : '')
+                    + '<p style="font-size:.78rem;font-weight:600;color:var(--sub);white-space:pre-wrap;margin-top:.2rem">' + swNoticeEsc(m.body) + '</p>'
+                    + (digits ? '<button type="button" class="nw-btn solid" style="margin-top:.6rem" onclick="swUseNoticeCode(\'' + digits + '\')">このコード（' + digits.slice(0, 3) + '-' + digits.slice(3) + '）を入力する</button>' : '') + '</div>';
+            }).join('') : '<p style="font-size:.78rem;font-weight:600;color:var(--mut);text-align:center">まだお知らせはありません。コードが届くまで、少しお待ちください。</p>';
+        }
+        function swUseNoticeCode(d) {
+            const input = document.getElementById('sw-invite-input'); if (!input) return;
+            input.value = d; try { pmOtpSync(input); } catch (e) {}
+            input.dispatchEvent(new Event('input', { bubbles: true }));
+            input.focus();
+        }
+        function swToggleNotices(force) {
+            const box = document.getElementById('sw-notice-box'); const btn = document.getElementById('sw-notice-btn'); if (!box) return;
+            swNoticeOpen = typeof force === 'boolean' ? force : !swNoticeOpen;
+            box.style.display = swNoticeOpen ? 'flex' : 'none';
+            if (btn) btn.textContent = swNoticeOpen ? 'お知らせを閉じる' : 'お知らせを見る（コードが届いているか確認）';
+            if (swNoticeTimer) { clearInterval(swNoticeTimer); swNoticeTimer = null; }
+            if (swNoticeOpen) { swLoadNotices(); swNoticeTimer = setInterval(() => { if (swCurrentStep !== 'invite') { swToggleNotices(false); return; } swLoadNotices(); }, 8000); }
+        }
         // ---- 登録の必須項目（メール・パスワード・ニックネーム・ユーザーネーム・ワンタイムコード・クラス）と、途中からの再開 ----
         async function swSignOutFromWizard() {
             try { await window.AppFirebase.logout(); } catch (e) {}
@@ -8311,6 +8344,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             if (opts.noHistory) swHistory = [];
             else if (swCurrentStep && swCurrentStep !== step) swHistory.push(swCurrentStep);
             swShowStep(step);
+            if (step !== 'invite' && swNoticeOpen) swToggleNotices(false);
             if (step === 'invite') {
                 const ii = document.getElementById('sw-invite-input'); if (ii) { ii.value = ''; pmOtpSync(ii); }
                 const ie = document.getElementById('sw-invite-error'); if (ie) ie.classList.add('hidden');
