@@ -2324,9 +2324,6 @@ window.addEventListener('pagehide',stamp);
 <i data-lucide="arrow-right" class="w-4 h-4"></i>
                 </button>
                 <button id="auth-btn-login" onclick="requireTermsConsent(() => openSignupWizard())" class="w-full py-3.5 rounded-xl bg-slate-100 dark:bg-slate-800 text-sm font-black text-slate-900 dark:text-white hover:bg-slate-200 dark:hover:bg-slate-700 transition-colors">ログイン<em class="pm-gate-sub">（登録済みの方）</em></button>
-                <button id="auth-btn-guest" onclick="requireTermsConsent(() => AppAuthUI.loginWith('guest'))" class="w-full py-2 text-xs font-bold text-slate-400 hover:text-slate-600 dark:hover:text-slate-300 transition-colors">
-                    ゲストとして入る
-                </button>
             </div>
             <p class="text-[10px] font-bold text-slate-400 text-center leading-relaxed mt-4">ご利用の前に、<button type="button" onclick="openTermsModal()" class="underline text-blue-500 dark:text-cyan-400 font-black">利用規約</button>の確認と同意が必要です（上のボタンを押すと、規約が表示されます）。</p>
             <p id="auth-gate-error-old" class="hidden text-[11px] font-bold text-rose-500 text-center mt-3"></p>
@@ -2516,7 +2513,7 @@ window.addEventListener('pagehide',stamp);
                     <button id="account-entry-btn" type="button" onclick="openAccountModal()" class="w-full flex items-center space-x-3 px-3.5 py-3 text-left rounded-xl hover:bg-slate-50 dark:hover:bg-slate-800/60 transition-colors">
                         <span id="account-entry-avatar" class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-sm font-black flex items-center justify-center shrink-0">G</span>
                         <span class="flex-1 min-w-0">
-                            <span id="account-entry-name" class="block text-xs font-black text-slate-800 dark:text-slate-100 truncate">ゲスト</span>
+                            <span id="account-entry-name" class="block text-xs font-black text-slate-800 dark:text-slate-100 truncate">未ログイン</span>
                             <span id="account-entry-sub" class="block text-[10px] font-bold text-slate-400 mt-0.5 truncate">アカウントの管理・切り替え</span>
                         </span>
                         <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
@@ -2559,7 +2556,7 @@ window.addEventListener('pagehide',stamp);
             <section class="am-me">
                 <span id="am-avatar" class="am-avatar">G</span>
                 <div class="am-me-tx">
-                    <p id="account-menu-name" class="am-name">ゲスト</p>
+                    <p id="account-menu-name" class="am-name">未ログイン</p>
                     <p id="account-menu-username" class="am-user hidden"></p>
                     <p id="account-menu-type" class="am-sub">ログインせずに利用中</p>
                     <p id="account-menu-class" class="am-sub">クラス：未参加</p>
@@ -2569,7 +2566,6 @@ window.addEventListener('pagehide',stamp);
 
             <p class="am-label">アカウント情報</p>
             <div class="am-list">
-                <button id="account-menu-link-email" type="button" onclick="openSignupWizard()" class="am-row hidden"><i data-lucide="user-plus"></i><span class="am-rt"><b>学習ProMasterアカウントを作成する</b><small>登録すると、別の端末でも使えます（ゲストのデータは引き継がれません）</small></span><i data-lucide="chevron-right" class="am-chev"></i></button>
                 <button id="account-menu-edit-profile" type="button" onclick="closeAccountModal(); openProfileSettings()" class="am-row hidden"><i data-lucide="pencil"></i><span class="am-rt"><b>プロフィールを編集</b><small>ニックネーム・ユーザーネーム・クラスなど</small></span><i data-lucide="chevron-right" class="am-chev"></i></button>
                 <button id="account-menu-link-google" type="button" onclick="linkGoogleFromMenu()" class="am-row hidden"><i data-lucide="link"></i><span class="am-rt"><b>Googleアカウントと連携</b><small id="account-menu-link-google-state">未連携</small></span><i data-lucide="chevron-right" class="am-chev"></i></button>
                 <button id="account-menu-change-password" type="button" onclick="openPasswordChangeModal()" class="am-row hidden"><i data-lucide="key-round"></i><span class="am-rt"><b>パスワードを変更</b></span><i data-lucide="chevron-right" class="am-chev"></i></button>
@@ -2914,7 +2910,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <div class="nw-actions">
                 <button id="auth-btn-signup" type="button" class="nw-btn solid" onclick="requireTermsConsent(() => swGoto('email'))">学習をはじめる（新規登録）</button>
                 <button id="auth-btn-login" type="button" class="nw-btn ghost" onclick="requireTermsConsent(() => swGoto('login'))">ログイン</button>
-                <button id="auth-btn-guest" type="button" class="nw-btn ghost" onclick="requireTermsConsent(() => AppAuthUI.loginWith('guest'))">ゲストとして入る</button>
             </div>
             <p id="auth-gate-error" class="nw-error hidden"></p>
             <p class="nw-note">ご利用の前に、<button type="button" onclick="openTermsModal()" class="nw-link">利用規約</button>の確認と同意が必要です（上のボタンを押すと、規約が表示されます）。</p>
@@ -3523,7 +3518,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     </div>
                     <div class="min-w-0 flex-1 pt-1">
                         <div class="flex items-start justify-between gap-3">
-                            <p id="study-profile-name" class="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">ゲスト</p>
+                            <p id="study-profile-name" class="text-xl font-bold tracking-tight text-slate-900 dark:text-white truncate">未ログイン</p>
                             <button onclick="openProfileSettings()" class="shrink-0 text-xs font-medium text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition-colors">編集</button>
                         </div>
                         <p id="study-profile-bio" onclick="openProfileSettings()" class="text-sm text-slate-500 dark:text-slate-400 mt-1 truncate cursor-pointer">目標をひとことで書いてみよう</p>
@@ -4924,7 +4919,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <div class="dev-card">
                 <h3 class="dev-card-title"><i data-lucide="info" class="w-4 h-4"></i>このしくみについて</h3>
                 <ul class="dev-note-list">
-                    <li>ログインしている人（ゲスト含む）が、画面を開いた・機能を使った・アプリを開いたときに、日時・ユーザーID・IPアドレス・おおよその地域・ブラウザや端末の種類を記録します。入力した内容（文章・写真・チャット）は記録しません。</li>
+                    <li>ログインしている人が、画面を開いた・機能を使った・アプリを開いたときに、日時・ユーザーID・IPアドレス・おおよその地域・ブラウザや端末の種類を記録します。入力した内容（文章・写真・チャット）は記録しません。</li>
                     <li>IPアドレスと地域は、アプリではなくWorker（サーバー側）が付けます。この画面を見られるのは、公式マークのついたアカウントだけです（セキュリティ監視と同じ確認方法です）。</li>
                     <li>記録は90日たつと自動で削除されます。開発者モード中の操作は記録しません。</li>
                     <li>ユーザーIDや「IP」を押すと、その人・その回線の記録だけに絞り込めます。</li>
@@ -5112,7 +5107,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         <div id="secmon-stats"></div>
                         <div id="secmon-trend" class="space-y-4"></div>
                         <div id="secmon-result" class="space-y-4"></div>
-                        <p class="text-[10px] text-slate-400 leading-relaxed">見えるもの：ルールの穴、公開ファイルの中身、公式アカウントと人数、Workerの設定、GitHubの変更履歴、AIの利用状況、Workerが記録した不審なアクセス、アクセスログから見つけた不審な動き（ひとつのアカウントを別々のIPから多重に使っている・ゲストアカウントの大量作成・大量アクセス・初めての国からのアクセス・急な増加）、前回の診断との違い。見えないもの：Googleアカウントの乗っ取りや、ログインの失敗の履歴（これらは、各サービスの画面で確認してください）。</p>
+                        <p class="text-[10px] text-slate-400 leading-relaxed">見えるもの：ルールの穴、公開ファイルの中身、公式アカウントと人数、Workerの設定、GitHubの変更履歴、AIの利用状況、Workerが記録した不審なアクセス、アクセスログから見つけた不審な動き（ひとつのアカウントを別々のIPから多重に使っている・大量アクセス・初めての国からのアクセス・急な増加）、前回の診断との違い。見えないもの：Googleアカウントの乗っ取りや、ログインの失敗の履歴（これらは、各サービスの画面で確認してください）。</p>
                     </div>
             </div>
         </section>
@@ -5261,7 +5256,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 <ul class="dev-note-list">
                     <li>記録するのは、「どの画面を何回開いたか」「どの機能を何回使ったか」の回数だけです。名前・メール・入力した内容は記録しません。</li>
                     <li>記録は、利用者ごとに毎日変わる匿名ID（アカウントから作った一方向のハッシュ）で分けています。日が変わると別のIDになるので、誰が使ったかは分かりません。</li>
-                    <li>「人数」は、その日の匿名IDの数です。同じ人が1日に何回開いても1人と数えます（ゲストは端末ごとに別の人として数えます）。</li>
+                    <li>「人数」は、その日の匿名IDの数です。同じ人が1日に何回開いても1人と数えます。</li>
                     <li>開発者モード中の操作は数えません。通信できなかった分は記録が欠けることがあるので、目安の数字として見てください。</li>
                     <li>記録は、この機能を入れたあとの利用から始まります。画面・機能の追加は、ファイル末尾の「pmUsageTracker」の表に1行足すだけです。</li>
                 </ul>
@@ -6575,15 +6570,13 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             return (user && user.email) || '';
         }
         async function ensureUserDoc(user) {
-            if (user.isAnonymous) return;   // ゲストは、アカウント（ユーザーデータ）を持たない
             const ref = doc(db, 'users', user.uid);
             const snap = await getDoc(ref);
             if (!snap.exists()) {
                 await setDoc(ref, {
-                    displayName: user.displayName || 'ゲスト',
+                    displayName: user.displayName || '',
                     email: user.email || null,
-                    isAnonymous: user.isAnonymous,
-                    provider: user.isAnonymous ? 'anonymous' : (user.providerData[0]?.providerId || 'unknown'),
+                    provider: user.providerData[0]?.providerId || 'unknown',
                     classId: null,
                     createdAt: serverTimestamp(),
                     lastLoginAt: serverTimestamp()
@@ -6610,7 +6603,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         // 予定・勉強記録・成績・単語の習得状況などを、アカウントごとに端末どうしでそろえる。
         //   ・保存先：users/{uid}/appData/{キー}（本人だけが読み書きできる）
         //   ・この端末の変更と他の端末の変更は、上書きではなく「合わせて」残す（最後に同期したときとの差分で判断する3方向マージ）
-        //   ・ゲスト（匿名）は同期しない。アカウントを作っても、ゲストのデータは引き継がれない
         //   同期しないもの（意図的）：端末ごとのID(pm_device_id)／この端末で通知済みの印(pm_notify_fired, *_notified)／
         //     動いているタイマー(pm_timer_state_v1。2台で動くと二重に記録される)／開発者用のパスワード・セッション(dev_*, pm_cms_session_v1, sec_*)／
         //     画面サイズに合わせたカレンダーの拡大率(pm_cal_hour_h)／AIの1日の利用回数(pm_daily_limit)／利用規約の同意の記録／同期の内部データ
@@ -6782,21 +6774,18 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 
         function pmSwitchLocalOwner(user) {
             try {
-                const OWNER_KEY = 'pm_local_owner', STASH = 'pm_guest_stash_';
-                const now = user.isAnonymous ? 'guest' : user.uid;
+                const OWNER_KEY = 'pm_local_owner';
+                const now = user.uid;
                 const prev = localStorage.getItem(OWNER_KEY);
-                const brandNew = !user.isAnonymous && user.metadata && user.metadata.creationTime === user.metadata.lastSignInTime;
+                const brandNew = user.metadata && user.metadata.creationTime === user.metadata.lastSignInTime;
                 if (prev === now) return false;
                 if (prev === null && !brandNew) { localStorage.setItem(OWNER_KEY, now); return false; }
-                const from = prev === null ? 'guest' : prev;
                 const allKeys = () => { const s = new Set(CLOUD_SYNC_KEYS); try { Object.keys(localStorage).forEach(k => { if (CLOUD_SYNC_PREFIXES.some(p => k.startsWith(p))) s.add(k); }); } catch (e) {} return [...s]; };
                 _syncState.internal++;
                 try {
                 pmClearBases();   // 持ち主が変わるので、「最後に同期した状態」は使わない（空の端末を、削除と見間違えないため）
-                if (from === 'guest') allKeys().forEach(k => { const v = localStorage.getItem(k); if (v !== null) localStorage.setItem(STASH + k, v); });
-                // ゲストのデータは、新しく作った／ログインしたアカウントには引き継がない（ゲストに戻ったときのために、ゲスト分だけ取っておく）
                 allKeys().forEach(k => localStorage.removeItem(k));
-                if (now === 'guest') allKeys().forEach(k => { const v = localStorage.getItem(STASH + k); if (v !== null) { localStorage.setItem(k, v); localStorage.removeItem(STASH + k); } });
+                try { Object.keys(localStorage).forEach(k => { if (k.indexOf('pm_guest_stash_') === 0) localStorage.removeItem(k); }); } catch (e) {}   // 昔のゲスト用の退避データは消す
                 localStorage.setItem(OWNER_KEY, now);
                 return true;
                 } finally { _syncState.internal--; }
@@ -6900,7 +6889,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         // ログイン直後：クラウドの内容を、この端末にそろえる（変わったら true → 画面を読み込み直す）
         async function pullCloudData(uid) {
             const u = auth.currentUser;
-            if (!u || u.isAnonymous || u.uid !== uid) { pmEmit('guest'); return false; }
+            if (!u || u.uid !== uid) { pmEmit('none'); return false; }
             const r = await pmRunSyncApplyForLogin(uid);
             return !!(r && r.anyLocalChanged);
         }
@@ -6963,19 +6952,19 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         }
         function queueSync(key, _value) {
             const user = auth.currentUser;
-            if (!user || user.isAnonymous || !isSyncKey(key)) return;
+            if (!user || !isSyncKey(key)) return;
             clearTimeout(_syncTimers[key]);
             const uid = user.uid;
             _syncTimers[key] = setTimeout(() => { delete _syncTimers[key]; if (auth.currentUser && auth.currentUser.uid === uid) pmPushKey(uid, key); }, 1500);
         }
         function pmFlushPending() {   // アプリを閉じる・裏に回るときは、待たずにすぐ送る
-            const u = auth.currentUser; if (!u || u.isAnonymous) return;
+            const u = auth.currentUser; if (!u) return;
             Object.keys(_syncTimers).forEach(k => { clearTimeout(_syncTimers[k]); delete _syncTimers[k]; pmPushKey(u.uid, k); });
         }
         // アプリに戻ったとき：他の端末の変更があれば、自動で取り込んで読み込み直す（ログイン時と同じ動き）。何もなければ何も起きない
         async function pmResumeSync() { if (window.__PM_PANE) return false;
             const u = auth.currentUser;
-            if (!u || u.isAnonymous || _syncState.running) return false;
+            if (!u || _syncState.running) return false;
             const r = await pmRunSyncApplyForLogin(u.uid);
             _syncState.newer.clear();
             const changed = !!(r && r.hardChanged);
@@ -7271,13 +7260,13 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             // admins/{自分のuid} があるか。このドキュメントは本人しか読めず、作れるのもFirebaseコンソールからだけ（ルールで固定）。
             async isAdmin() {
                 const u = auth.currentUser;
-                if (!u || u.isAnonymous) return false;
+                if (!u) return false;
                 try { const s = await getDoc(doc(db, 'admins', u.uid)); return s.exists(); } catch (e) { return false; }
             },
             // 公式アカウントか、Firestoreのルールで確かめる（private/invite は、公式だけが読める。書類がなくても、公式なら「読めた」になる）
             async verifyOfficial() {
                 const u = auth.currentUser;
-                if (!u || u.isAnonymous) return false;
+                if (!u) return false;
                 try { await getDoc(doc(db, 'private', 'invite')); return true; } catch (e) { return false; }
             },
             async loadSecurityEvents(max = 100) {
@@ -7288,11 +7277,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async getOfficialProfiles() {
                 const snap = await getDocs(query(collection(db, 'publicProfiles'), where('isOfficial', '==', true), limit(50)));
                 return snap.docs.map(d => ({ uid: d.id, nickname: d.data().nickname || '', username: d.data().username || '' }));
-            },
-            async loginGuest() {
-                const { user } = await signInAnonymously(auth);
-                await ensureUserDoc(user);
-                return user;
             },
             async logout() {
                 await signOut(auth);
@@ -7389,7 +7373,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             },
             async setUsername(usernameRaw) {
                 const user = auth.currentUser;
-                if (!user || user.isAnonymous) throw new Error('not logged in');
+                if (!user) throw new Error('not logged in');
                 const uname = (usernameRaw || '').trim();
                 if (!/^[a-zA-Z0-9_]{3,20}$/.test(uname)) {
                     throw Object.assign(new Error('invalid username format'), { code: 'username/invalid-format' });
@@ -7541,16 +7525,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         ...(_realName ? { nickname: _nm } : {}),
                         username: window.currentAppUsername || null,
                         photo: window.currentAppProfilePhoto || null,
-                        private: !!window.currentAppIsPrivate,
                     }, { merge: true });
                 } catch (e) { console.warn('publicProfile更新に失敗', e); }
-            },
-            async setAccountPrivate(isPrivate) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                await updateDoc(doc(db, 'users', user.uid), { isPrivate: !!isPrivate });
-                window.currentAppIsPrivate = !!isPrivate;
-                await setDoc(doc(db, 'publicProfiles', user.uid), { private: !!isPrivate }, { merge: true });
             },
             async getPublicProfile(uid) {
                 const snap = await getDoc(doc(db, 'publicProfiles', uid));
@@ -7561,35 +7537,35 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 return res.data().count;
             },
 
-            async recordUsage(day, screens, features, isGuest) {
+            async recordUsage(day, screens, features) {
                 const u = auth.currentUser; if (!u) return false;
                 if (!(globalThis.crypto && crypto.subtle)) throw new Error('crypto-unavailable');
                 const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u.uid + ':' + day + ':pm-usage-v1'));
                 const anon = Array.from(new Uint8Array(hash)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
                 const inc = (o) => { const r = {}; Object.keys(o || {}).forEach(k => { r[k] = increment(o[k]); }); return r; };
-                const data = { d: day, g: !!isGuest, t: serverTimestamp() };
+                const data = { d: day, t: serverTimestamp() };
                 if (screens && Object.keys(screens).length) data.screens = inc(screens);
                 if (features && Object.keys(features).length) data.features = inc(features);
                 await setDoc(doc(db, 'usage_visits', day + '_' + anon), data, { merge: true });
                 return true;
             },
             // アプリのインストール者を1人1件だけ記録（IDは uid から作った匿名の値。名前やuidは保存しない）
-            async recordInstall(day, platform, isGuest) {
+            async recordInstall(day, platform) {
                 const u = auth.currentUser; if (!u) return false;
                 if (!(globalThis.crypto && crypto.subtle)) throw new Error('crypto-unavailable');
                 const hash = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(u.uid + ':pm-install-v1'));
                 const id = Array.from(new Uint8Array(hash)).slice(0, 8).map(b => b.toString(16).padStart(2, '0')).join('');
-                await setDoc(doc(db, 'app_installs', id), { d: day, p: platform, g: !!isGuest, t: serverTimestamp() });
+                await setDoc(doc(db, 'app_installs', id), { d: day, p: platform, t: serverTimestamp() });
                 return true;
             },
             async loadInstallStats(days) {
                 const col = collection(db, 'app_installs');
                 const cnt = async (...w) => (await getCountFromServer(w.length ? query(col, ...w) : col)).data().count;
-                const [total, ios, android, desktop, guests, perDay] = await Promise.all([
+                const [total, ios, android, desktop, perDay] = await Promise.all([
                     cnt(), cnt(where('p', '==', 'ios')), cnt(where('p', '==', 'android')), cnt(where('p', '==', 'desktop')),
-                    cnt(where('g', '==', true)), Promise.all(days.map(d => cnt(where('d', '==', d))))
+                    Promise.all(days.map(d => cnt(where('d', '==', d))))
                 ]);
-                return { total, ios, android, desktop, guests, perDay };
+                return { total, ios, android, desktop, perDay };
             },
             async loadUsageDay(day, max = 2000) {
                 const snap = await getDocs(query(collection(db, 'usage_visits'), where('d', '==', day), limit(max)));
@@ -7614,7 +7590,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async getAdminUserDetails(max = 500) {
                 const out = { users: {}, members: {}, board: {}, ok: { users: false, members: false, board: false } };
                 const ms = v => (v && v.toMillis ? v.toMillis() : 0);
-                try { const sn = await getDocs(query(collection(db, 'users'), limit(max))); sn.forEach(d => { const x = d.data(); out.users[d.id] = { email: x.email || '', provider: x.provider || '', classId: x.classId || null, createdMs: ms(x.createdAt), loginMs: ms(x.lastLoginAt), isAnonymous: !!x.isAnonymous }; }); out.ok.users = true; } catch (e) {}
+                try { const sn = await getDocs(query(collection(db, 'users'), limit(max))); sn.forEach(d => { const x = d.data(); out.users[d.id] = { email: x.email || '', provider: x.provider || '', classId: x.classId || null, createdMs: ms(x.createdAt), loginMs: ms(x.lastLoginAt), }; }); out.ok.users = true; } catch (e) {}
                 try { const sn = await getDocs(query(collection(db, 'members'), limit(max))); sn.forEach(d => { out.members[d.id] = { joinedMs: ms(d.data().joinedAt) }; }); out.ok.members = true; } catch (e) {}
                 try { const sn = await getDocs(query(collection(db, 'leaderboard'), limit(max))); sn.forEach(d => { const x = d.data(); out.board[d.id] = { weekly: x.weeklyCount || 0, weekKey: x.weekKey || '', total: x.totalWordsLearned || 0, streak: x.streakDays || 0, lastStudy: x.lastStudyDate || '' }; }); out.ok.board = true; } catch (e) {}
                 return out;
@@ -7664,345 +7640,9 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async setUserOfficialBadge(uid, isOfficial) {
                 await setDoc(doc(db, 'publicProfiles', uid), { isOfficial: !!isOfficial }, { merge: true });
             },
-            async searchUsers(text) {
-                const key = (text || '').trim();   // ユーザーネームは廃止。ニックネームの前方一致で探す
-                if (!key) return [];
-                const q = query(
-                    collection(db, 'publicProfiles'),
-                    where('nickname', '>=', key),
-                    where('nickname', '<=', key + '\uf8ff'),
-                    limit(20)
-                );
-                const snaps = await getDocs(q);
-                return snaps.docs.map(d => ({ uid: d.id, ...d.data() })).filter(p => p.uid !== auth.currentUser?.uid);
-            },
-            followDocId(followerUid, followeeUid) { return followerUid + '_' + followeeUid; },
-            async isFollowing(targetUid) {
-                const user = auth.currentUser;
-                if (!user) return false;
-                const snap = await getDoc(doc(db, 'follows', this.followDocId(user.uid, targetUid)));
-                return snap.exists();
-            },
-            async followUser(targetUid) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                if (targetUid === user.uid) throw new Error('cannot follow yourself');
-                await setDoc(doc(db, 'follows', this.followDocId(user.uid, targetUid)), {
-                    followerUid: user.uid,
-                    followeeUid: targetUid,
-                    createdAt: serverTimestamp(),
-                });
-            },
-            async unfollowUser(targetUid) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                await deleteDoc(doc(db, 'follows', this.followDocId(user.uid, targetUid)));
-            },
-            async isMutualFollow(targetUid) {
-                const user = auth.currentUser;
-                if (!user) return false;
-                const [a, b] = await Promise.all([
-                    getDoc(doc(db, 'follows', this.followDocId(user.uid, targetUid))),
-                    getDoc(doc(db, 'follows', this.followDocId(targetUid, user.uid))),
-                ]);
-                return a.exists() && b.exists();
-            },
-            blockDocId(blockerUid, blockedUid) { return blockerUid + '_' + blockedUid; },
-            async isBlockedByMe(targetUid) {
-                const user = auth.currentUser;
-                if (!user) return false;
-                const snap = await getDoc(doc(db, 'blocks', this.blockDocId(user.uid, targetUid)));
-                return snap.exists();
-            },
-            async blockUser(targetUid) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                if (targetUid === user.uid) throw new Error('cannot block yourself');
-                const batch = writeBatch(db);
-                batch.set(doc(db, 'blocks', this.blockDocId(user.uid, targetUid)), {
-                    blockerUid: user.uid, blockedUid: targetUid, createdAt: serverTimestamp(),
-                });
-                batch.delete(doc(db, 'follows', this.followDocId(user.uid, targetUid)));
-                batch.delete(doc(db, 'follows', this.followDocId(targetUid, user.uid)));
-                await batch.commit();
-            },
-            async unblockUser(targetUid) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                await deleteDoc(doc(db, 'blocks', this.blockDocId(user.uid, targetUid)));
-            },
-            async getBlockedList() {
-                const user = auth.currentUser;
-                if (!user) return [];
-                const snaps = await getDocs(query(collection(db, 'blocks'), where('blockerUid', '==', user.uid)));
-                const uids = snaps.docs.map(d => d.data().blockedUid);
-                return Promise.all(uids.map(u => this.getPublicProfile(u)));
-            },
-            chatDocId(uidA, uidB) { return [uidA, uidB].sort().join('_'); },
-            async openOrCreateChat(targetUid) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                const mutual = await this.isMutualFollow(targetUid);
-                if (!mutual) throw Object.assign(new Error('not mutual follow'), { code: 'chat/not-mutual' });
-                const chatId = this.chatDocId(user.uid, targetUid);
-                const ref = doc(db, 'chats', chatId);
-                const snap = await getDoc(ref);
-                if (!snap.exists()) {
-                    await setDoc(ref, {
-                        participants: [user.uid, targetUid].sort(),
-                        createdAt: serverTimestamp(),
-                        lastMessage: null,
-                        lastMessageAt: serverTimestamp(),
-                        lastSenderUid: null,
-                    });
-                }
-                return chatId;
-            },
-            subscribeChatList(callback) {
-                const user = auth.currentUser;
-                if (!user) { callback([]); return () => {}; }
-                const q = query(collection(db, 'chats'), where('participants', 'array-contains', user.uid), orderBy('lastMessageAt', 'desc'), limit(50));
-                return onSnapshot(q, snap => {
-                    callback(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-                }, err => console.error('subscribeChatList error', err));
-            },
-            subscribeChatMessages(chatId, callback, max = 200) {
-                const q = query(collection(db, 'chats', chatId, 'messages'), orderBy('createdAt', 'asc'), limit(max));
-                return onSnapshot(q, snap => {
-                    callback(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-                }, err => console.error('subscribeChatMessages error', err));
-            },
-            async sendChatMessage(chatId, text) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                const trimmed = (text || '').trim().slice(0, 500);
-                if (!trimmed) return;
-                await addDoc(collection(db, 'chats', chatId, 'messages'), {
-                    senderUid: user.uid,
-                    text: trimmed,
-                    createdAt: serverTimestamp(),
-                });
-                await updateDoc(doc(db, 'chats', chatId), {
-                    lastMessage: trimmed,
-                    lastMessageAt: serverTimestamp(),
-                    lastSenderUid: user.uid,
-                });
-            },
-            async sendChatImage(chatId, dataUrl) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                if (!dataUrl) return;
-                if (dataUrl.length > 900 * 1024) {
-                    throw Object.assign(new Error('image too large'), { code: 'chat/media-too-large' });
-                }
-                await addDoc(collection(db, 'chats', chatId, 'messages'), {
-                    senderUid: user.uid,
-                    text: null,
-                    imageData: dataUrl,
-                    createdAt: serverTimestamp(),
-                });
-                await updateDoc(doc(db, 'chats', chatId), {
-                    lastMessage: '[画像]',
-                    lastMessageAt: serverTimestamp(),
-                    lastSenderUid: user.uid,
-                });
-            },
-            async getFollowerCount(uid) {
-                const q = query(collection(db, 'follows'), where('followeeUid', '==', uid));
-                const res = await getCountFromServer(q);
-                return res.data().count;
-            },
-            async getFollowingCount(uid) {
-                const q = query(collection(db, 'follows'), where('followerUid', '==', uid));
-                const res = await getCountFromServer(q);
-                return res.data().count;
-            },
-            async getFollowerList(uid, max = 50) {
-                const q = query(collection(db, 'follows'), where('followeeUid', '==', uid), limit(max));
-                const snaps = await getDocs(q);
-                const uids = snaps.docs.map(d => d.data().followerUid);
-                return Promise.all(uids.map(u => this.getPublicProfile(u)));
-            },
-            async getFollowingList(uid, max = 50) {
-                const q = query(collection(db, 'follows'), where('followerUid', '==', uid), limit(max));
-                const snaps = await getDocs(q);
-                const uids = snaps.docs.map(d => d.data().followeeUid);
-                return Promise.all(uids.map(u => this.getPublicProfile(u)));
-            },
-            async createPost(text) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                const trimmed = (text || '').trim().slice(0, 280);
-                if (!trimmed) throw new Error('empty post');
-                await this.ensurePublicProfile();
-                const isPrivate = !!window.currentAppIsPrivate;
-                const postData = {
-                    uid: user.uid,
-                    authorName: window.currentAppProfileName || user.displayName || '名無しさん',
-                    authorUsername: window.currentAppUsername || null,
-                    authorPhoto: window.currentAppProfilePhoto || null,
-                    authorIsOfficial: !!window.currentAppIsOfficial,
-                    text: trimmed,
-                    authorIsPrivate: isPrivate,
-                    createdAt: serverTimestamp(),
-                };
-                const ref = await addDoc(collection(db, 'posts'), postData);
-                if (isPrivate) {
-                    try {
-                        const followingSnap = await getDocs(query(collection(db, 'follows'), where('followerUid', '==', user.uid), limit(200)));
-                        const candidateUids = followingSnap.docs.map(d => d.data().followeeUid);
-                        if (candidateUids.length > 0) {
-                            const mutualChecks = await Promise.all(candidateUids.map(uid => getDoc(doc(db, 'follows', this.followDocId(uid, user.uid)))));
-                            const mutualUids = candidateUids.filter((uid, i) => mutualChecks[i].exists());
-                            if (mutualUids.length > 0) {
-                                const batch = writeBatch(db);
-                                mutualUids.forEach(followerUid => {
-                                    batch.set(doc(db, 'users', followerUid, 'privateFeedPosts', ref.id), postData);
-                                });
-                                await batch.commit();
-                                await updateDoc(ref, { fannedOutTo: mutualUids });
-                            }
-                        }
-                    } catch (e) {
-                        console.warn('非公開投稿のファンアウトに失敗しました（投稿自体は作成済みです）', e);
-                    }
-                }
-                return ref.id;
-            },
-            async deletePost(postId) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                const snap = await getDoc(doc(db, 'posts', postId));
-                const fannedOutTo = snap.exists() ? (snap.data().fannedOutTo || []) : [];
-                if (fannedOutTo.length > 0) {
-                    try {
-                        const batch = writeBatch(db);
-                        fannedOutTo.forEach(followerUid => {
-                            batch.delete(doc(db, 'users', followerUid, 'privateFeedPosts', postId));
-                        });
-                        await batch.commit();
-                    } catch (e) {
-                        console.warn('ファンアウトしたコピーの削除に失敗しました（投稿本体の削除は続行します）', e);
-                    }
-                }
-                await deleteDoc(doc(db, 'posts', postId));
-            },
-            async getFeed({ mode = 'all', max = 30 } = {}) {
-                const user = auth.currentUser;
-                if (mode === 'following') {
-                    if (!user) return [];
-                    const followingSnap = await getDocs(query(collection(db, 'follows'), where('followerUid', '==', user.uid), limit(30)));
-                    const followeeUids = followingSnap.docs.map(d => d.data().followeeUid);
-                    if (followeeUids.length === 0) return [];
-                    const [publicSnaps, privateSnaps] = await Promise.all([
-                        getDocs(query(collection(db, 'posts'), where('uid', 'in', followeeUids.slice(0, 30)), orderBy('createdAt', 'desc'), limit(max))),
-                        getDocs(query(collection(db, 'users', user.uid, 'privateFeedPosts'), orderBy('createdAt', 'desc'), limit(max))),
-                    ]);
-                    return this._mergeAndSortPosts(publicSnaps, privateSnaps, max);
-                }
-                const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(max));
-                const snaps = await getDocs(q);
-                return snaps.docs.map(d => ({ id: d.id, ...d.data() }));
-            },
-            _mergeAndSortPosts(publicSnaps, privateSnaps, max) {
-                const merged = [
-                    ...publicSnaps.docs.map(d => ({ id: d.id, ...d.data() })),
-                    ...privateSnaps.docs.map(d => ({ id: d.id, ...d.data() })),
-                ];
-                merged.sort((a, b) => {
-                    const ta = a.createdAt && a.createdAt.toMillis ? a.createdAt.toMillis() : 0;
-                    const tb = b.createdAt && b.createdAt.toMillis ? b.createdAt.toMillis() : 0;
-                    return tb - ta;
-                });
-                return merged.slice(0, max);
-            },
-            subscribeFeed({ mode = 'all', max = 30 } = {}, callback, onError) {
-                const user = auth.currentUser;
-                const reportError = (label, err) => { console.error(label, err); if (onError) onError(err); };
-                if (mode === 'following') {
-                    if (!user) { callback([]); return () => {}; }
-                    let unsubPublic = null;
-                    let unsubPrivate = null;
-                    let cancelled = false;
-                    let latestPublic = [];
-                    let latestPrivate = [];
-                    const emit = () => callback(this._mergeAndSortPosts({ docs: latestPublic }, { docs: latestPrivate }, max));
-                    const privateQuery = query(collection(db, 'users', user.uid, 'privateFeedPosts'), orderBy('createdAt', 'desc'), limit(max));
-                    unsubPrivate = onSnapshot(privateQuery, snap => {
-                        latestPrivate = snap.docs;
-                        emit();
-                    }, err => reportError('subscribeFeed(following/private) error', err));
-                    const followingQuery = query(collection(db, 'follows'), where('followerUid', '==', user.uid), limit(30));
-                    getDocs(followingQuery).then(followingSnap => {
-                        if (cancelled) return;
-                        const followeeUids = followingSnap.docs.map(d => d.data().followeeUid);
-                        if (followeeUids.length === 0) { emit(); return; }
-                        const q = query(collection(db, 'posts'), where('uid', 'in', followeeUids.slice(0, 30)), orderBy('createdAt', 'desc'), limit(max));
-                        unsubPublic = onSnapshot(q, snap => {
-                            latestPublic = snap.docs;
-                            emit();
-                        }, err => reportError('subscribeFeed(following/public) error', err));
-                    }).catch(err => reportError('subscribeFeed(following) initial fetch error', err));
-                    return () => { cancelled = true; if (unsubPublic) unsubPublic(); if (unsubPrivate) unsubPrivate(); };
-                }
-                const q = query(collection(db, 'posts'), orderBy('createdAt', 'desc'), limit(max));
-                return onSnapshot(q, snap => {
-                    callback(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-                }, err => reportError('subscribeFeed(all) error', err));
-            },
-            async subscribeUserPosts(uid, callback, max = 50) {
-                const user = auth.currentUser;
-                let isPrivateAuthor = false;
-                try {
-                    const profileSnap = await getDoc(doc(db, 'publicProfiles', uid));
-                    isPrivateAuthor = !!(profileSnap.exists() && profileSnap.data().private);
-                } catch (e) { console.error('subscribeUserPosts profile check error', e); }
-                if (isPrivateAuthor) {
-                    if (!user) { callback([]); return () => {}; }
-                    const q = query(collection(db, 'users', user.uid, 'privateFeedPosts'), where('uid', '==', uid), orderBy('createdAt', 'desc'), limit(max));
-                    return onSnapshot(q, snap => {
-                        callback(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-                    }, err => console.error('subscribeUserPosts(private) error', err));
-                }
-                const q = query(collection(db, 'posts'), where('uid', '==', uid), orderBy('createdAt', 'desc'), limit(max));
-                return onSnapshot(q, snap => {
-                    callback(snap.docs.map(d => ({ id: d.id, ...d.data() })));
-                }, err => console.error('subscribeUserPosts error', err));
-            },
-            subscribeLikes(postId, callback) {
-                const user = auth.currentUser;
-                return onSnapshot(collection(db, 'posts', postId, 'likes'), snap => {
-                    const likedByMe = user ? snap.docs.some(d => d.id === user.uid) : false;
-                    callback({ count: snap.size, likedByMe });
-                }, err => console.error('subscribeLikes error', err));
-            },
-            async getLikeInfo(postId) {
-                const user = auth.currentUser;
-                const countRes = await getCountFromServer(collection(db, 'posts', postId, 'likes'));
-                let likedByMe = false;
-                if (user) {
-                    const mySnap = await getDoc(doc(db, 'posts', postId, 'likes', user.uid));
-                    likedByMe = mySnap.exists();
-                }
-                return { count: countRes.data().count, likedByMe };
-            },
-            async toggleLike(postId) {
-                const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
-                const likeRef = doc(db, 'posts', postId, 'likes', user.uid);
-                const snap = await getDoc(likeRef);
-                if (snap.exists()) {
-                    await deleteDoc(likeRef);
-                } else {
-                    await setDoc(likeRef, { uid: user.uid, createdAt: serverTimestamp() });
-                }
-                return this.getLikeInfo(postId);
-            },
-
             async setProfileName(name) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
-                if (user.isAnonymous) throw Object.assign(new Error('guest'), { code: 'app/guest-not-allowed' });
                 await updateDoc(doc(db, 'users', user.uid), { profileName: name });
                 window.currentAppProfileName = name;
                 try {
@@ -8050,7 +7690,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async setMyClass(classId) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
-                if (user.isAnonymous) throw Object.assign(new Error('guest'), { code: 'app/guest-not-allowed' });
                 // クラスは、ワンタイムコードを入力した人（認められた人）だけが設定できる
                 if (window._remoteProtectedInFirestore && typeof pmIsAllowed === 'function' && !pmIsAllowed()) throw Object.assign(new Error('code required'), { code: 'app/code-required' });
                 await updateDoc(doc(db, 'users', user.uid), { classId: classId || null });
@@ -8059,7 +7698,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             },
             async submitQuizResult(correctCount, totalCount) {
                 const user = auth.currentUser;
-                if (!user || user.isAnonymous) return;   // ゲストはランキングに載らない
+                if (!user) return;
                 const today = (window.getJSTDateString ? window.getJSTDateString() : new Date().toISOString().slice(0, 10));
                 const weekKey = mondayOfWeek(today);
                 const ref = doc(db, 'leaderboard', user.uid);
@@ -8078,7 +7717,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     newStreak = 1;
                 }
                 let classId = window.currentUserClassId || null;
-                const displayName = window.currentAppProfileName || user.displayName || (user.isAnonymous ? 'ゲスト' : '名無し');
+                const displayName = window.currentAppProfileName || user.displayName || '名無し';
                 await setDoc(ref, {
                     displayName,
                     classId,
@@ -8099,15 +7738,16 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         };
 
         onAuthStateChanged(auth, async (user) => {
+            if (user && user.isAnonymous) { signOut(auth).catch(() => {}); return; }   // 以前のゲストの接続が残っていたら、ログアウトしてログイン画面へ
             if (user && !window.__PM_PANE && pmSwitchLocalOwner(user)) {
                 const wiz = document.getElementById('signup-wizard-modal');
                 if (wiz && !wiz.classList.contains('hidden')) { window._pmReloadAfterWizard = true; }
                 else { pmReloadWithSkeleton(); return; }
             }
             window.dispatchEvent(new CustomEvent('app-auth-changed', { detail: { user } }));
-            if (user && !user.isAnonymous) { getDoc(doc(db, 'banned', user.uid)).then(b => { if (b.exists()) { try { pmShowBan(b.data().reason || ''); } catch (e) {} signOut(auth).catch(() => {}); } }).catch(() => {}); }   // BANされたアカウントは、画面を出してログアウトさせる
-            if (!user || user.isAnonymous) { try { pmStopLive(); } catch (e) {} }   // ログアウト・ゲストでは、リアルタイム同期を止める
-            else { setTimeout(() => { try { if (auth.currentUser && !auth.currentUser.isAnonymous) pmStartLive(auth.currentUser.uid); } catch (e) {} }, 6000); }   // 念のための保険（下の本線が失敗しても、始める）
+            if (user) { getDoc(doc(db, 'banned', user.uid)).then(b => { if (b.exists()) { try { pmShowBan(b.data().reason || ''); } catch (e) {} signOut(auth).catch(() => {}); } }).catch(() => {}); }   // BANされたアカウントは、画面を出してログアウトさせる
+            if (!user) { try { pmStopLive(); } catch (e) {} }   // ログアウトでは、リアルタイム同期を止める
+            else { setTimeout(() => { try { if (auth.currentUser) pmStartLive(auth.currentUser.uid); } catch (e) {} }, 6000); }   // 念のための保険（下の本線が失敗しても、始める）
             if (user) {
                 try {
                     const snap = await getDoc(doc(db, 'users', user.uid));
@@ -8120,10 +7760,9 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     window.currentAppTargetSchools = Array.isArray(data.targetSchools) ? data.targetSchools : [];
                     window.currentAppUsername = data.username || null;
                     purgeLegacyUserData(user.uid, data);
-                    window.currentAppIsPrivate = !!data.isPrivate;
                     window.currentAppIsOfficial = false;
                     window.currentAppIsOfficialUid = null;
-                    if (!user.isAnonymous) {
+                    {
                         try {
                             const pubSnap = await getDoc(doc(db, 'publicProfiles', user.uid));
                             window.currentAppIsOfficial = !!(pubSnap.exists() && pubSnap.data().isOfficial);
@@ -8141,25 +7780,18 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                             window.dispatchEvent(new CustomEvent('app-cloud-data-loaded'));
                         }
                     }
-                    try { if (!user.isAnonymous) pmStartLive(user.uid); } catch (e) {}   // 最初の同期のあと、リアルタイム同期を始める
+                    try { pmStartLive(user.uid); } catch (e) {}   // 最初の同期のあと、リアルタイム同期を始める
 
                     const PLACEHOLDER_NAMES = ['名無しさん', '名無し', 'ゲスト'];
                     const nameMissing = !data.profileName || PLACEHOLDER_NAMES.includes(String(data.profileName).trim());
                     let needProfileSetup = false;
-                    if (!user.isAnonymous) {
-                        needProfileSetup = nameMissing;
-                    } else {
-                        try {
-                            const legacyPub = await getDoc(doc(db, 'publicProfiles', user.uid));
-                            if (legacyPub.exists()) needProfileSetup = nameMissing;
-                        } catch (e) {  }
-                    }
+                    needProfileSetup = nameMissing;
                     window.currentAppProfileSetupRequired = needProfileSetup;
-                    if (needProfileSetup || !user.isAnonymous) {
+                    {
                         window.dispatchEvent(new CustomEvent('app-need-profile-setup', { detail: { user, forced: true } }));
                     }
                     if (typeof window.refreshStudyProfile === 'function') window.refreshStudyProfile();
-                    if (!user.isAnonymous && window.AppFirebase && typeof window.AppFirebase.ensurePublicProfile === 'function') {
+                    if (window.AppFirebase && typeof window.AppFirebase.ensurePublicProfile === 'function') {
                         window.AppFirebase.ensurePublicProfile();
                     }
                 } catch (e) {
@@ -8171,7 +7803,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 window.currentAppProfilePhoto = null;
                 window.currentAppBio = null;
                 window.currentAppTargetSchools = [];
-                window.currentAppIsPrivate = false;
                 window.currentAppProfileSetupRequired = false;
             }
         });
@@ -8181,21 +7812,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         window.currentAppUser = null;
 
         const AppAuthUI = {
-            async loginWith(kind) {
-                const errEl = document.getElementById('auth-gate-error');
-                if (errEl) { errEl.classList.add('hidden'); errEl.textContent = ''; }
-                try {
-                    if (kind === 'guest') {
-                        await window.AppFirebase.loginGuest();
-                    }
-                } catch (e) {
-                    console.error('login error', e);
-                    if (errEl) {
-                        errEl.textContent = 'ログインに失敗しました。時間をおいて再度お試しください。';
-                        errEl.classList.remove('hidden');
-                    }
-                }
-            },
             async logout() {
                 if (!confirm('ログアウトしますか？')) return;
                 try {
@@ -8212,7 +7828,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         let accountDeleteProviderIds = [];
         function openPasswordChangeModal() {
             const user = window.currentAppUser;
-            if (!user || user.isAnonymous) return;
+            if (!user) return;
             if (!(user.providerData || []).some(pd => pd.providerId === 'password')) {
                 showToast('このアカウントはパスワードを使っていません（Googleでログイン中）');
                 return;
@@ -8364,7 +7980,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             if (show) {
                 if (wiz.classList.contains('hidden')) openSignupWizard();
             } else if (!wiz.classList.contains('hidden') && swCurrentStep === 'method') {
-                wiz.classList.add('hidden');   // ゲストで入ったとき
+                wiz.classList.add('hidden');
             }
         }
 
@@ -8534,7 +8150,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             openSignupWizard();
         }
         async function swMissingStep(u) {
-            if (!u || u.isAnonymous) return null;
+            if (!u) return null;
             const hasPw = (u.providerData || []).some(p => p.providerId === 'password');
             if (hasPw && !u.emailVerified) return 'verify';
             if (isPlaceholderProfileName(window.currentAppProfileName)) return 'nickname';
@@ -8548,14 +8164,14 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             if (window.__PM_PANE || _swEnfBusy) return;
             _swEnfBusy = true;
             try {
-                let u = window.currentAppUser; if (!u || u.isAnonymous) return;
+                let u = window.currentAppUser; if (!u) return;
                 // 設定（クラス一覧・限定公開か）と、ワンタイムコードの確認結果が届くまで、少し待つ
                 const t0 = Date.now();
                 while (typeof remoteConfig !== 'undefined' && !remoteConfig && Date.now() - t0 < 5000) await new Promise(r => setTimeout(r, 250));
                 if (window._remoteProtectedInFirestore) {
                     try { window._pmIsMember = await window.AppFirebase.getMembership(); } catch (e) {}
                 }
-                u = window.currentAppUser; if (!u || u.isAnonymous) return;
+                u = window.currentAppUser; if (!u) return;
                 const step = await swMissingStep(u);
                 if (!step) return;
                 if (swWizardActive() && swCurrentStep && swCurrentStep !== 'method' && swCurrentStep !== 'login') return;   // 登録の途中の画面は、そのまま続ける
@@ -9085,7 +8701,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         function amSave(list) { try { localStorage.setItem(AM_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {} }
         function amInitial(name) { const t = String(name || '').trim(); return t ? Array.from(t)[0].toUpperCase() : 'G'; }
         function amUpsert(user) {
-            if (!user || user.isAnonymous) return;
+            if (!user) return;
             const pds = user.providerData || [];
             const gpd = pds.find(pd => pd.providerId === 'google.com');
             const hasPw = pds.some(pd => pd.providerId === 'password');
@@ -9099,11 +8715,11 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         }
         function amAfterUpdate(user) {
             const nameEl = document.getElementById('account-entry-name'), subEl = document.getElementById('account-entry-sub'), avEl = document.getElementById('account-entry-avatar');
-            const name = !user ? '未ログイン' : (user.isAnonymous ? 'ゲスト' : (window.currentAppProfileName || user.displayName || user.email || 'ログイン中'));
+            const name = !user ? '未ログイン' : (window.currentAppProfileName || user.displayName || user.email || 'ログイン中');
             if (nameEl) nameEl.textContent = name;
-            if (subEl) subEl.textContent = (user && !user.isAnonymous && pmPrimaryEmail(user)) ? pmPrimaryEmail(user) : 'アカウントの管理・切り替え';
-            if (avEl) avEl.textContent = amInitial(user && !user.isAnonymous ? name : 'G');
-            const av2 = document.getElementById('am-avatar'); if (av2) av2.textContent = amInitial(user && !user.isAnonymous ? name : 'G');
+            if (subEl) subEl.textContent = (user && pmPrimaryEmail(user)) ? pmPrimaryEmail(user) : 'アカウントの管理・切り替え';
+            if (avEl) avEl.textContent = amInitial(user ? name : 'G');
+            const av2 = document.getElementById('am-avatar'); if (av2) av2.textContent = amInitial(user ? name : 'G');
             if (!user) { closeAccountModal(); return; }
             amUpsert(user);
             if (document.getElementById('account-modal') && !document.getElementById('account-modal').classList.contains('hidden')) amRender();
@@ -9263,7 +8879,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 showToast('先にログインしてください');
                 return;
             }
-            if (window.currentAppUser.isAnonymous) { showToast('クラスの設定には、アカウント登録が必要です'); return; }
             if (!pmRequireMember()) return;   // ワンタイムコードが未入力なら、コード入力へ
             renderClassPickerList();
             const modal = document.getElementById('class-picker-modal');
@@ -9318,7 +8933,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 showToast(classId ? 'クラスに参加しました' : 'クラスへの参加を解除しました');
             } catch (e) {
                 console.error(e);
-                showToast(e && e.code === 'app/code-required' ? 'クラスの設定には、ワンタイムコードの入力が必要です' : e && e.code === 'app/guest-not-allowed' ? 'クラスの設定には、アカウント登録が必要です' : 'クラスの設定に失敗しました');
+                showToast(e && e.code === 'app/code-required' ? 'クラスの設定には、ワンタイムコードの入力が必要です' : 'クラスの設定に失敗しました');
             }
         }
         window.addEventListener('app-class-changed', () => {
@@ -12099,15 +11714,11 @@ const dk = isDocked(d);
             const nameEl = document.getElementById('account-menu-name');
             const typeEl = document.getElementById('account-menu-type');
             const usernameEl = document.getElementById('account-menu-username');
-            const linkEmailBtn = document.getElementById('account-menu-link-email');
             const editProfileBtn = document.getElementById('account-menu-edit-profile');
             const verifyEmailBtn = document.getElementById('account-menu-verify-email');
             const deleteBtn = document.getElementById('account-menu-delete');
             const changePwBtn = document.getElementById('account-menu-change-password');
             const linkGoogleBtn = document.getElementById('account-menu-link-google');
-            const messagesBtn = document.getElementById('account-menu-messages');
-            const privacyToggle = document.getElementById('account-menu-privacy-toggle');
-            const blocklistBtn = document.getElementById('account-menu-blocklist');
             const classEl = document.getElementById('account-menu-class');
             if (!nameEl || !typeEl) return;
             if (classEl) {
@@ -12119,57 +11730,33 @@ const dk = isDocked(d);
                 nameEl.textContent = '未ログイン';
                 typeEl.textContent = '';
                 if (usernameEl) usernameEl.classList.add('hidden');
-                if (linkEmailBtn) linkEmailBtn.classList.add('hidden');
                 if (editProfileBtn) editProfileBtn.classList.add('hidden');
                 if (verifyEmailBtn) verifyEmailBtn.classList.add('hidden');
                 if (deleteBtn) deleteBtn.classList.add('hidden');
                 if (changePwBtn) changePwBtn.classList.add('hidden');
                 if (linkGoogleBtn) linkGoogleBtn.classList.add('hidden');
-                if (messagesBtn) messagesBtn.classList.add('hidden');
-                if (privacyToggle) privacyToggle.classList.add('hidden');
-                if (blocklistBtn) blocklistBtn.classList.add('hidden');
                 return;
             }
-            if (user.isAnonymous) {
-                nameEl.textContent = 'ゲスト';
-                typeEl.textContent = 'ログインせずに利用中';
-                if (usernameEl) usernameEl.classList.add('hidden');
-                if (linkEmailBtn) linkEmailBtn.classList.remove('hidden');
-                if (editProfileBtn) editProfileBtn.classList.add('hidden');
-                if (verifyEmailBtn) verifyEmailBtn.classList.add('hidden');
-                if (deleteBtn) deleteBtn.classList.add('hidden');
-                if (changePwBtn) changePwBtn.classList.add('hidden');
-                if (linkGoogleBtn) linkGoogleBtn.classList.add('hidden');
-                if (messagesBtn) messagesBtn.classList.add('hidden');
-                if (privacyToggle) privacyToggle.classList.add('hidden');
-                if (blocklistBtn) blocklistBtn.classList.add('hidden');
-            } else {
-                nameEl.textContent = window.currentAppProfileName || user.displayName || (user.email || 'ログイン中');
-                typeEl.textContent = 'ログイン中（学習ProMasterアカウント）';
-                if (usernameEl) usernameEl.classList.add('hidden');
-                if (linkEmailBtn) linkEmailBtn.classList.add('hidden');
-                if (editProfileBtn) editProfileBtn.classList.remove('hidden');
-                if (deleteBtn) deleteBtn.classList.remove('hidden');
-                if (changePwBtn) changePwBtn.classList.toggle('hidden', !(user.providerData || []).some(pd => pd.providerId === 'password'));
-                if (linkGoogleBtn) {
-                    const googleLinked = (user.providerData || []).some(pd => pd.providerId === 'google.com');
-                    linkGoogleBtn.classList.remove('hidden');
-                    linkGoogleBtn.disabled = false;
-                    const gpd = (user.providerData || []).find(pd => pd.providerId === 'google.com');
-                    const st = document.getElementById('account-menu-link-google-state');
-                    if (st) st.textContent = googleLinked ? ('連携中：' + (gpd && gpd.email ? gpd.email : 'Googleアカウント') + '（タップして変更）') : '未連携（タップして連携）';
-                }
-                if (messagesBtn) messagesBtn.classList.remove('hidden');
-                if (privacyToggle) privacyToggle.classList.remove('hidden');
-                if (blocklistBtn) blocklistBtn.classList.remove('hidden');
-                updateAccountPrivacySwitchUI(!!window.currentAppIsPrivate);
-                const hasEmailProvider = !!user.email;
-                if (verifyEmailBtn) verifyEmailBtn.classList.toggle('hidden', !(hasEmailProvider && !user.emailVerified));
+            nameEl.textContent = window.currentAppProfileName || user.displayName || (user.email || 'ログイン中');
+            typeEl.textContent = 'ログイン中（学習ProMasterアカウント）';
+            if (usernameEl) usernameEl.classList.add('hidden');
+            if (editProfileBtn) editProfileBtn.classList.remove('hidden');
+            if (deleteBtn) deleteBtn.classList.remove('hidden');
+            if (changePwBtn) changePwBtn.classList.toggle('hidden', !(user.providerData || []).some(pd => pd.providerId === 'password'));
+            if (linkGoogleBtn) {
+                const googleLinked = (user.providerData || []).some(pd => pd.providerId === 'google.com');
+                linkGoogleBtn.classList.remove('hidden');
+                linkGoogleBtn.disabled = false;
+                const gpd = (user.providerData || []).find(pd => pd.providerId === 'google.com');
+                const st = document.getElementById('account-menu-link-google-state');
+                if (st) st.textContent = googleLinked ? ('連携中：' + (gpd && gpd.email ? gpd.email : 'Googleアカウント') + '（タップして変更）') : '未連携（タップして連携）';
             }
+            const hasEmailProvider = !!user.email;
+            if (verifyEmailBtn) verifyEmailBtn.classList.toggle('hidden', !(hasEmailProvider && !user.emailVerified));
         }
         async function linkGoogleFromMenu() {
             const user = window.currentAppUser;
-            if (!user || user.isAnonymous) return;
+            if (!user) return;
             if ((user.providerData || []).some(pd => pd.providerId === 'google.com')) { openGoogleSheet(); return; }
             try {
                 await window.AppFirebase.linkGoogleAccount();
@@ -12182,12 +11769,6 @@ const dk = isDocked(d);
                 showToast(msg);
             }
             updateAccountMenuDisplay(window.currentAppUser);
-        }
-        function updateAccountPrivacySwitchUI(isPrivate) {
-            const sw = document.getElementById('account-menu-privacy-switch');
-            const knob = document.getElementById('account-menu-privacy-knob');
-            if (sw) sw.className = 'relative inline-block w-9 h-5 rounded-full transition-colors shrink-0 ' + (isPrivate ? 'bg-blue-500' : 'bg-slate-200 dark:bg-slate-700');
-            if (knob) knob.style.transform = isPrivate ? 'translateX(16px)' : 'translateX(0)';
         }
         async function resendEmailVerificationFromMenu() {
             try {
@@ -13350,7 +12931,6 @@ const dk = isDocked(d);
                 try {
                     if (user && user.uid) {
                         if (window._osLoggedUid !== user.uid) { await OneSignal.login(user.uid); window._osLoggedUid = user.uid; }
-                        await OneSignal.User.addTag('guest', user.isAnonymous ? '1' : '0');
                         const c = window.currentUserClassId;
                         if (c) await OneSignal.User.addTag('classId', c); else await OneSignal.User.removeTag('classId');
                     } else if (window._osLoggedUid) {
@@ -16237,27 +15817,12 @@ slogFillTimer();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
 
-        async function updateMyPageFollowCounts() {
-            const user = window.currentAppUser;
-            const followerEl = document.getElementById('mypage-follower-count');
-            const followingEl = document.getElementById('mypage-following-count');
-            if (!user || !followerEl || !followingEl || !window.AppFirebase) return;
-            try {
-                const [followerCount, followingCount] = await Promise.all([
-                    window.AppFirebase.getFollowerCount(user.uid),
-                    window.AppFirebase.getFollowingCount(user.uid),
-                ]);
-                followerEl.textContent = followerCount;
-                followingEl.textContent = followingCount;
-            } catch (e) { console.error('follow counts error', e); }
-        }
         function refreshStudyProfile() {
             const panel = document.getElementById('mypage-panel');
             if (!panel) return;
             renderTargetSchoolsList();
             renderUpcomingScheduleOnMyPage();
             updateAnnouncementBellBadge();
-            updateMyPageFollowCounts();
 
             const logs = getStudyLogs();
             const streak = getStudyStreakDays();
@@ -16270,7 +15835,7 @@ slogFillTimer();
             const nameEl = document.getElementById('study-profile-name');
             const avatarEl = document.getElementById('study-profile-avatar');
             const bioEl = document.getElementById('study-profile-bio');
-            const displayName = window.currentAppProfileName || (window.currentAppUser && window.currentAppUser.displayName) || 'ゲスト';
+            const displayName = window.currentAppProfileName || (window.currentAppUser && window.currentAppUser.displayName) || '名無し';
             if (nameEl) nameEl.textContent = displayName;
             if (bioEl) bioEl.textContent = window.currentAppBio || '目標をひとことで書いてみよう';
             if (avatarEl) {
@@ -18293,13 +17858,6 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 const el = document.getElementById(id);
                 if (el) el.classList.add('hidden');
             });
-            if (typeof closePublicProfileScreen === 'function') closePublicProfileScreen();
-            if (typeof closeUserSearchModal === 'function') closeUserSearchModal();
-            if (typeof closeFollowListModal === 'function') closeFollowListModal();
-            if (typeof closeComposePostModal === 'function') closeComposePostModal();
-            if (typeof closeChatListScreen === 'function') closeChatListScreen();
-            if (typeof closeChatRoomScreen === 'function') closeChatRoomScreen();
-            if (typeof closeBlockListModal === 'function') closeBlockListModal();
             if (!modeTabBar) modeTabBar = document.getElementById('mode-tab-bar');
             if (modeTabBar) modeTabBar.classList.add('hidden');
             const scanSubHeader = document.getElementById('scan-sub-header');
@@ -18880,7 +18438,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             setBottomTabActive('mypage');
             refreshStudyProfile();
             const u = window.currentAppUser;
-            if (u && !u.isAnonymous && u.email && !u.emailVerified && window.AppFirebase && window.AppFirebase.refreshEmailVerifiedState) {
+            if (u && u.email && !u.emailVerified && window.AppFirebase && window.AppFirebase.refreshEmailVerifiedState) {
                 window.AppFirebase.refreshEmailVerifiedState().then(() => updateAccountMenuDisplay(window.currentAppUser)).catch(() => {});
             }
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -18904,75 +18462,9 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         }
         function isOfficialUser() {
             const u = window.currentAppUser;
-            return !!(u && !u.isAnonymous && window.currentAppIsOfficial === true && window.currentAppIsOfficialUid === u.uid);
+            return !!(u && window.currentAppIsOfficial === true && window.currentAppIsOfficialUid === u.uid);
         }
 
-        function closeComposePostModal() {
-            const modal = document.getElementById('compose-post-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-        function closeUserSearchModal() {
-            const modal = document.getElementById('user-search-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-
-        let currentPublicProfileUid = null;
-        let publicProfilePostsUnsubscribe = null;
-        let publicProfileLikeUnsubscribes = [];
-        function clearPublicProfileLikeSubscriptions() {
-            publicProfileLikeUnsubscribes.forEach(unsub => { try { unsub(); } catch (e) {} });
-            publicProfileLikeUnsubscribes = [];
-        }
-        function closePublicProfileScreen() {
-            const screen = document.getElementById('public-profile-screen');
-            if (screen) screen.classList.add('hidden');
-            const menu = document.getElementById('public-profile-menu');
-            if (menu) menu.classList.add('hidden');
-            currentPublicProfileUid = null;
-            if (publicProfilePostsUnsubscribe) { publicProfilePostsUnsubscribe(); publicProfilePostsUnsubscribe = null; }
-            clearPublicProfileLikeSubscriptions();
-        }
-
-        function closeBlockListModal() {
-            const modal = document.getElementById('block-list-modal');
-            if (modal) modal.classList.add('hidden');
-        }
-        let chatListUnsubscribe = null;
-        let chatRoomMessagesUnsubscribe = null;
-        let chatRoomOtherUid = null;
-        let currentChatId = null;
-        function closeChatListScreen() {
-            const screen = document.getElementById('chat-list-screen');
-            if (screen) screen.classList.add('hidden');
-            if (chatListUnsubscribe) { chatListUnsubscribe(); chatListUnsubscribe = null; }
-        }
-        function closeChatRoomScreen() {
-            const screen = document.getElementById('chat-room-screen');
-            if (screen) screen.classList.add('hidden');
-            const tabBar = document.getElementById('bottom-tab-bar');
-            if (tabBar && window.currentAppUser) tabBar.style.display = '';
-            if (chatRoomMessagesUnsubscribe) { chatRoomMessagesUnsubscribe(); chatRoomMessagesUnsubscribe = null; }
-            currentChatId = null;
-            chatRoomOtherUid = null;
-        }
-        async function sendChatMessage() {
-            const input = document.getElementById('chat-room-input');
-            const text = (input && input.value || '').trim();
-            if (!text || !currentChatId) return;
-            input.value = '';
-            try {
-                await window.AppFirebase.sendChatMessage(currentChatId, text);
-            } catch (e) {
-                console.error('send message error', e);
-                showToast('送信に失敗しました。時間をおいて再度お試しください');
-                input.value = text;
-            }
-        }
-
-        function closeFollowListModal() {
-            const modal = document.getElementById('follow-list-modal');
-            if (modal) modal.classList.add('hidden');
-        }
 
         function showSeasonalCornerScreen() {
             if (!pmRequireMember()) return;
@@ -22719,7 +22211,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
                 if (st.uid === u.uid && (st.ok || st.day === today)) return;   // 記録済み／今日はもう試した
                 busy = true;
                 try {
-                    await fb.recordInstall(today, platform(), !!u.isAnonymous);
+                    await fb.recordInstall(today, platform());
                     try { localStorage.setItem(KEY, JSON.stringify({ uid: u.uid, ok: 1 })); } catch (e) {}
                 } catch (e) {
                     // 記録済み（上書き不可）やルール未設定のときは、1日1回だけ再試行する
@@ -22755,14 +22247,14 @@ async function devIsStaff() {
 }
 async function devAuthSync() {
     const u = window.currentAppUser;
-    if (!u || u.isAnonymous || !window.AppFirebase) { if (devUnlocked) devLeave(); return; }
+    if (!u || !window.AppFirebase) { if (devUnlocked) devLeave(); return; }
     if (devUnlocked) { if (!(await devIsStaff())) devLeave(); return; }
     return devAutoEnter();
 }
 async function devAutoEnter() {
     if (devUnlocked || _devEntering) return;
     const u = window.currentAppUser;
-    if (!u || u.isAnonymous || !window.AppFirebase) return;
+    if (!u || !window.AppFirebase) return;
     _devEntering = true;
     try {
         let ok = false;
@@ -22873,7 +22365,7 @@ async function devAutoEnter() {
             const t = new Date(ms + 9 * 3600e3); return t.getUTCFullYear() + '/' + (t.getUTCMonth() + 1) + '/' + t.getUTCDate();
         }
         function duDate(ms) { if (!ms) return '—'; const t = new Date(ms + 9 * 3600e3); return t.getUTCFullYear() + '/' + (t.getUTCMonth() + 1) + '/' + t.getUTCDate(); }
-        function duProvider(p) { return p === 'google.com' ? 'Google' : p === 'password' ? 'メール' : p === 'anonymous' ? 'ゲスト' : (p || '—'); }
+        function duProvider(p) { return p === 'google.com' ? 'Google' : p === 'password' ? 'メール' : (p || '—'); }
         function duClassName(id) { if (!id) return '未設定'; const c = (window._remoteClasses || []).find(k => k.id === id); return c ? (c.name || id) : id; }
         function duInfo(profile) {
             const u = devUsersData.det.users[profile.uid] || {}, m = devUsersData.det.members[profile.uid], bd = devUsersData.det.board[profile.uid];
@@ -23187,9 +22679,8 @@ async function devAutoEnter() {
         }
         function devUsageToday() { devUsageLoad(devUsageJstToday()); }
         function devUsageAggregate(docs) {
-            const out = { users: docs.length, guests: 0, screens: {}, features: {}, totalViews: 0, totalUses: 0 };
+            const out = { users: docs.length, screens: {}, features: {}, totalViews: 0, totalUses: 0 };
             docs.forEach(d => {
-                if (d && d.g) out.guests++;
                 ['screens', 'features'].forEach(kind => {
                     const m = (d && d[kind]) || {};
                     Object.keys(m).forEach(k => {
@@ -23224,7 +22715,7 @@ async function devAutoEnter() {
             }
             const sum = (label, value, sub) => `<div class="dev-usage-sum"><small>${label}</small><b>${value}</b><span>${sub || '&nbsp;'}</span></div>`;
             set('dev-usage-sums',
-                sum('利用者数', agg.users.toLocaleString('ja-JP') + '<small style="display:inline;font-size:.8rem"> 人</small>', '登録 ' + (agg.users - agg.guests) + ' 人 ／ ゲスト ' + agg.guests + ' 人') +
+                sum('利用者数', agg.users.toLocaleString('ja-JP') + '<small style="display:inline;font-size:.8rem"> 人</small>', '登録アカウント') +
                 sum('ページ閲覧', agg.totalViews.toLocaleString('ja-JP') + '<small style="display:inline;font-size:.8rem"> 回</small>', agg.users ? '1人あたり ' + (agg.totalViews / agg.users).toFixed(1) + ' 回' : '') +
                 sum('機能の利用', agg.totalUses.toLocaleString('ja-JP') + '<small style="display:inline;font-size:.8rem"> 回</small>', agg.users ? '1人あたり ' + (agg.totalUses / agg.users).toFixed(1) + ' 回' : '') +
                 sum('日付', day.slice(5).replace('-', '/'), isToday ? '今日' : '')
@@ -23283,7 +22774,7 @@ async function devAutoEnter() {
                 const unit = '<small style="display:inline;font-size:.8rem"> 人</small>';
                 if (status) { status.style.color = ''; status.textContent = st.total === 0 ? 'まだ記録がありません（この機能を入れたあとに、アプリとして開いた人から数えます）。' : ''; }
                 sumsEl.innerHTML =
-                    sum('インストール者数', st.total.toLocaleString('ja-JP') + unit, '登録 ' + (st.total - st.guests) + ' 人 ／ ゲスト ' + st.guests + ' 人') +
+                    sum('インストール者数', st.total.toLocaleString('ja-JP') + unit, '登録アカウント') +
                     sum('今日の新規', st.perDay[st.perDay.length - 1] + unit, '') +
                     sum('直近14日の新規', last14 + unit, '') +
                     sum('端末の内訳', 'iOS ' + st.ios, 'Android ' + st.android + ' ／ PC ' + st.desktop);
@@ -23338,7 +22829,6 @@ async function devAutoEnter() {
         }
         function devLogAvatarHtml(r, prof) {
             const size = 'w-8 h-8';
-            if (r.anon) return `<span class="${size} rounded-full bg-slate-200 dark:bg-slate-700 flex items-center justify-center shrink-0"><i data-lucide="user" class="w-4 h-4 text-slate-500 dark:text-slate-300"></i></span>`;
             const photo = prof ? devLogSafePhoto(prof.photo) : '';
             if (photo) return `<img src="${escapeHtmlText(photo)}" alt="" class="${size} rounded-full object-cover shrink-0 bg-slate-100 dark:bg-slate-800">`;
             const initial = escapeHtmlText(String((prof && prof.nickname) || '?').charAt(0));
@@ -23350,11 +22840,10 @@ async function devAutoEnter() {
             const prof = _devLogProfiles.get(r.uid);   // undefined＝読み込み中、null＝プロフィールなし
             const idBtn = `<button type="button" class="dev-log-link" data-q="${esc(r.uid)}" onclick="devLogFilter(this.dataset.q)" title="${esc(r.uid)}">ID ${esc(String(r.uid).slice(0, 8))}…</button>`;
             let nameHtml;
-            if (r.anon) nameHtml = '<span class="dev-log-name">ゲスト</span>';
-            else if (prof === undefined) nameHtml = '<span class="dev-log-name" style="opacity:.5">読み込み中…</span>';
+            if (prof === undefined) nameHtml = '<span class="dev-log-name" style="opacity:.5">読み込み中…</span>';
             else if (!prof) nameHtml = `<span class="dev-log-name" style="opacity:.6">${_devLogProfErr ? '（名前を取得できません）' : '（プロフィールなし）'}</span>`;
             else nameHtml = `<span class="dev-log-name">${esc(prof.nickname || '名前なし')}</span>${prof.isOfficial ? '<span class="dev-log-official">公式</span>' : ''}`;
-            return `<div class="dev-log-who">${devLogAvatarHtml(r, r.anon ? null : prof)}<div class="min-w-0"><div>${nameHtml}</div><div class="dev-log-sub" style="margin-top:0">${idBtn}</div></div></div>`;
+            return `<div class="dev-log-who">${devLogAvatarHtml(r, prof)}<div class="min-w-0"><div>${nameHtml}</div><div class="dev-log-sub" style="margin-top:0">${idBtn}</div></div></div>`;
         }
         function devLogRowHtml(r) {
             const esc = escapeHtmlText;
@@ -23383,7 +22872,7 @@ async function devAutoEnter() {
         // 表示している記録の人たちのプロフィールを、10人ずつ取り寄せる（取得済みの人は、もう読まない）
         async function devLogEnsureProfiles() {
             if (!(window.AppFirebase && typeof window.AppFirebase.getPublicProfile === 'function')) return;
-            const need = [...new Set(devLogAllRows.filter(r => r.uid && !r.anon && !_devLogProfiles.has(r.uid) && !_devLogPending.has(r.uid)).map(r => r.uid))];
+            const need = [...new Set(devLogAllRows.filter(r => r.uid && !_devLogProfiles.has(r.uid) && !_devLogPending.has(r.uid)).map(r => r.uid))];
             need.forEach(u => _devLogPending.add(u));
             for (let i = 0; i < need.length; i += 10) {
                 await Promise.all(need.slice(i, i + 10).map(async uid => {
@@ -25588,7 +25077,6 @@ async function devUsageLoadTrend(selected) {
 
         async function openProfileSettings() {
             if (!window.currentAppUser) { showToast('先にログインしてください'); return; }
-            if (window.currentAppUser.isAnonymous) { showToast('プロフィールの設定には、アカウント登録が必要です'); return; }
             const modal = document.getElementById('profile-settings-modal');
             if (!modal) return;
             const val = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
@@ -26036,13 +25524,12 @@ async function devUsageLoadTrend(selected) {
         let _pmPromptTimer = null;
         function pmMaybePromptInvite(tries = 0) { if (window.__PM_PANE) return;
             if (!window._remoteProtectedInFirestore || !window.currentAppUser) return;
-            if (window.currentAppUser.isAnonymous) return;   // ゲストは、コードを送れない（アカウント登録のあとに案内する）
             if (pmIsAllowed() || pmInviteDone() || pmWasPrompted()) return;
             const _im = document.getElementById('invite-modal');
             if (_im && !_im.classList.contains('hidden')) return;   // すでに開いている（入力中の数字を消さない）
             clearTimeout(_pmPromptTimer);
             const u = window.currentAppUser;
-            const officialPending = !u.isAnonymous && window.currentAppIsOfficialUid !== u.uid;
+            const officialPending = window.currentAppIsOfficialUid !== u.uid;
             if (officialPending || pmOtherScreenOpen()) {
                 if (tries < 200) _pmPromptTimer = setTimeout(() => pmMaybePromptInvite(tries + 1), 1500);   // 規約・プロフィール設定などが閉じるまで、最大5分待つ
                 return;
@@ -26106,7 +25593,6 @@ async function devUsageLoadTrend(selected) {
         async function pmRequestInviteCode(k) {
             const err = pmInviteEl(k, 'err'); if (err) err.classList.add('hidden');
             if (!window.currentAppUser) { showToast('先にログインしてください'); return; }
-            if (window.currentAppUser.isAnonymous) { if (err) { err.textContent = 'ワンタイムコードを送るには、アカウント登録（ログイン）が必要です'; err.classList.remove('hidden'); } return; }
             let last = 0; try { last = Number(localStorage.getItem('pm_invite_req_at') || 0); } catch (e) {}
             if (Date.now() - last < 60000) { showToast('少し待ってから、もう一度送信してください'); return; }
             const btn = pmInviteEl(k, 'reqBtn'); const label = btn ? btn.textContent : '';
@@ -26374,7 +25860,7 @@ async function devUsageLoadTrend(selected) {
 
             const t = st.last24h;
             const tile = (n, label) => `<div class="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-[#0c1220]/95 p-2.5 text-center"><p class="text-lg font-black text-slate-800 dark:text-white tabular-nums">${n}</p><p class="text-[10px] font-bold text-slate-500 dark:text-slate-400">${escapeHtml(label)}</p></div>`;
-            if (statsEl) statsEl.innerHTML = t ? `<div class="space-y-1.5"><p class="text-xs font-black text-slate-700 dark:text-slate-200">直近24時間のアクセス</p><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${tile(t.events, '記録の数')}${tile(t.users, '利用者（アカウント）')}${tile(t.ips, '接続元（IP）')}${tile(t.guests, 'うちゲスト')}</div></div>` : '';
+            if (statsEl) statsEl.innerHTML = t ? `<div class="space-y-1.5"><p class="text-xs font-black text-slate-700 dark:text-slate-200">直近24時間のアクセス</p><div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${tile(t.events, '記録の数')}${tile(t.users, '利用者（アカウント）')}${tile(t.ips, '接続元（IP）')}</div></div>` : '';
 
             if (trendEl) {
                 const days = secmonDays(7), lab = d => d.slice(5).replace('-', '/');
@@ -26514,11 +26000,10 @@ async function devUsageLoadTrend(selected) {
                 else add(risks, 'warn', 'アクセスログの集計を取得できませんでした', String((e && e.message) || e));
             }
             if (logSummary) {
-                const ls = logSummary, who = x => (x.anon ? 'ゲスト ' : 'ユーザー ') + String(x.uid || '').slice(0, 8) + '…';
+                const ls = logSummary, who = x => 'ユーザー ' + String(x.uid || '').slice(0, 8) + '…';
                 (ls.manyIps || []).forEach(x => add(signals, x.ips >= 8 ? 'bad' : 'warn', 'ひとつのアカウントが、24時間に ' + x.ips + ' 個の別のIPから使われています', who(x) + '　記録 ' + x.events + ' 件\n自宅・学校・モバイル回線で2〜3個になるのは普通です。多いときは、アカウントの共有や乗っ取りの可能性があります。', 'アクセスログで、このユーザーのIPと地域を確認する', x.uid));
                 (ls.sharedIps || []).forEach(x => {
-                    if (x.guests >= 10) add(signals, x.guests >= 30 ? 'bad' : 'warn', 'ひとつのIP（' + x.ip + '）から、ゲストアカウントが ' + x.guests + ' 個使われています', '自動プログラムが、ゲストアカウントを大量に作っている可能性があります。', 'アクセスログで、このIPの動きを確認する', x.ip);
-                    else add(facts, 'info', 'ひとつのIP（' + x.ip + '）から、' + x.users + ' 人が使っています', '学校などの共有回線なら普通です。記録 ' + x.events + ' 件。', '', x.ip);
+                    add(facts, 'info', 'ひとつのIP（' + x.ip + '）から、' + x.users + ' 人が使っています', '学校などの共有回線なら普通です。記録 ' + x.events + ' 件。', '', x.ip);
                 });
                 (ls.heavy || []).forEach(x => add(signals, x.events >= 1000 ? 'bad' : 'warn', '短時間に大量のアクセスがありました（' + x.events + ' 件）', who(x) + '　IP ' + x.ip + '\n人の操作としては多すぎます。自動化された動きの可能性があります。', 'アクセスログで、このIPの動きを確認する', x.ip));
                 const foreign = (ls.countries || []).filter(c => c.country && c.country !== 'JP');
@@ -28517,7 +28002,7 @@ async function devUsageLoadTrend(selected) {
     (function pmDevExclude() {
         'use strict';
         var KEY = 'pm_dev_excluded', excluded = false, checkedUid = null, pendingUid = null;
-        try { excluded = localStorage.getItem(KEY) === '1'; } catch (e) {}   // 一度でも開発者と分かった端末は、ゲストで使っても数えない
+        try { excluded = localStorage.getItem(KEY) === '1'; } catch (e) {}   // 一度でも開発者と分かった端末は、ログアウト中に使っても数えない
         function mark() { excluded = true; try { localStorage.setItem(KEY, '1'); } catch (e) {} }
         window.pmDevExcluded = function () {
             if (excluded) return true;
@@ -28528,7 +28013,7 @@ async function devUsageLoadTrend(selected) {
         window.pmDevPending = function () { return !excluded && !!pendingUid; };
         function check(u) {
             var fb = window.AppFirebase;
-            if (!u || u.isAnonymous || excluded || !fb || checkedUid === u.uid || pendingUid === u.uid) return;
+            if (!u || excluded || !fb || checkedUid === u.uid || pendingUid === u.uid) return;
             pendingUid = u.uid;
             var safe = function (f) { try { return Promise.resolve(f()).catch(function () { return false; }); } catch (e) { return Promise.resolve(false); } };
             safe(function () { return fb.isAdmin(); })
@@ -28644,9 +28129,6 @@ async function devUsageLoadTrend(selected) {
             { fn: '_showGrades',              key: 'grades',           label: '成績管理' },
             { fn: '_showCalendar',            key: 'calendar',         label: 'カレンダー' },
             { fn: 'showMyPageScreen',         key: 'mypage',           label: 'マイページ' },
-            { fn: 'showTimelineScreen',       key: 'timeline',         label: 'タイムライン' },
-            { fn: 'showChatListScreen',       key: 'chat',             label: 'チャット一覧' },
-            { fn: 'openPublicProfileScreen',  key: 'profile',          label: '他の人のプロフィール' },
             { fn: 'showSeasonalCornerScreen', key: 'seasonal',         label: '期間限定コーナー' },
             { fn: 'openSummerTaskModal',      key: 'summer_task',      label: '長期休暇課題' },
             { fn: 'openLeaderboardModal',     key: 'leaderboard',      label: 'ランキング' },
@@ -28677,10 +28159,6 @@ async function devUsageLoadTrend(selected) {
               done: function () { return modalClosed('grade-input-modal'); } },
             { fn: 'saveScheduleEntry',        key: 'schedule_save', label: '予定を保存',
               done: function () { return modalClosed('schedule-input-modal'); } },
-            { fn: 'submitComposePost',        key: 'post',        label: 'タイムラインに投稿',
-              guard: function () { return val('compose-post-text') !== ''; } },
-            { fn: 'sendChatMessage',          key: 'chat_send',   label: 'チャットを送る',
-              guard: function () { return val('chat-room-input') !== '' && !!currentChatId; } },
             { fn: 'pmSubmitReport',           key: 'report',      label: '問題の報告' }
         ];
 
@@ -28714,7 +28192,7 @@ async function devUsageLoadTrend(selected) {
             if (!fb || typeof fb.recordUsage !== 'function' || !fb.auth || !fb.auth.currentUser) return;
             flushing = true;
             var snap = buf; buf = { screens: {}, features: {} }; pending = false;
-            fb.recordUsage(jstDay(), snap.screens, snap.features, !!fb.auth.currentUser.isAnonymous)
+            fb.recordUsage(jstDay(), snap.screens, snap.features)
                 .then(function () { fails = 0; })
                 .catch(function (e) {
                     fails++;
