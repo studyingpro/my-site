@@ -2110,39 +2110,43 @@ window.addEventListener('pagehide',stamp);
     
 
 <style id="du-style">
+#dev-users-card{background:var(--nd-paper2,#efeadf)!important;border:1px solid var(--nd-line,#e4ddd0);border-radius:1rem}
+#dev-users-card h4{color:var(--nd-sub,#6f685d)!important;text-transform:none!important;letter-spacing:.04em}
 .du-stats{display:grid;grid-template-columns:repeat(4,1fr);gap:.5rem}
-.du-stat{background:#fff;border:1px solid #e2e8f0;border-radius:.75rem;padding:.55rem .4rem;text-align:center;display:flex;flex-direction:column;gap:.1rem}
-.du-stat b{font-size:1.15rem;font-weight:900;color:#1e293b;line-height:1.1}
-.du-stat span{font-size:.62rem;font-weight:800;color:#64748b}
+.du-stat{background:var(--nd-surface,#fffdf9);border:1px solid var(--nd-line,#e4ddd0);border-radius:.8rem;padding:.6rem .4rem;text-align:center;display:flex;flex-direction:column;gap:.15rem}
+.du-stat b{font-size:1.2rem;font-weight:700;color:var(--nd-ink,#2a2723);line-height:1.1}
+.du-stat span{font-size:.62rem;font-weight:600;color:var(--nd-sub,#6f685d)}
 .du-filters{display:flex;flex-wrap:wrap;gap:.4rem}
-.du-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .65rem;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-size:.68rem;font-weight:800}
-.du-chip i{font-style:normal;font-size:.62rem;background:#f1f5f9;border-radius:999px;padding:0 .4rem;color:#64748b}
-.du-chip.on{background:#3b82f6;border-color:#3b82f6;color:#fff}.du-chip.on i{background:rgba(255,255,255,.25);color:#fff}
-.du-list{display:flex;flex-direction:column;gap:.6rem;max-height:70vh;overflow-y:auto;padding-right:2px}
-.du-card{background:#fff;border:1px solid #e2e8f0;border-radius:.9rem;padding:.8rem .85rem;display:flex;flex-direction:column;gap:.6rem}
-.du-card.is-ban{border-color:#fda4af;background:#fff7f8}
+.du-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--nd-line,#e4ddd0);background:var(--nd-surface,#fffdf9);color:var(--nd-sub,#6f685d);font-size:.68rem;font-weight:600}
+.du-chip i{font-style:normal;font-size:.62rem;color:var(--nd-sub,#6f685d);opacity:.8}
+.du-chip.on{background:var(--nd-accent,#4f7f8b);border-color:var(--nd-accent,#4f7f8b);color:#fff}.du-chip.on i{color:#fff}
+.du-list{display:flex;flex-direction:column;gap:.55rem;max-height:70vh;overflow-y:auto;padding-right:2px}
+.du-card{background:var(--nd-surface,#fffdf9);border:1px solid var(--nd-line,#e4ddd0);border-radius:.9rem;padding:.85rem .9rem;display:flex;flex-direction:column;gap:.65rem}
+.du-card.is-ban{border-color:var(--nd-clay,#b9644d)}
 .du-head{display:flex;align-items:center;gap:.65rem;min-width:0}
 .du-who{min-width:0;flex:1}
-.du-name{font-size:.85rem;font-weight:900;color:#1e293b;display:flex;align-items:center;gap:.3rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.du-handle{font-size:.68rem;font-weight:700;color:#94a3b8;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.du-name{font-size:.88rem;font-weight:700;color:var(--nd-ink,#2a2723);display:flex;align-items:center;gap:.3rem;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.du-handle{font-size:.7rem;font-weight:500;color:var(--nd-sub,#6f685d);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.du-mail{font-size:.72rem;font-weight:600;color:var(--nd-ink,#2a2723);overflow-wrap:anywhere;padding:.45rem .6rem;border-radius:.6rem;background:var(--nd-paper,#f7f4ee)}
+.du-mail.none{color:var(--nd-sub,#6f685d);font-weight:500}
 .du-badges{display:flex;flex-wrap:wrap;gap:.3rem}
-.du-b{font-size:.6rem;font-weight:900;padding:.15rem .5rem;border-radius:999px;background:#f1f5f9;color:#64748b}
-.du-b-off{background:#dbeafe;color:#1d4ed8}.du-b-st{background:#d1fae5;color:#047857}.du-b-ban{background:#ffe4e6;color:#be123c}.du-b-mem{background:#ede9fe;color:#6d28d9}.du-b-warn{background:#fef3c7;color:#b45309}
-.du-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.4rem .8rem;padding:.6rem .7rem;background:#f8fafc;border-radius:.65rem}
+.du-b{font-size:.6rem;font-weight:700;padding:.12rem .5rem;border-radius:999px;border:1px solid var(--nd-line,#e4ddd0);color:var(--nd-sub,#6f685d)}
+.du-b-off{border-color:var(--nd-accent,#4f7f8b);color:var(--nd-accent-deep,#3f6b77);background:var(--nd-accent-soft,#e6eff1)}
+.du-b-st{border-color:var(--nd-moss,#587040);color:var(--nd-moss,#587040)}
+.du-b-ban{border-color:var(--nd-clay,#b9644d);color:var(--nd-clay,#b9644d)}
+.du-b-mem{border-color:var(--nd-birch,#bb8b36);color:var(--nd-birch,#bb8b36)}
+.du-b-warn{color:var(--nd-birch,#bb8b36)}
+.du-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem .9rem;padding-top:.6rem;border-top:1px solid var(--nd-line,#e4ddd0)}
 .du-c{display:flex;flex-direction:column;min-width:0}.du-wide{grid-column:1/-1}
-.du-k{font-size:.58rem;font-weight:800;color:#94a3b8;letter-spacing:.02em}
-.du-v{font-size:.74rem;font-weight:800;color:#334155;overflow-wrap:anywhere}
-.du-actions{display:flex;flex-wrap:wrap;gap:.4rem}
-.du-btn{padding:.38rem .8rem;border-radius:999px;border:1px solid #cbd5e1;background:#fff;color:#475569;font-size:.68rem;font-weight:900}
-.du-btn.on-blue{background:#3b82f6;border-color:#3b82f6;color:#fff}.du-btn.on-green{background:#10b981;border-color:#10b981;color:#fff}.du-btn.on-red{background:#f43f5e;border-color:#f43f5e;color:#fff}
-.du-del{margin-left:auto;border-color:#fda4af;color:#e11d48}
+.du-k{font-size:.6rem;font-weight:600;color:var(--nd-sub,#6f685d)}
+.du-v{font-size:.76rem;font-weight:600;color:var(--nd-ink,#2a2723);overflow-wrap:anywhere}
+.du-actions{display:flex;flex-wrap:wrap;gap:.4rem;padding-top:.6rem;border-top:1px solid var(--nd-line,#e4ddd0)}
+.du-btn{padding:.38rem .85rem;border-radius:999px;border:1px solid var(--nd-line,#e4ddd0);background:transparent;color:var(--nd-ink,#2a2723);font-size:.68rem;font-weight:600}
+.du-btn.on-blue{background:var(--nd-accent,#4f7f8b);border-color:var(--nd-accent,#4f7f8b);color:#fff}
+.du-btn.on-green{background:var(--nd-moss,#587040);border-color:var(--nd-moss,#587040);color:#fff}
+.du-btn.on-red{background:var(--nd-clay,#b9644d);border-color:var(--nd-clay,#b9644d);color:#fff}
+.du-del{margin-left:auto;color:var(--nd-clay,#b9644d)}
 .du-btn:disabled{opacity:.4;cursor:not-allowed}
-.dark .du-stat,.dark .du-card,.dark .du-chip,.dark .du-btn{background:#0f172a;border-color:#334155}
-.dark .du-card.is-ban{background:#2a1118;border-color:#9f1239}
-.dark .du-stat b,.dark .du-name{color:#f1f5f9}.dark .du-v{color:#e2e8f0}.dark .du-stat span,.dark .du-chip,.dark .du-btn{color:#cbd5e1}
-.dark .du-grid{background:#1e293b}.dark .du-chip i{background:#1e293b;color:#94a3b8}.dark .du-b{background:#1e293b;color:#cbd5e1}
-.dark .du-chip.on,.dark .du-btn.on-blue{background:#3b82f6;color:#fff}.dark .du-btn.on-green{background:#10b981;color:#fff}.dark .du-btn.on-red{background:#f43f5e;color:#fff}
-.dark .du-del{color:#fb7185;border-color:#9f1239}
 @media(max-width:380px){.du-stats{grid-template-columns:repeat(2,1fr)}}
 </style>
     <style id="pm-logo-css">
@@ -7581,6 +7585,15 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     return r.data().count;
                 }));
             },
+            // 開発者用：Worker（サーバー側）から、全ユーザーのメール・ログイン方法・日時を受け取る（Firestoreのルールに左右されない）
+            async adminListUsers() {
+                const user = auth.currentUser; if (!user) return {};
+                const token = await user.getIdToken();
+                const res = await fetch('https://promaster-api.kawaa1456.workers.dev/admin/users', { headers: { Authorization: 'Bearer ' + token } });
+                if (!res.ok) return {};
+                const j = await res.json();
+                return j.users || {};
+            },
             // 開発者用：ユーザーごとの詳しい情報（読めないものは空のまま）
             async getAdminUserDetails(max = 500) {
                 const out = { users: {}, members: {}, board: {}, ok: { users: false, members: false, board: false } };
@@ -8588,15 +8601,24 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         let swVerifyTimer = null, swResendTimer = null, swEffectRaf = null;
         // 登録の手順。ワンタイムコードとクラス設定は、必要なときだけ最後に加わる
         function swInviteNeeded() { return !!(window._remoteProtectedInFirestore && typeof pmIsAllowed === 'function' && !pmIsAllowed()); }
-        function swClassAvailable() { return !swInviteNeeded() && (window._remoteClasses || []).length > 0; }
+        function swClassAvailable() { return (window._remoteClasses || []).length > 0; }
         function swStepList(current) {
             const l = ['email', 'verify', 'nickname', 'google'];
             if (swInviteNeeded() || current === 'invite') l.push('invite');
             if (swClassAvailable() || current === 'class') l.push('class');
             return l;
         }
-        function swAfterGoogle() { swGoto(swInviteNeeded() ? 'invite' : (swClassAvailable() ? 'class' : 'welcome'), { noHistory: true }); }
-        function swAfterInvite() { swGoto(swClassAvailable() ? 'class' : 'welcome', { noHistory: true }); }
+        // クラス一覧は設定の読み込み後（限定公開のときはコード入力後）に届くので、少し待ってから次へ進む
+        async function swWaitClasses(ms) {
+            const t0 = Date.now();
+            while (!(window._remoteClasses || []).length && Date.now() - t0 < ms) {
+                try { if (typeof loadRemoteConfig === 'function' && Date.now() - t0 > 1200 && !swWaitClasses._re) { swWaitClasses._re = true; await loadRemoteConfig(); } } catch (e) {}
+                await new Promise(r => setTimeout(r, 250));
+            }
+            swWaitClasses._re = false;
+        }
+        async function swAfterGoogle() { if (!swInviteNeeded()) await swWaitClasses(3000); swGoto(swInviteNeeded() ? 'invite' : (swClassAvailable() ? 'class' : 'welcome'), { noHistory: true }); }
+        async function swAfterInvite() { await swWaitClasses(4000); swGoto(swClassAvailable() ? 'class' : 'welcome', { noHistory: true }); }
         function swRenderChrome(step) {
             const list = swStepList(step);
             const n = list.indexOf(step) + 1;
@@ -8901,7 +8923,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const b2 = document.getElementById('sw-invite-submit-btn'); if (b2) b2.disabled = pmInviteNormalize((input && input.value) || '').length !== 6;
             }
         }
-        function swSkipInvite() { pmMarkPrompted(); swGoto('welcome', { noHistory: true }); }   // コードを入れずに進むときは、クラス設定（限定機能）も出さない
+        async function swSkipInvite() { pmMarkPrompted(); await swWaitClasses(1500); swGoto(swClassAvailable() ? 'class' : 'welcome', { noHistory: true }); }   // コードを入れずに進んでも、クラス設定は出す
 
         async function swLinkGoogle() {
             swHideErr('sw-google-error');
@@ -22814,7 +22836,7 @@ async function devAutoEnter() {
             } catch (e) { showToast(e && e.code === 'permission-denied' ? 'この操作を行う権限がありません' : '変更に失敗しました'); btn.disabled = false; }
         }
         // ---------- ユーザー・公式マーク：一覧（詳しい情報つき） ----------
-        let devUsersData = { profiles: [], det: { users: {}, members: {}, board: {}, ok: {} } }, devUsersFilter = 'all', devUsersLoaded = false;
+        let devUsersData = { profiles: [], mail: {}, det: { users: {}, members: {}, board: {}, ok: {} } }, devUsersFilter = 'all', devUsersLoaded = false;
         const duEsc = t => escapeHtmlText(String(t == null ? '' : t));
         function duAgo(ms) {
             if (!ms) return '—';
@@ -22835,8 +22857,11 @@ async function devAutoEnter() {
             return { u, m, bd, st, ban, nameEmpty, unameEmpty, isOfficial: !!profile.isOfficial };
         }
         function renderDevOfficialRow(profile) {
-            const x = duInfo(profile), u = x.u, bd = x.bd, det = devUsersData.det;
+            const x = duInfo(profile), bd = x.bd, det = devUsersData.det;
+            const mm = devUsersData.mail[profile.uid] || {}, u = Object.assign({}, mm, Object.fromEntries(Object.entries(x.u || {}).filter(([k, v]) => v)));
+            const hasU = det.ok.users || Object.keys(devUsersData.mail).length > 0;
             const name = profile.nickname || '名無しさん';
+            const email = u.email || (devUsersData.mail[profile.uid] || {}).email || '';
             const isSelf = window.currentAppUser && window.currentAppUser.uid === profile.uid;
             const weekNow = bd && bd.weekKey && typeof mondayOfWeek === 'function' && window.getJSTDateString ? (bd.weekKey === mondayOfWeek(window.getJSTDateString()) ? bd.weekly : 0) : (bd ? bd.weekly : null);
             const badges = [
@@ -22849,11 +22874,11 @@ async function devAutoEnter() {
             ].join('');
             const cell = (k, v, wide) => `<div class="du-c${wide ? ' du-wide' : ''}"><span class="du-k">${k}</span><span class="du-v">${v}</span></div>`;
             const grid = [
-                det.ok.users ? cell('メール', u.email ? duEsc(u.email) : '—', true) : '',
-                det.ok.users ? cell('ログイン方法', duProvider(u.provider)) : '',
-                det.ok.users ? cell('クラス', duEsc(duClassName(u.classId))) : '',
-                det.ok.users ? cell('登録日', duDate(u.createdMs)) : '',
-                det.ok.users ? cell('最終ログイン', duAgo(u.loginMs)) : '',
+                
+                hasU ? cell('ログイン方法', duProvider(u.provider)) : '',
+                hasU ? cell('クラス', duEsc(duClassName(u.classId))) : '',
+                hasU ? cell('登録日', duDate(u.createdMs)) : '',
+                hasU ? cell('最終ログイン', duAgo(u.loginMs)) : '',
                 det.ok.board ? cell('今週の正解数', weekNow == null ? '—' : weekNow + '問') : '',
                 det.ok.board ? cell('連続学習', bd ? bd.streak + '日' : '—') : '',
                 det.ok.board ? cell('累計の正解', bd ? bd.total + '問' : '—') : '',
@@ -22870,6 +22895,7 @@ async function devAutoEnter() {
                         <p class="du-handle">${profile.username ? '@' + duEsc(profile.username) : '(ユーザーネーム未設定)'}</p>
                     </div>
                 </div>
+                <div class="du-mail${email ? '' : ' none'}">${email ? duEsc(email) : 'メールアドレス：取得できません'}</div>
                 ${badges ? `<div class="du-badges">${badges}</div>` : ''}
                 ${grid ? `<div class="du-grid">${grid}</div>` : ''}
                 <div class="du-actions">
@@ -22895,9 +22921,9 @@ async function devAutoEnter() {
                 .map(([k, l]) => `<button type="button" onclick="devUsersSetFilter('${k}')" class="du-chip${devUsersFilter === k ? ' on' : ''}">${l}<i>${cnt(k)}</i></button>`).join('');
             const q = ((document.getElementById('dev-official-search') || {}).value || '').trim().toLowerCase();
             let list = all.filter(p => devUsersMatches(p, devUsersFilter));
-            if (q) list = list.filter(p => [p.nickname, p.username, (det.users[p.uid] || {}).email, p.uid].some(v => String(v || '').toLowerCase().includes(q)));
+            if (q) list = list.filter(p => [p.nickname, p.username, (det.users[p.uid] || {}).email, (devUsersData.mail[p.uid] || {}).email, p.uid].some(v => String(v || '').toLowerCase().includes(q)));
             const sort = (document.getElementById('dev-users-sort') || {}).value || 'login';
-            const val = p => sort === 'login' ? (det.users[p.uid] || {}).loginMs || 0 : sort === 'created' ? (det.users[p.uid] || {}).createdMs || 0 : sort === 'weekly' ? (det.board[p.uid] || {}).weekly || 0 : sort === 'streak' ? (det.board[p.uid] || {}).streak || 0 : 0;
+            const val = p => sort === 'login' ? (det.users[p.uid] || {}).loginMs || (devUsersData.mail[p.uid] || {}).loginMs || 0 : sort === 'created' ? (det.users[p.uid] || {}).createdMs || (devUsersData.mail[p.uid] || {}).createdMs || 0 : sort === 'weekly' ? (det.board[p.uid] || {}).weekly || 0 : sort === 'streak' ? (det.board[p.uid] || {}).streak || 0 : 0;
             list = list.slice().sort(sort === 'name' ? (a, b) => String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ja') : (a, b) => val(b) - val(a));
             const c = document.getElementById('dev-users-count'); if (c) c.textContent = list.length + ' 人を表示' + (list.length !== all.length ? '（全 ' + all.length + ' 人中）' : '');
             resultsEl.innerHTML = list.length ? list.map(renderDevOfficialRow).join('') : '<p class="text-center text-xs font-bold text-slate-400 py-6">該当するユーザーがいません</p>';
@@ -22909,8 +22935,8 @@ async function devAutoEnter() {
             const resultsEl = document.getElementById('dev-official-results');
             resultsEl.innerHTML = '<p class="text-center text-xs font-bold text-slate-400 py-6">読み込み中…</p>';
             try {
-                const [all, det] = await Promise.all([window.AppFirebase.getAllPublicProfiles(500), window.AppFirebase.getAdminUserDetails(500), devStaffRefresh()]);
-                devUsersData = { profiles: all, det }; devUsersLoaded = true;
+                const [all, det, mail] = await Promise.all([window.AppFirebase.getAllPublicProfiles(500), window.AppFirebase.getAdminUserDetails(500), window.AppFirebase.adminListUsers().catch(() => ({})), devStaffRefresh()]);
+                devUsersData = { profiles: all, det, mail }; devUsersLoaded = true;
                 devUsersRender();
             } catch (e) {
                 console.error('load all users error', e);
