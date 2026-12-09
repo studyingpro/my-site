@@ -2996,8 +2996,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <button id="sw-invite-resend-btn" type="button" onclick="pmRequestInviteCode('sw')" class="nw-btn ghost hidden">コードが届かないときは、もう一度送信する</button>
             <button id="sw-notice-btn" type="button" onclick="swToggleNotices()" class="nw-btn ghost">お知らせを見る（コードが届いているか確認）</button>
             <div id="sw-notice-box" style="display:none;flex-direction:column;gap:.6rem;text-align:left"></div>
-            <button type="button" onclick="swSignOutFromWizard()" class="nw-btn ghost">ログアウトして別のアカウントを使う</button>
-            <p class="nw-note">登録を完了するには、コードの入力が必要です。※あとから、設定の「ワンタイムコードを入力」でも入力できます。</p>
+            <button type="button" onclick="swSkipInvite()" class="nw-btn ghost">コードなしで進む</button>
+            <p class="nw-note">コードがなくても、アプリは使えます（限定の内容とクラス設定はコード入力後）。あとから、設定の「ワンタイムコードを入力」でも入力できます。</p>
         </div>
 
         <div class="sw-page nw-page hidden" data-sw-step="google">
@@ -8187,9 +8187,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const hasPw = (u.providerData || []).some(p => p.providerId === 'password');
             if (hasPw && !u.emailVerified) return 'verify';
             if (isPlaceholderProfileName(window.currentAppProfileName)) return 'nickname';
-            if (swInviteNeeded()) return 'invite';
             const classes = window._remoteClasses || [];
-            if (classes.length && (!window.currentUserClassId || !classes.some(c => c.id === window.currentUserClassId))) return 'class';
+            if (!swInviteNeeded() && classes.length && (!window.currentUserClassId || !classes.some(c => c.id === window.currentUserClassId))) return 'class';
             return null;
         }
         let _swEnfBusy = false;
@@ -8605,7 +8604,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const b2 = document.getElementById('sw-invite-submit-btn'); if (b2) b2.disabled = pmInviteNormalize((input && input.value) || '').length !== 6;
             }
         }
-        async function swSkipInvite() { pmMarkPrompted(); await swWaitClasses(1500); swGoto(swClassAvailable() ? 'class' : 'welcome', { noHistory: true }); }   // コードを入れずに進んでも、クラス設定は出す
+        function swSkipInvite() { pmMarkPrompted(); swGoto('welcome', { noHistory: true }); }   // コードなしで進む（クラス設定はコード入力後）
 
         async function swLinkGoogle() {
             swHideErr('sw-google-error');
