@@ -2569,7 +2569,7 @@ window.addEventListener('pagehide',stamp);
 
             <p class="am-label">アカウント情報</p>
             <div class="am-list">
-                <button id="account-menu-link-email" type="button" onclick="openSignupWizard()" class="am-row hidden"><i data-lucide="user-plus"></i><span class="am-rt"><b>学習ProMasterアカウントを作成する</b><small>データを引き継いで、別の端末でも使えます</small></span><i data-lucide="chevron-right" class="am-chev"></i></button>
+                <button id="account-menu-link-email" type="button" onclick="openSignupWizard()" class="am-row hidden"><i data-lucide="user-plus"></i><span class="am-rt"><b>学習ProMasterアカウントを作成する</b><small>登録すると、別の端末でも使えます（ゲストのデータは引き継がれません）</small></span><i data-lucide="chevron-right" class="am-chev"></i></button>
                 <button id="account-menu-edit-profile" type="button" onclick="closeAccountModal(); openProfileSettings()" class="am-row hidden"><i data-lucide="pencil"></i><span class="am-rt"><b>プロフィールを編集</b><small>ニックネーム・ユーザーネーム・クラスなど</small></span><i data-lucide="chevron-right" class="am-chev"></i></button>
                 <button id="account-menu-link-google" type="button" onclick="linkGoogleFromMenu()" class="am-row hidden"><i data-lucide="link"></i><span class="am-rt"><b>Googleアカウントと連携</b><small id="account-menu-link-google-state">未連携</small></span><i data-lucide="chevron-right" class="am-chev"></i></button>
                 <button id="account-menu-change-password" type="button" onclick="openPasswordChangeModal()" class="am-row hidden"><i data-lucide="key-round"></i><span class="am-rt"><b>パスワードを変更</b></span><i data-lucide="chevron-right" class="am-chev"></i></button>
@@ -2967,22 +2967,16 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <p id="sw-verify-error" class="nw-error hidden"></p>
             <button id="sw-verify-resend-btn" type="button" onclick="swResendVerificationEmail()" class="nw-btn ghost">確認メールを再送信する</button>
             <button id="sw-verify-check-btn" type="button" onclick="swCheckEmailVerified()" class="nw-btn ghost">リンクを開いたのに進まない場合</button>
+            <button type="button" onclick="swSignOutFromWizard()" class="nw-btn ghost">ログアウトして別のアカウントを使う</button>
         </div>
 
         <div class="sw-page nw-page hidden" data-sw-step="nickname">
             <p class="nw-step">STEP 3 / 4</p>
-            <h1 class="nw-h1">ニックネームと<br>ユーザーネーム</h1>
-            <p class="nw-lead">アプリの中で表示される名前とIDです。本名は不要です。</p>
+            <h1 class="nw-h1">ニックネームを<br>決めましょう</h1>
+            <p class="nw-lead">アプリの中で表示される名前です。本名は不要で、あとから変更できます。</p>
             <label class="nw-field"><span>ニックネーム <small id="sw-nickname-count">0/32</small></span>
-                <input type="text" id="sw-nickname-input" maxlength="32" autocomplete="off" class="nw-input" oninput="swValidateNickname()" onkeydown="if(event.key==='Enter') document.getElementById('sw-username-input').focus()">
+                <input type="text" id="sw-nickname-input" maxlength="32" autocomplete="off" class="nw-input" oninput="swValidateNickname()" onkeydown="if(event.key==='Enter') swSubmitNickname()">
             </label>
-            <label class="nw-field"><span>ユーザーネーム <small>半角英数字と _ ・ 3〜20文字</small></span>
-                <div class="nw-at"><b>@</b>
-                    <input type="text" id="sw-username-input" maxlength="20" autocomplete="username" autocapitalize="off" class="nw-input" oninput="swValidateNickname()" onkeydown="if(event.key==='Enter') swSubmitNickname()">
-                </div>
-                <p id="sw-username-hint" class="nw-hint hidden">半角英数字とアンダースコアで3〜20文字にしてください</p>
-            </label>
-            <p class="nw-note left">ユーザーネームはあとから変更できます。</p>
             <p id="sw-nickname-error" class="nw-error hidden"></p>
             <button id="sw-nickname-submit-btn" type="button" onclick="swSubmitNickname()" disabled class="nw-btn solid">次へ</button>
         </div>
@@ -3005,8 +2999,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <p id="sw-invite-error" class="nw-error hidden"></p>
             <button id="sw-invite-submit-btn" type="button" onclick="swSubmitInvite()" disabled class="pm-otp-submit nw-btn solid hidden">確認する</button>
             <button id="sw-invite-resend-btn" type="button" onclick="pmRequestInviteCode('sw')" class="nw-btn ghost hidden">コードが届かないときは、もう一度送信する</button>
-            <button type="button" onclick="swSkipInvite()" class="nw-btn ghost">入力せずに進む</button>
-            <p class="nw-note">あとから、設定の「ワンタイムコードを入力」でも入力できます。</p>
+            <button type="button" onclick="swSignOutFromWizard()" class="nw-btn ghost">ログアウトして別のアカウントを使う</button>
+            <p class="nw-note">登録を完了するには、コードの入力が必要です。※あとから、設定の「ワンタイムコードを入力」でも入力できます。</p>
         </div>
 
         <div class="sw-page nw-page hidden" data-sw-step="google">
@@ -3026,8 +3020,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <div id="sw-class-list" class="nw-opts" role="radiogroup" aria-label="クラス"></div>
             <p id="sw-class-error" class="nw-error hidden"></p>
             <button id="sw-class-submit-btn" type="button" onclick="swSubmitClass()" disabled class="nw-btn solid">このクラスに参加する</button>
-            <button type="button" onclick="swGoto('welcome', { noHistory: true })" class="nw-btn ghost">あとで</button>
-            <p class="nw-note">設定のアカウント画面（プロフィール）から、いつでも変更できます。</p>
+            <button type="button" onclick="swSignOutFromWizard()" class="nw-btn ghost">ログアウトして別のアカウントを使う</button>
+            <p class="nw-note">クラスの設定は、登録に必要です。あとから、設定のアカウント画面で変更できます。</p>
         </div>
 
         <div class="sw-page nw-page center welcome hidden" data-sw-step="welcome">
@@ -5083,7 +5077,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     </h4>
                     <div id="dev-users-stats" class="du-stats"></div>
                     <div class="flex gap-2">
-                        <input type="text" id="dev-official-search" oninput="devUsersRender()" placeholder="名前・ユーザーネーム・メールで検索" autocomplete="off"
+                        <input type="text" id="dev-official-search" oninput="devUsersRender()" placeholder="名前・メールで検索" autocomplete="off"
                             class="flex-1 min-w-0 px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-blue-400">
                         <button onclick="loadDevOfficialAllUsers()" class="px-3 py-2 rounded-lg text-xs font-black bg-blue-500 text-white shrink-0">再読み込み</button>
                     </div>
@@ -5560,7 +5554,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 <section class="space-y-4">
                     <h3 class="text-sm font-semibold text-slate-900 dark:text-white">基本情報</h3>
                     <div><label for="ps-nickname" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">ニックネーム（必須）</label><input id="ps-nickname" type="text" placeholder="例：たろう" class="w-full px-3 py-2.5 text-sm" ></div>
-                    <div><label for="ps-username" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">ユーザーネーム（必須・半角英数字とアンダースコア 3〜20文字）</label><input id="ps-username" type="text" placeholder="例：taro_2026" class="w-full px-3 py-2.5 text-sm" ></div>
                     <div><label for="ps-bio" class="block text-xs font-medium text-slate-500 dark:text-slate-400 mb-1.5">ひとこと</label><input id="ps-bio" type="text" placeholder="目標をひとことで書いてみよう" class="w-full px-3 py-2.5 text-sm" ></div>
                 </section>
 
@@ -6574,7 +6567,15 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             catch (e) { console.warn('古い個人情報の削除に失敗しました', e); }
         }
 
+        // 表に出すメールアドレス：Googleだけでログインするアカウントは、連携中のGoogleのメール（前のメールは使わない）
+        function pmPrimaryEmail(user) {
+            const pds = (user && user.providerData) || [];
+            const g = pds.find(p => p.providerId === 'google.com');
+            if (g && g.email && !pds.some(p => p.providerId === 'password')) return g.email;
+            return (user && user.email) || '';
+        }
         async function ensureUserDoc(user) {
+            if (user.isAnonymous) return;   // ゲストは、アカウント（ユーザーデータ）を持たない
             const ref = doc(db, 'users', user.uid);
             const snap = await getDoc(ref);
             if (!snap.exists()) {
@@ -6590,7 +6591,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             } else {
                 await updateDoc(ref, {
                     lastLoginAt: serverTimestamp(),
-                    email: user.email || snap.data().email || null,
+                    email: pmPrimaryEmail(user) || snap.data().email || null,
                 });
                 const uname = snap.data().username;
                 if (uname) {
@@ -6609,7 +6610,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         // 予定・勉強記録・成績・単語の習得状況などを、アカウントごとに端末どうしでそろえる。
         //   ・保存先：users/{uid}/appData/{キー}（本人だけが読み書きできる）
         //   ・この端末の変更と他の端末の変更は、上書きではなく「合わせて」残す（最後に同期したときとの差分で判断する3方向マージ）
-        //   ・ゲスト（匿名）は同期しない。アカウントを作ると、ゲストのデータが引き継がれる
+        //   ・ゲスト（匿名）は同期しない。アカウントを作っても、ゲストのデータは引き継がれない
         //   同期しないもの（意図的）：端末ごとのID(pm_device_id)／この端末で通知済みの印(pm_notify_fired, *_notified)／
         //     動いているタイマー(pm_timer_state_v1。2台で動くと二重に記録される)／開発者用のパスワード・セッション(dev_*, pm_cms_session_v1, sec_*)／
         //     画面サイズに合わせたカレンダーの拡大率(pm_cal_hour_h)／AIの1日の利用回数(pm_daily_limit)／利用規約の同意の記録／同期の内部データ
@@ -6793,11 +6794,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 try {
                 pmClearBases();   // 持ち主が変わるので、「最後に同期した状態」は使わない（空の端末を、削除と見間違えないため）
                 if (from === 'guest') allKeys().forEach(k => { const v = localStorage.getItem(k); if (v !== null) localStorage.setItem(STASH + k, v); });
-                if (from === 'guest' && brandNew) {
-                    // 新しく作ったアカウント：ゲストで記録したデータを、そのまま引き継ぐ（このあとクラウドに上がり、他の端末と連携される）
-                    localStorage.setItem(OWNER_KEY, now);
-                    return false;
-                }
+                // ゲストのデータは、新しく作った／ログインしたアカウントには引き継がない（ゲストに戻ったときのために、ゲスト分だけ取っておく）
                 allKeys().forEach(k => localStorage.removeItem(k));
                 if (now === 'guest') allKeys().forEach(k => { const v = localStorage.getItem(STASH + k); if (v !== null) { localStorage.setItem(k, v); localStorage.removeItem(STASH + k); } });
                 localStorage.setItem(OWNER_KEY, now);
@@ -7392,7 +7389,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             },
             async setUsername(usernameRaw) {
                 const user = auth.currentUser;
-                if (!user) throw new Error('not logged in');
+                if (!user || user.isAnonymous) throw new Error('not logged in');
                 const uname = (usernameRaw || '').trim();
                 if (!/^[a-zA-Z0-9_]{3,20}$/.test(uname)) {
                     throw Object.assign(new Error('invalid username format'), { code: 'username/invalid-format' });
@@ -7441,6 +7438,22 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 if (!(user.providerData || []).some(pd => pd.providerId === 'password')) throw Object.assign(new Error('only provider'), { code: 'app/only-provider' });
                 await unlink(user, 'google.com');
                 return user;
+            },
+            // Googleを変えたあと：以降は、新しいGoogleアカウントだけでログインできるようにする（メール＋パスワードでのログインをやめ、前のメールアドレスも消す）
+            async makeGoogleOnly() {
+                const user = auth.currentUser;
+                if (!user) throw new Error('not logged in');
+                const g = (user.providerData || []).find(p => p.providerId === 'google.com');
+                if (!g) throw Object.assign(new Error('no google'), { code: 'app/no-google' });
+                if ((user.providerData || []).some(p => p.providerId === 'password')) await unlink(user, 'password');
+                const gmail = g.email || '';
+                try { await updateDoc(doc(db, 'users', user.uid), { email: gmail, provider: 'google.com' }); } catch (e) {}
+                try {   // Authentication に残っている前のメールアドレスも、Worker（サーバー側）に新しいGoogleのメールへ置き換えてもらう
+                    const token = await user.getIdToken(true);
+                    await fetch('https://promaster-api.kawaa1456.workers.dev/account/use-google-email', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+                } catch (e) {}
+                try { await user.reload(); } catch (e) {}
+                return gmail;
             },
             async loginWithGoogle(hintEmail) {
                 const provider = new GoogleAuthProvider();
@@ -7520,9 +7533,12 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const user = auth.currentUser;
                 if (!user) return;
                 try {
+                    const _nm = String(window.currentAppProfileName || user.displayName || '').trim();
+                    const _realName = _nm && !['名無しさん', '名無し', 'ゲスト'].includes(_nm);
                     await setDoc(doc(db, 'publicProfiles', user.uid), {
                         uid: user.uid,
-                        nickname: window.currentAppProfileName || user.displayName || '名無しさん',
+                        // 名前が未入力のあいだは、「名無しさん」などの仮の名前を公開プロフィールに書かない
+                        ...(_realName ? { nickname: _nm } : {}),
                         username: window.currentAppUsername || null,
                         photo: window.currentAppProfilePhoto || null,
                         private: !!window.currentAppIsPrivate,
@@ -7649,12 +7665,12 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 await setDoc(doc(db, 'publicProfiles', uid), { isOfficial: !!isOfficial }, { merge: true });
             },
             async searchUsers(text) {
-                const key = (text || '').trim().toLowerCase();
+                const key = (text || '').trim();   // ユーザーネームは廃止。ニックネームの前方一致で探す
                 if (!key) return [];
                 const q = query(
                     collection(db, 'publicProfiles'),
-                    where('username', '>=', key),
-                    where('username', '<=', key + '\uf8ff'),
+                    where('nickname', '>=', key),
+                    where('nickname', '<=', key + '\uf8ff'),
                     limit(20)
                 );
                 const snaps = await getDocs(q);
@@ -7986,6 +8002,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async setProfileName(name) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
+                if (user.isAnonymous) throw Object.assign(new Error('guest'), { code: 'app/guest-not-allowed' });
                 await updateDoc(doc(db, 'users', user.uid), { profileName: name });
                 window.currentAppProfileName = name;
                 try {
@@ -8033,13 +8050,16 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async setMyClass(classId) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
+                if (user.isAnonymous) throw Object.assign(new Error('guest'), { code: 'app/guest-not-allowed' });
+                // クラスは、ワンタイムコードを入力した人（認められた人）だけが設定できる
+                if (window._remoteProtectedInFirestore && typeof pmIsAllowed === 'function' && !pmIsAllowed()) throw Object.assign(new Error('code required'), { code: 'app/code-required' });
                 await updateDoc(doc(db, 'users', user.uid), { classId: classId || null });
                 window.currentUserClassId = classId || null;
                 window.dispatchEvent(new CustomEvent('app-class-changed', { detail: { classId: window.currentUserClassId } }));
             },
             async submitQuizResult(correctCount, totalCount) {
                 const user = auth.currentUser;
-                if (!user) return;
+                if (!user || user.isAnonymous) return;   // ゲストはランキングに載らない
                 const today = (window.getJSTDateString ? window.getJSTDateString() : new Date().toISOString().slice(0, 10));
                 const weekKey = mondayOfWeek(today);
                 const ref = doc(db, 'leaderboard', user.uid);
@@ -8127,15 +8147,15 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     const nameMissing = !data.profileName || PLACEHOLDER_NAMES.includes(String(data.profileName).trim());
                     let needProfileSetup = false;
                     if (!user.isAnonymous) {
-                        needProfileSetup = nameMissing || !data.username;
+                        needProfileSetup = nameMissing;
                     } else {
                         try {
                             const legacyPub = await getDoc(doc(db, 'publicProfiles', user.uid));
-                            if (legacyPub.exists()) needProfileSetup = nameMissing || !data.username;
+                            if (legacyPub.exists()) needProfileSetup = nameMissing;
                         } catch (e) {  }
                     }
                     window.currentAppProfileSetupRequired = needProfileSetup;
-                    if (needProfileSetup) {
+                    if (needProfileSetup || !user.isAnonymous) {
                         window.dispatchEvent(new CustomEvent('app-need-profile-setup', { detail: { user, forced: true } }));
                     }
                     if (typeof window.refreshStudyProfile === 'function') window.refreshStudyProfile();
@@ -8507,38 +8527,57 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             }
         }
 
+        // ---- 登録の必須項目（メール・パスワード・ニックネーム・ユーザーネーム・ワンタイムコード・クラス）と、途中からの再開 ----
+        async function swSignOutFromWizard() {
+            try { await window.AppFirebase.logout(); } catch (e) {}
+            swStopVerifyPolling();
+            openSignupWizard();
+        }
+        async function swMissingStep(u) {
+            if (!u || u.isAnonymous) return null;
+            const hasPw = (u.providerData || []).some(p => p.providerId === 'password');
+            if (hasPw && !u.emailVerified) return 'verify';
+            if (isPlaceholderProfileName(window.currentAppProfileName)) return 'nickname';
+            if (swInviteNeeded()) return 'invite';
+            const classes = window._remoteClasses || [];
+            if (classes.length && (!window.currentUserClassId || !classes.some(c => c.id === window.currentUserClassId))) return 'class';
+            return null;
+        }
+        let _swEnfBusy = false;
+        async function swEnforceRegistration() {
+            if (window.__PM_PANE || _swEnfBusy) return;
+            _swEnfBusy = true;
+            try {
+                let u = window.currentAppUser; if (!u || u.isAnonymous) return;
+                // 設定（クラス一覧・限定公開か）と、ワンタイムコードの確認結果が届くまで、少し待つ
+                const t0 = Date.now();
+                while (typeof remoteConfig !== 'undefined' && !remoteConfig && Date.now() - t0 < 5000) await new Promise(r => setTimeout(r, 250));
+                if (window._remoteProtectedInFirestore) {
+                    try { window._pmIsMember = await window.AppFirebase.getMembership(); } catch (e) {}
+                }
+                u = window.currentAppUser; if (!u || u.isAnonymous) return;
+                const step = await swMissingStep(u);
+                if (!step) return;
+                if (swWizardActive() && swCurrentStep && swCurrentStep !== 'method' && swCurrentStep !== 'login') return;   // 登録の途中の画面は、そのまま続ける
+                swResumeAt(step, u);
+            } finally { _swEnfBusy = false; }
+        }
+        function swResumeAt(step, u) {
+            openSignupWizard(step);
+            swState.email = u.email || ''; swState.emailVerified = !!u.emailVerified;
+            if (step === 'verify') {
+                const d = document.getElementById('sw-verify-email-display'); if (d) d.textContent = u.email || '';
+                try { swResendVerificationEmail(); } catch (e) {}
+            }
+            if (step === 'nickname') {
+                const n = document.getElementById('sw-nickname-input'), cand = window.currentAppProfileName || u.displayName || '';
+                if (n && !n.value && !isPlaceholderProfileName(cand)) n.value = cand;
+            }
+            swGoto(step, { noHistory: true });
+        }
         function swWizardActive() { const w = document.getElementById('signup-wizard-modal'); return !!(w && !w.classList.contains('hidden')); }
-        function openProfileSetupModal(user) { if (window.__PM_PANE) return; if (swWizardActive()) return;   // 新規登録の途中は、ここで名前の入力を出さない（ウィザードの中で入力する）
-            // 登録済みアカウントで、ニックネームかユーザーネームが空のときだけ出す（ゲストには出さない）
-            const _u = user || window.currentAppUser;
-            if (!_u || _u.isAnonymous) return;
-            if (!(isPlaceholderProfileName(window.currentAppProfileName) || !window.currentAppUsername)) return;   // 新規登録の途中は、ここで名前の入力を出さない（ウィザードの中で入力する）
-            const modal = document.getElementById('profile-setup-modal');
-            const input = document.getElementById('profile-setup-name');
-            const usernameInput = document.getElementById('profile-setup-username');
-            const errEl = document.getElementById('profile-setup-error');
-            if (errEl) errEl.classList.add('hidden');
-            if (input) {
-                const cand = window.currentAppProfileName || (user && user.displayName) || '';
-                input.value = isPlaceholderProfileName(cand) ? '' : cand;
-            }
-            if (usernameInput) usernameInput.value = window.currentAppUsername || '';
-            if (modal) modal.classList.remove('hidden');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-        const PLACEHOLDER_PROFILE_NAMES = ['名無しさん', '名無し', 'ゲスト'];
-        function isPlaceholderProfileName(n) {
-            return !n || PLACEHOLDER_PROFILE_NAMES.includes(String(n).trim());
-        }
-        function enforceProfileSetup() { if (window.__PM_PANE) return;
-            const u = window.currentAppUser;
-            if (!u) return;
-            if (u.isAnonymous) {
-                if (window.currentAppProfileSetupRequired) openProfileSetupModal(u);
-                return;
-            }
-            if (isPlaceholderProfileName(window.currentAppProfileName) || !window.currentAppUsername) openProfileSetupModal(u);
-        }
+        function openProfileSetupModal(user) { swEnforceRegistration(); }   // 名前の入力も、登録の画面（途中から再開）で行う
+        function enforceProfileSetup() { swEnforceRegistration(); }
         function closeProfileSetupModal() {
             const modal = document.getElementById('profile-setup-modal');
             if (modal) modal.classList.add('hidden');
@@ -8601,7 +8640,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         let swVerifyTimer = null, swResendTimer = null, swEffectRaf = null;
         // 登録の手順。ワンタイムコードとクラス設定は、必要なときだけ最後に加わる
         function swInviteNeeded() { return !!(window._remoteProtectedInFirestore && typeof pmIsAllowed === 'function' && !pmIsAllowed()); }
-        function swClassAvailable() { return (window._remoteClasses || []).length > 0; }
+        function swClassAvailable() { return !swInviteNeeded() && (window._remoteClasses || []).length > 0; }   // クラスは、ワンタイムコードの入力後だけ
         function swStepList(current) {
             const l = ['email', 'verify', 'nickname', 'google'];
             if (swInviteNeeded() || current === 'invite') l.push('invite');
@@ -8611,7 +8650,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         // クラス一覧は設定の読み込み後（限定公開のときはコード入力後）に届くので、少し待ってから次へ進む
         async function swWaitClasses(ms) {
             const t0 = Date.now();
-            while (!(window._remoteClasses || []).length && Date.now() - t0 < ms) {
+            while (!swInviteNeeded() && !(window._remoteClasses || []).length && Date.now() - t0 < ms) {
                 try { if (typeof loadRemoteConfig === 'function' && Date.now() - t0 > 1200 && !swWaitClasses._re) { swWaitClasses._re = true; await loadRemoteConfig(); } } catch (e) {}
                 await new Promise(r => setTimeout(r, 250));
             }
@@ -8668,7 +8707,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         function openSignupWizard(startStep) {
             swState.email = ''; swState.emailVerified = false;
             swHistory = [];
-            ['sw-email-input','sw-password-1','sw-login-email','sw-login-password','sw-nickname-input','sw-username-input'].forEach(id => {
+            ['sw-email-input','sw-password-1','sw-login-email','sw-login-password','sw-nickname-input'].forEach(id => {
                 const el = document.getElementById(id); if (el) { el.value = ''; if (/password/.test(id)) el.type = 'password'; }
             });
             ['sw-email-error','sw-login-error','sw-login-note','sw-verify-error','sw-nickname-error','sw-google-error'].forEach(id => { const el = document.getElementById(id); if (el) el.classList.add('hidden'); });
@@ -8712,6 +8751,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const modal = document.getElementById('signup-wizard-modal'); if (modal) modal.classList.add('hidden');
                 swStopVerifyPolling();
                 showToast('ログインしました');
+                setTimeout(() => { try { swEnforceRegistration(); } catch (e) {} }, 1500);
             } catch (e) {
                 console.error('login error', e);
                 swShowErr('sw-login-error', emailAuthErrorMessage(e));
@@ -8859,32 +8899,20 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         // ---- ニックネーム・ユーザーネーム ----
         function swValidateNickname() {
             const nick = ((document.getElementById('sw-nickname-input') || {}).value || '');
-            const user = ((document.getElementById('sw-username-input') || {}).value || '').trim().replace(/^@/, '');
             const countEl = document.getElementById('sw-nickname-count');
             if (countEl) countEl.textContent = nick.length + '/32';
-            const userOk = /^[A-Za-z0-9_]{3,20}$/.test(user);
-            const hint = document.getElementById('sw-username-hint');
-            if (hint) hint.classList.toggle('hidden', !user || userOk);
             const btn = document.getElementById('sw-nickname-submit-btn');
-            if (btn && !btn.dataset.loading) btn.disabled = !(nick.trim() && userOk);
+            if (btn && !btn.dataset.loading) btn.disabled = !nick.trim();
         }
         async function swSubmitNickname() {
             const showErr = (m) => swShowErr('sw-nickname-error', m);
             swHideErr('sw-nickname-error');
             const nickname = document.getElementById('sw-nickname-input').value.trim();
-            const username = document.getElementById('sw-username-input').value.trim().replace(/^@/, '');
             if (!nickname) return;
             if (isPlaceholderProfileName(nickname)) return showErr('「' + nickname + '」は仮の名前なので使えません。あなたのニックネームを入力してください');
-            if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return showErr('ユーザーネームは半角英数字とアンダースコアで3〜20文字にしてください');
             const btn = document.getElementById('sw-nickname-submit-btn'); if (btn) btn.dataset.loading = '1';
             swSetBtnLoading('sw-nickname-submit-btn', true, '保存中…', '次へ');
             try {
-                try {
-                    if ((window.currentAppUsername || '').toLowerCase() !== username.toLowerCase()) await window.AppFirebase.setUsername(username);
-                } catch (ue) {
-                    console.error('save username error', ue);
-                    return showErr(profileSetupUsernameErrorMessage(ue));
-                }
                 await window.AppFirebase.setProfileName(nickname);
                 if (typeof refreshStudyProfile === 'function') refreshStudyProfile();
                 const wn = document.getElementById('sw-welcome-name'); if (wn) wn.textContent = nickname;
@@ -9064,7 +9092,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const provider = gpd ? 'google.com' : (hasPw ? 'password' : ((pds[0] || {}).providerId || 'password'));
             const list = amLoad().filter(x => x.uid !== user.uid);
             const prev = amLoad().find(x => x.uid === user.uid) || {};
-            list.unshift({ uid: user.uid, email: user.email || prev.email || '', provider, hasPassword: hasPw, googleEmail: gpd ? (gpd.email || '') : '',
+            list.unshift({ uid: user.uid, email: (gpd && !hasPw) ? (gpd.email || user.email || '') : (user.email || prev.email || ''), provider, hasPassword: hasPw, googleEmail: gpd ? (gpd.email || '') : '',
                 name: window.currentAppProfileName || user.displayName || prev.name || (user.email || ''),
                 username: window.currentAppUsername || prev.username || '', lastUsed: Date.now() });
             amSave(list);
@@ -9073,7 +9101,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const nameEl = document.getElementById('account-entry-name'), subEl = document.getElementById('account-entry-sub'), avEl = document.getElementById('account-entry-avatar');
             const name = !user ? '未ログイン' : (user.isAnonymous ? 'ゲスト' : (window.currentAppProfileName || user.displayName || user.email || 'ログイン中'));
             if (nameEl) nameEl.textContent = name;
-            if (subEl) subEl.textContent = (user && !user.isAnonymous && window.currentAppUsername) ? ('@' + window.currentAppUsername) : 'アカウントの管理・切り替え';
+            if (subEl) subEl.textContent = (user && !user.isAnonymous && pmPrimaryEmail(user)) ? pmPrimaryEmail(user) : 'アカウントの管理・切り替え';
             if (avEl) avEl.textContent = amInitial(user && !user.isAnonymous ? name : 'G');
             const av2 = document.getElementById('am-avatar'); if (av2) av2.textContent = amInitial(user && !user.isAnonymous ? name : 'G');
             if (!user) { closeAccountModal(); return; }
@@ -9087,7 +9115,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const list = amLoad().sort((a, b) => (b.uid === (cur && cur.uid)) - (a.uid === (cur && cur.uid)) || b.lastUsed - a.lastUsed);
             box.innerHTML = list.map(a => {
                 const isCur = !!(cur && cur.uid === a.uid);
-                const sub = (a.username ? '@' + a.username + ' ・ ' : '') + (a.email || '') + (a.googleEmail ? ' ・ Google：' + a.googleEmail : '');
+                const sub = (a.email || '') + (a.googleEmail && a.googleEmail !== a.email ? ' ・ Google：' + a.googleEmail : '');
                 const tag = isCur ? '<span class="am-tag">使用中</span>' : '';
                 const main = '<span class="am-avatar">' + amEsc(amInitial(a.name)) + '</span><span class="am-acc-main"><b>' + amEsc(a.name || a.email) + '</b><small>' + amEsc(sub) + '</small></span>' + tag;
                 return isCur
@@ -9123,12 +9151,14 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         }
         function closeGoogleSheet() { const sh = document.getElementById('am-sheet'); if (sh) sh.classList.add('hidden'); }
         async function amChangeGoogle() {
+            if (!confirm('連携するGoogleアカウントを変更します。\n\n変更したあとは、新しいGoogleアカウントでしかログインできなくなり、これまでのメールアドレス（とパスワード）は消えます。よろしいですか？')) return;
             closeGoogleSheet();
             try {
                 await window.AppFirebase.unlinkGoogleAccount();
                 updateAccountMenuDisplay(window.currentAppUser);
                 await window.AppFirebase.linkGoogleAccount();
-                showToast('Googleアカウントを変更しました');
+                await window.AppFirebase.makeGoogleOnly();
+                showToast('Googleアカウントを変更しました。これからは、このGoogleアカウントでログインしてください');
             } catch (e) {
                 console.error('change google error', e);
                 let msg = '変更に失敗しました。時間をおいて再度お試しください';
@@ -9229,11 +9259,12 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         });
 
         function openClassPickerModal() {
-            if (!pmRequireMember()) return;
             if (!window.currentAppUser) {
                 showToast('先にログインしてください');
                 return;
             }
+            if (window.currentAppUser.isAnonymous) { showToast('クラスの設定には、アカウント登録が必要です'); return; }
+            if (!pmRequireMember()) return;   // ワンタイムコードが未入力なら、コード入力へ
             renderClassPickerList();
             const modal = document.getElementById('class-picker-modal');
             if (modal) modal.classList.remove('hidden');
@@ -9287,7 +9318,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 showToast(classId ? 'クラスに参加しました' : 'クラスへの参加を解除しました');
             } catch (e) {
                 console.error(e);
-                showToast('クラスの設定に失敗しました');
+                showToast(e && e.code === 'app/code-required' ? 'クラスの設定には、ワンタイムコードの入力が必要です' : e && e.code === 'app/guest-not-allowed' ? 'クラスの設定には、アカウント登録が必要です' : 'クラスの設定に失敗しました');
             }
         }
         window.addEventListener('app-class-changed', () => {
@@ -10225,6 +10256,7 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
                 console.warn('config.json の取得に失敗しました（オフラインまたは未配置）:', e);
             } finally {
                 onTermsConfigReady();
+                try { if (typeof swEnforceRegistration === 'function' && window.currentAppUser) swEnforceRegistration(); } catch (e) {}
             }
         }
 
@@ -12114,14 +12146,7 @@ const dk = isDocked(d);
             } else {
                 nameEl.textContent = window.currentAppProfileName || user.displayName || (user.email || 'ログイン中');
                 typeEl.textContent = 'ログイン中（学習ProMasterアカウント）';
-                if (usernameEl) {
-                    if (window.currentAppUsername) {
-                        usernameEl.textContent = '@' + window.currentAppUsername;
-                        usernameEl.classList.remove('hidden');
-                    } else {
-                        usernameEl.classList.add('hidden');
-                    }
-                }
+                if (usernameEl) usernameEl.classList.add('hidden');
                 if (linkEmailBtn) linkEmailBtn.classList.add('hidden');
                 if (editProfileBtn) editProfileBtn.classList.remove('hidden');
                 if (deleteBtn) deleteBtn.classList.remove('hidden');
@@ -22853,14 +22878,14 @@ async function devAutoEnter() {
         function duInfo(profile) {
             const u = devUsersData.det.users[profile.uid] || {}, m = devUsersData.det.members[profile.uid], bd = devUsersData.det.board[profile.uid];
             const st = devStaffMap[profile.uid] && devStaffMap[profile.uid].active, ban = devBanMap[profile.uid];
-            const nameEmpty = !profile.nickname || profile.nickname === '名無しさん', unameEmpty = !profile.username;
-            return { u, m, bd, st, ban, nameEmpty, unameEmpty, isOfficial: !!profile.isOfficial };
+            const nameEmpty = !profile.nickname || profile.nickname === '名無しさん';
+            return { u, m, bd, st, ban, nameEmpty, isOfficial: !!profile.isOfficial };
         }
         function renderDevOfficialRow(profile) {
             const x = duInfo(profile), bd = x.bd, det = devUsersData.det;
             const mm = devUsersData.mail[profile.uid] || {}, u = Object.assign({}, mm, Object.fromEntries(Object.entries(x.u || {}).filter(([k, v]) => v)));
             const hasU = det.ok.users || Object.keys(devUsersData.mail).length > 0;
-            const name = profile.nickname || '名無しさん';
+            const name = (profile.nickname && profile.nickname !== '名無しさん') ? profile.nickname : '（名前未設定）';
             const email = u.email || (devUsersData.mail[profile.uid] || {}).email || '';
             const isSelf = window.currentAppUser && window.currentAppUser.uid === profile.uid;
             const weekNow = bd && bd.weekKey && typeof mondayOfWeek === 'function' && window.getJSTDateString ? (bd.weekKey === mondayOfWeek(window.getJSTDateString()) ? bd.weekly : 0) : (bd ? bd.weekly : null);
@@ -22870,7 +22895,7 @@ async function devAutoEnter() {
                 x.ban ? '<span class="du-b du-b-ban">BAN中</span>' : '',
                 x.m ? '<span class="du-b du-b-mem">コード認証済</span>' : '',
                 isSelf ? '<span class="du-b">あなた</span>' : '',
-                (x.nameEmpty || x.unameEmpty) ? '<span class="du-b du-b-warn">プロフィール未完了</span>' : '',
+                x.nameEmpty ? '<span class="du-b du-b-warn">プロフィール未完了</span>' : '',
             ].join('');
             const cell = (k, v, wide) => `<div class="du-c${wide ? ' du-wide' : ''}"><span class="du-k">${k}</span><span class="du-v">${v}</span></div>`;
             const grid = [
@@ -22892,7 +22917,6 @@ async function devAutoEnter() {
                     ${renderAvatarHtml(profile.photo, profile.nickname, 'w-11 h-11 text-sm')}
                     <div class="du-who">
                         <p class="du-name">${duEsc(name)}${officialBadgeHtml(x.isOfficial)}</p>
-                        <p class="du-handle">${profile.username ? '@' + duEsc(profile.username) : '(ユーザーネーム未設定)'}</p>
                     </div>
                 </div>
                 <div class="du-mail${email ? '' : ' none'}">${email ? duEsc(email) : 'メールアドレス：取得できません'}</div>
@@ -22908,7 +22932,7 @@ async function devAutoEnter() {
         }
         function devUsersMatches(p, f) {
             const x = duInfo(p);
-            return f === 'all' ? true : f === 'official' ? x.isOfficial : f === 'staff' ? !!x.st : f === 'ban' ? !!x.ban : f === 'member' ? !!x.m : f === 'incomplete' ? (x.nameEmpty || x.unameEmpty) : true;
+            return f === 'all' ? true : f === 'official' ? x.isOfficial : f === 'staff' ? !!x.st : f === 'ban' ? !!x.ban : f === 'member' ? !!x.m : f === 'incomplete' ? x.nameEmpty : true;
         }
         function devUsersRender() {
             const resultsEl = document.getElementById('dev-official-results'); if (!resultsEl) return;
@@ -22921,7 +22945,7 @@ async function devAutoEnter() {
                 .map(([k, l]) => `<button type="button" onclick="devUsersSetFilter('${k}')" class="du-chip${devUsersFilter === k ? ' on' : ''}">${l}<i>${cnt(k)}</i></button>`).join('');
             const q = ((document.getElementById('dev-official-search') || {}).value || '').trim().toLowerCase();
             let list = all.filter(p => devUsersMatches(p, devUsersFilter));
-            if (q) list = list.filter(p => [p.nickname, p.username, (det.users[p.uid] || {}).email, (devUsersData.mail[p.uid] || {}).email, p.uid].some(v => String(v || '').toLowerCase().includes(q)));
+            if (q) list = list.filter(p => [p.nickname, (det.users[p.uid] || {}).email, (devUsersData.mail[p.uid] || {}).email, p.uid].some(v => String(v || '').toLowerCase().includes(q)));
             const sort = (document.getElementById('dev-users-sort') || {}).value || 'login';
             const val = p => sort === 'login' ? (det.users[p.uid] || {}).loginMs || (devUsersData.mail[p.uid] || {}).loginMs || 0 : sort === 'created' ? (det.users[p.uid] || {}).createdMs || (devUsersData.mail[p.uid] || {}).createdMs || 0 : sort === 'weekly' ? (det.board[p.uid] || {}).weekly || 0 : sort === 'streak' ? (det.board[p.uid] || {}).streak || 0 : 0;
             list = list.slice().sort(sort === 'name' ? (a, b) => String(a.nickname || '').localeCompare(String(b.nickname || ''), 'ja') : (a, b) => val(b) - val(a));
@@ -23329,7 +23353,7 @@ async function devAutoEnter() {
             if (r.anon) nameHtml = '<span class="dev-log-name">ゲスト</span>';
             else if (prof === undefined) nameHtml = '<span class="dev-log-name" style="opacity:.5">読み込み中…</span>';
             else if (!prof) nameHtml = `<span class="dev-log-name" style="opacity:.6">${_devLogProfErr ? '（名前を取得できません）' : '（プロフィールなし）'}</span>`;
-            else nameHtml = `<span class="dev-log-name">${esc(prof.nickname || '名前なし')}</span>${prof.username ? `<span class="dev-log-handle">@${esc(prof.username)}</span>` : ''}${prof.isOfficial ? '<span class="dev-log-official">公式</span>' : ''}`;
+            else nameHtml = `<span class="dev-log-name">${esc(prof.nickname || '名前なし')}</span>${prof.isOfficial ? '<span class="dev-log-official">公式</span>' : ''}`;
             return `<div class="dev-log-who">${devLogAvatarHtml(r, r.anon ? null : prof)}<div class="min-w-0"><div>${nameHtml}</div><div class="dev-log-sub" style="margin-top:0">${idBtn}</div></div></div>`;
         }
         function devLogRowHtml(r) {
@@ -25564,13 +25588,14 @@ async function devUsageLoadTrend(selected) {
 
         async function openProfileSettings() {
             if (!window.currentAppUser) { showToast('先にログインしてください'); return; }
+            if (window.currentAppUser.isAnonymous) { showToast('プロフィールの設定には、アカウント登録が必要です'); return; }
             const modal = document.getElementById('profile-settings-modal');
             if (!modal) return;
             const val = (id, v) => { const el = document.getElementById(id); if (el) el.value = v || ''; };
             let d = {};
             try { const snap = await window.AppFirebase.getUserDoc(window.currentAppUser.uid); d = (snap && snap.exists && snap.exists()) ? snap.data() : {}; } catch (e) {  }
             val('ps-nickname', isPlaceholderProfileName(window.currentAppProfileName) ? '' : window.currentAppProfileName);
-            val('ps-username', window.currentAppUsername); val('ps-bio', window.currentAppBio);
+            val('ps-bio', window.currentAppBio);
             document.getElementById('ps-email').textContent = (window.currentAppUser.email || d.email || 'メールアドレス未登録');
             document.getElementById('ps-error').classList.add('hidden');
             psRefreshLinks();
@@ -25599,15 +25624,10 @@ async function devUsageLoadTrend(selected) {
             const fail = m => { errEl.textContent = m; errEl.classList.remove('hidden'); };
             errEl.classList.add('hidden');
             const v = id => (document.getElementById(id).value || '').trim();
-            const nickname = v('ps-nickname'), username = v('ps-username').replace(/^@/, ''), bio = v('ps-bio');
+            const nickname = v('ps-nickname'), bio = v('ps-bio');
             if (!nickname) return fail('ニックネームを入力してください');
             if (isPlaceholderProfileName(nickname)) return fail('「' + nickname + '」は仮の名前なので使えません');
-            if (!/^[A-Za-z0-9_]{3,20}$/.test(username)) return fail('ユーザーネームは半角英数字とアンダースコアで3〜20文字にしてください');
             try {
-                if ((window.currentAppUsername || '').toLowerCase() !== username.toLowerCase()) {
-                    try { await window.AppFirebase.setUsername(username); }
-                    catch (ue) { return fail(profileSetupUsernameErrorMessage(ue)); }
-                }
                 await window.AppFirebase.setProfileName(nickname);
                 await window.AppFirebase.setBio(bio);
                 window.currentAppProfileSetupRequired = false;
@@ -26425,7 +26445,7 @@ async function devUsageLoadTrend(selected) {
             });
             await safe('公式アカウントの確認', async () => {
                 const offs = await window.AppFirebase.getOfficialProfiles();
-                add(facts, offs.length ? 'info' : 'ok', '公式アカウント：' + offs.length + '人', offs.map(o => (o.nickname || '名前なし') + (o.username ? '（@' + o.username + '）' : '')).join('\n') + (offs.length ? '\n\n見覚えのない名前があれば、すぐに公式マークを外してください。公式アカウントは、ワンタイムコードの発行と限定データの読み書きができます。' : ''));
+                add(facts, offs.length ? 'info' : 'ok', '公式アカウント：' + offs.length + '人', offs.map(o => (o.nickname || '名前なし')).join('\n') + (offs.length ? '\n\n見覚えのない名前があれば、すぐに公式マークを外してください。公式アカウントは、ワンタイムコードの発行と限定データの読み書きができます。' : ''));
             });
             await safe('人数の確認', async () => {
                 const n = await window.AppFirebase.getMemberCount();
@@ -27074,7 +27094,7 @@ async function devUsageLoadTrend(selected) {
             const p = profCache.get(uid);
             if (p === undefined) return '読み込み中…';
             if (!p) return esc(String(uid).slice(0, 8)) + '…（プロフィールなし）';
-            return esc(p.nickname || '名前なし') + (p.username ? ' @' + esc(p.username) : '');
+            return esc(p.nickname || '名前なし') + '';
         }
         async function fbDevEnsureProfiles() {
             if (!(window.AppFirebase && typeof window.AppFirebase.getPublicProfile === 'function')) return;
@@ -28022,7 +28042,7 @@ async function devUsageLoadTrend(selected) {
     }
     async function feedbackCard(o, item, text, done) {
         let who = '送信者';
-        try { const p = await window.AppFirebase.getPublicProfile(item.uid); if (p && (p.nickname || p.username)) who = (p.nickname || '') + (p.username ? ' @' + p.username : ''); } catch (e) {}
+        try { const p = await window.AppFirebase.getPublicProfile(item.uid); if (p && (p.nickname || p.username)) who = (p.nickname || ''); } catch (e) {}
         const details = block('もとの報告（' + (CAT[item.category] || '') + '）', item.message || '', 'bg-slate-50 dark:bg-slate-800/60 text-slate-700 dark:text-slate-200') + (text ? block('送る返信', text, GREEN) : '');
         showCard({ label: text ? '返信の案' : '状態の変更案', summary: (o.summary || '') + '\n宛先：' + who + (done ? '\n送ったあと、このフィードバックを「完了」にします' : ''), warns: [], okLine: '', details, detailsLabel: '内容を見る', applyLabel: text ? '送信する' : '完了にする', foot: text ? '送信すると、相手のお知らせ（ベルのマーク）に届きます。取り消せません。' : '', data: { kind: 'feedback', summary: o.summary || '返信', item, text, done } });
     }
