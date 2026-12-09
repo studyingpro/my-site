@@ -7298,6 +7298,10 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async deleteAccount({ password } = {}) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
+                // 開発者（admins）・公式アカウントは、うっかり消して開発者モードを失わないよう、削除できない
+                let _protected = false;
+                try { _protected = (await getDoc(doc(db, 'admins', user.uid))).exists() || !!window.currentAppIsOfficial; } catch (e) { _protected = !!window.currentAppIsOfficial; }
+                if (_protected) throw Object.assign(new Error('protected account'), { code: 'app/protected-account' });
                 const providerIds = (user.providerData || []).map(p => p.providerId);
                 if (providerIds.includes('password')) {
                     if (!password) throw Object.assign(new Error('password required'), { code: 'auth/missing-password' });
@@ -7363,11 +7367,12 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const user = auth.currentUser;
                 if (!user) return false;
                 await user.reload();
+                if (user.emailVerified) { try { await user.getIdToken(true); } catch (e) {} }   // 認証済みの印を、サーバー側の権限にも反映させる
                 return user.emailVerified;
             },
             async loginEmail(email, password) {
                 const { user } = await signInWithEmailAndPassword(auth, email, password);
-                await ensureUserDoc(user);
+                try { await ensureUserDoc(user); } catch (e) { console.warn('ユーザー情報の更新に失敗しました（ログインは完了しています）', e); }
                 return user;
             },
             async resetPassword(email) {
@@ -7448,7 +7453,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 let resultUser;
             const result = await signInWithPopup(auth, provider);
             resultUser = result.user;
-                await ensureUserDoc(resultUser);
+                try { await ensureUserDoc(resultUser); } catch (e) { console.warn('ユーザー情報の更新に失敗しました（ログインは完了しています）', e); }
                 return resultUser;
             },
             async submitFeedback(d) {
@@ -7645,7 +7650,11 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async setProfileName(name) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
-                await updateDoc(doc(db, 'users', user.uid), { profileName: name });
+                try { await updateDoc(doc(db, 'users', user.uid), { profileName: name }); }
+                catch (e) {
+                    if (e && e.code === 'not-found') { await ensureUserDoc(user); await updateDoc(doc(db, 'users', user.uid), { profileName: name }); }
+                    else throw e;
+                }
                 window.currentAppProfileName = name;
                 try {
                     await setDoc(doc(db, 'publicProfiles', user.uid), { nickname: name, uid: user.uid }, { merge: true });
@@ -7911,6 +7920,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         function openAccountDeleteModal() {
             const user = window.currentAppUser;
             if (!user) return;
+            if (window.currentAppIsOfficial) { showToast('開発者・公式のアカウントは、削除できません'); return; }
             accountDeleteProviderIds = (user.providerData || []).map(p => p.providerId);
             const pwWrap = document.getElementById('account-delete-password-wrap');
             const pwInput = document.getElementById('account-delete-password');
@@ -7948,6 +7958,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const code = e && e.code;
             if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'パスワードが正しくありません。';
             if (code === 'auth/missing-password') return 'パスワードを入力してください。';
+            if (code === 'app/protected-account') return '開発者・公式のアカウントは、削除できません。';
             if (code === 'auth/popup-closed-by-user') return '再認証がキャンセルされました。もう一度お試しください。';
             if (code === 'auth/requires-recent-login') return 'セキュリティのため、一度ログアウトしてから再ログインし、もう一度お試しください。';
             if (code === 'auth/too-many-requests') return '試行回数が多すぎます。時間をおいて再度お試しください。';
@@ -8016,8 +8027,9 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 case 'auth/too-many-requests': return '試行回数が多すぎます。しばらく時間をおいてお試しください。';
                 case 'auth/credential-already-in-use': return 'このメールアドレスはすでに別のアカウントで使われています。';
                 case 'auth/operation-not-allowed': return 'メール／パスワードでのログインが現在無効になっています。管理者に設定の確認を依頼してください（Firebaseコンソール →Authentication→Sign-in methodで「メール/パスワード」を有効にする必要があります）。';
-                case 'username/no-email': return 'このユーザーネームにはメールアドレスが登録されていません。メールアドレスでログインしてください。';
-                case 'permission-denied': return 'ユーザーネームの参照が拒否されました。Firestoreのセキュリティルールで usernames コレクションの読み取りが許可されているかご確認ください。';
+                case 'auth/network-request-failed': return '通信に失敗しました。電波の状態を確認して、もう一度お試しください。';
+                case 'auth/user-disabled': return 'このアカウントは利用できなくなっています。';
+                case 'permission-denied': return 'データの読み書きが拒否されました。時間をおいて再度お試しください（続く場合は運営者にご連絡ください）。';
                 default: return '処理に失敗しました。時間をおいて再度お試しください。';
             }
         }
@@ -8186,16 +8198,22 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             if (!u) return null;
             const hasPw = (u.providerData || []).some(p => p.providerId === 'password');
             if (hasPw && !u.emailVerified) return 'verify';
-            if (isPlaceholderProfileName(window.currentAppProfileName)) return 'nickname';
+            // 名前とクラスは、読み込み途中の変数ではなく、いま保存されている内容で判断する（ログイン直後に、登録済みの人を名前入力へ戻さないため）
+            let data;
+            try { const snap = await window.AppFirebase.getUserDoc(u.uid); data = snap.exists() ? snap.data() : {}; }
+            catch (e) { return null; }   // 確認できないときは、手順を強制しない
+            if (isPlaceholderProfileName(data.profileName)) return 'nickname';
             const classes = window._remoteClasses || [];
-            if (!swInviteNeeded() && classes.length && (!window.currentUserClassId || !classes.some(c => c.id === window.currentUserClassId))) return 'class';
+            const cid = data.classId || null;
+            if (!swInviteNeeded() && classes.length && (!cid || !classes.some(c => c.id === cid))) return 'class';
             return null;
         }
-        let _swEnfBusy = false;
-        async function swEnforceRegistration() {
-            if (window.__PM_PANE || _swEnfBusy) return;
-            _swEnfBusy = true;
-            try {
+        // 同時に何回呼ばれても、1回の確認を共有する（ログイン処理と認証の通知が重なっても、画面が二重に開かない）
+        let _swEnfP = null;
+        function swEnforceRegistration() {
+            if (window.__PM_PANE) return Promise.resolve();
+            if (_swEnfP) return _swEnfP;
+            _swEnfP = (async () => {
                 let u = window.currentAppUser; if (!u) return;
                 // 設定（クラス一覧・限定公開か）と、ワンタイムコードの確認結果が届くまで、少し待つ
                 const t0 = Date.now();
@@ -8208,14 +8226,21 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 if (!step) return;
                 if (swWizardActive() && swCurrentStep && swCurrentStep !== 'method' && swCurrentStep !== 'login') return;   // 登録の途中の画面は、そのまま続ける
                 swResumeAt(step, u);
-            } finally { _swEnfBusy = false; }
+            })().finally(() => { _swEnfP = null; });
+            return _swEnfP;
         }
         function swResumeAt(step, u) {
             openSignupWizard(step);
             swState.email = u.email || ''; swState.emailVerified = !!u.emailVerified;
             if (step === 'verify') {
                 const d = document.getElementById('sw-verify-email-display'); if (d) d.textContent = u.email || '';
-                try { swResendVerificationEmail(); } catch (e) {}
+                // 開くたびに確認メールを送ると、送りすぎでエラーになる。直近に送っていたら送らない
+                const k = 'pm_verify_sent_' + u.uid; let last = 0;
+                try { last = +sessionStorage.getItem(k) || 0; } catch (e) {}
+                if (Date.now() - last > 60000) {
+                    try { sessionStorage.setItem(k, String(Date.now())); } catch (e) {}
+                    try { swResendVerificationEmail(); } catch (e) {}
+                } else swStartResendCooldown();
             }
             if (step === 'nickname') {
                 const n = document.getElementById('sw-nickname-input'), cand = window.currentAppProfileName || u.displayName || '';
@@ -8392,6 +8417,18 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             swShowErr('sw-login-error', 'このメールアドレスはすでに登録されています。パスワードを入力してログインしてください。');
             setTimeout(() => { const pw = document.getElementById('sw-login-password'); if (pw) pw.focus(); }, 80);
         }
+        // ログインしたあと：足りない手順があればその画面から続け、なければ画面を閉じる
+        async function swAfterLogin(user) {
+            swStopVerifyPolling();
+            if (user && !window.currentAppUser) window.currentAppUser = user;
+            try { await swEnforceRegistration(); } catch (e) { console.warn('登録状況の確認に失敗しました', e); }
+            if (swWizardActive() && (swCurrentStep === 'login' || swCurrentStep === 'method')) {
+                // 別のアカウントに切り替わったときは、この端末のデータを入れ替えるため、読み込み直す
+                if (window._pmReloadAfterWizard) { window._pmReloadAfterWizard = false; pmReloadWithSkeleton(); return; }
+                const modal = document.getElementById('signup-wizard-modal'); if (modal) modal.classList.add('hidden');
+            }
+            showToast('ログインしました');
+        }
         async function swSubmitLogin() {
             const email = ((document.getElementById('sw-login-email') || {}).value || '').trim();
             const password = (document.getElementById('sw-login-password') || {}).value || '';
@@ -8400,11 +8437,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             if (!email.includes('@')) return swShowErr('sw-login-error', 'メールアドレスでログインしてください（ユーザーネームではログインできません）');
             swSetBtnLoading('sw-login-btn', true, 'ログイン中…', 'ログイン');
             try {
-                await window.AppFirebase.loginEmail(email, password);
-                const modal = document.getElementById('signup-wizard-modal'); if (modal) modal.classList.add('hidden');
-                swStopVerifyPolling();
-                showToast('ログインしました');
-                setTimeout(() => { try { swEnforceRegistration(); } catch (e) {} }, 1500);
+                const user = await window.AppFirebase.loginEmail(email, password);
+                await swAfterLogin(user);
             } catch (e) {
                 console.error('login error', e);
                 swShowErr('sw-login-error', emailAuthErrorMessage(e));
@@ -8415,9 +8449,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         async function swLoginGoogle() {
             swHideErr('sw-login-error');
             try {
-                await window.AppFirebase.loginWithGoogle();
-                const modal = document.getElementById('signup-wizard-modal'); if (modal) modal.classList.add('hidden');
-                showToast('ログインしました');
+                const user = await window.AppFirebase.loginWithGoogle();
+                await swAfterLogin(user);
             } catch (e) {
                 console.error('google login error', e);
                 let msg = 'Googleログインに失敗しました。時間をおいて再度お試しください';
@@ -8569,7 +8602,9 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 await window.AppFirebase.setProfileName(nickname);
                 if (typeof refreshStudyProfile === 'function') refreshStudyProfile();
                 const wn = document.getElementById('sw-welcome-name'); if (wn) wn.textContent = nickname;
-                swGoto('google', { noHistory: true });
+                const cu = window.currentAppUser;
+                if (cu && (cu.providerData || []).some(p => p.providerId === 'google.com')) await swAfterGoogle();   // すでにGoogleでログインしている人には、連携の画面を出さない
+                else swGoto('google', { noHistory: true });
             } catch (e) {
                 console.error('save nickname error', e);
                 showErr('保存に失敗しました。もう一度お試しください');
