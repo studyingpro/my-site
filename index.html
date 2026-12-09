@@ -3044,6 +3044,32 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         </div>
     </div>
 
+    <div id="login-survey-modal" class="fixed inset-0 z-[10020] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-5 hidden" role="dialog" aria-modal="true" aria-label="ログインについてのアンケート">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-700">
+            <div class="flex items-center justify-between mb-3">
+                <h2 class="text-sm font-black text-slate-800 dark:text-white">ログインについて教えてください</h2>
+                <button type="button" onclick="pmLoginSurveyClose()" aria-label="閉じる" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4 text-slate-400"></i></button>
+            </div>
+            <div id="ls-view-q">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-relaxed mb-4">ログイン・新規登録の途中で、困ったことや動きがおかしいところはありましたか？いただいた内容は、開発者に届きます（この質問は1回だけです）。</p>
+                <button type="button" onclick="pmLoginSurveyAnswer(false)" class="w-full py-3 rounded-xl bg-blue-600 text-white text-xs font-black hover:opacity-90 transition-opacity">問題なかった</button>
+                <button type="button" onclick="pmLoginSurveyAnswer(true)" class="mt-2 w-full py-3 rounded-xl bg-slate-100 dark:bg-slate-800 text-xs font-black text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 transition-all">困ったことがあった</button>
+            </div>
+            <div id="ls-view-form" class="hidden">
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mb-2">どの画面で、何をしたときに、どうなりましたか？</p>
+                <textarea id="ls-message" maxlength="1000" rows="5" oninput="document.getElementById('ls-count').textContent = this.value.length + '/1000'" placeholder="例：確認メールのリンクを開いたのに、次の画面に進まなかった" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-xs text-slate-800 dark:text-slate-100 p-3 outline-none focus:border-blue-500"></textarea>
+                <p id="ls-count" class="text-[10px] font-bold text-slate-400 text-right mt-1">0/1000</p>
+                <p id="ls-error" class="hidden text-[11px] font-bold text-rose-500 mt-1"></p>
+                <button id="ls-send-btn" type="button" onclick="pmLoginSurveySend()" class="mt-2 w-full py-3 rounded-xl bg-blue-600 text-white text-xs font-black hover:opacity-90 transition-opacity">開発者に送信する</button>
+                <p class="text-[10px] font-semibold text-slate-400 mt-2 leading-relaxed">メールアドレスやパスワードは書かないでください。ログイン方法と端末の種類（ブラウザ名）が、あわせて送られます。</p>
+            </div>
+            <div id="ls-view-done" class="hidden text-center py-4">
+                <p class="text-sm font-black text-slate-800 dark:text-white">送信しました</p>
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">ご協力ありがとうございました。</p>
+            </div>
+        </div>
+    </div>
+
     <div id="class-picker-modal" class="fixed inset-0 z-[10008] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-5 hidden">
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-700 max-h-[80vh] flex flex-col">
             <div class="flex items-center justify-between mb-4">
@@ -8420,6 +8446,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         // ログインしたあと：足りない手順があればその画面から続け、なければ画面を閉じる
         async function swAfterLogin(user) {
             swStopVerifyPolling();
+            pmLoginSurveyMark();
             if (user && !window.currentAppUser) window.currentAppUser = user;
             try { await swEnforceRegistration(); } catch (e) { console.warn('登録状況の確認に失敗しました', e); }
             if (swWizardActive() && (swCurrentStep === 'login' || swCurrentStep === 'method')) {
@@ -8428,6 +8455,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const modal = document.getElementById('signup-wizard-modal'); if (modal) modal.classList.add('hidden');
             }
             showToast('ログインしました');
+            setTimeout(() => { try { pmLoginSurveyMaybe(); } catch (e) {} }, 2000);
         }
         async function swSubmitLogin() {
             const email = ((document.getElementById('sw-login-email') || {}).value || '').trim();
@@ -8757,6 +8785,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 
         async function swFinishWizard() {
             swStopVerifyPolling(); swStopWelcomeEffect();
+            pmLoginSurveyMark();
             if (window._pmReloadAfterWizard) { window._pmReloadAfterWizard = false; pmReloadWithSkeleton(); return; }
             const modal = document.getElementById('signup-wizard-modal');
             if (modal) modal.classList.add('hidden');
@@ -8764,7 +8793,69 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             if (typeof updateAccountMenuDisplay === 'function') updateAccountMenuDisplay(window.currentAppUser);
             if (typeof refreshStudyProfile === 'function') refreshStudyProfile();
             if (typeof enforceProfileSetup === 'function') enforceProfileSetup();
+            setTimeout(() => { try { pmLoginSurveyMaybe(); } catch (e) {} }, 1500);
         }
+
+        // ================= ログインが終わった人への、ログインの不具合アンケート（1アカウントにつき1回。内容は開発者の「フィードバック」に届く） =================
+        function pmLoginSurveyKey(u) { return 'pm_login_survey_' + (u && u.uid); }
+        function pmLoginSurveyDone(u) { try { return !!localStorage.getItem(pmLoginSurveyKey(u)); } catch (e) { return false; } }
+        function pmLoginSurveySetDone(u) { try { localStorage.setItem(pmLoginSurveyKey(u), String(Date.now())); } catch (e) {} try { sessionStorage.removeItem('pm_login_survey_due'); } catch (e) {} }
+        function pmLoginSurveyMark() { try { sessionStorage.setItem('pm_login_survey_due', '1'); } catch (e) {} }   // ログイン・登録が終わった印（読み込み直しても残る）
+        function pmLoginSurveyMaybe() {
+            const u = window.currentAppUser; if (!u || window.__PM_PANE) return;
+            let due = false; try { due = sessionStorage.getItem('pm_login_survey_due') === '1'; } catch (e) {}
+            if (!due || pmLoginSurveyDone(u)) return;
+            if (swWizardActive()) return;   // 登録の途中は出さない（終わったときに、もう一度呼ばれる）
+            const m = document.getElementById('login-survey-modal'); if (!m || !m.classList.contains('hidden')) return;
+            document.getElementById('ls-view-q').classList.remove('hidden');
+            document.getElementById('ls-view-form').classList.add('hidden');
+            document.getElementById('ls-view-done').classList.add('hidden');
+            const t = document.getElementById('ls-message'); if (t) t.value = '';
+            const c = document.getElementById('ls-count'); if (c) c.textContent = '0/1000';
+            document.getElementById('ls-error').classList.add('hidden');
+            m.classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        function pmLoginSurveyClose() {
+            const m = document.getElementById('login-survey-modal'); if (m) m.classList.add('hidden');
+            pmLoginSurveySetDone(window.currentAppUser);
+        }
+        function pmLoginSurveyAnswer(hadTrouble) {
+            if (!hadTrouble) { pmLoginSurveyClose(); showToast('ありがとうございました'); return; }
+            document.getElementById('ls-view-q').classList.add('hidden');
+            document.getElementById('ls-view-form').classList.remove('hidden');
+            setTimeout(() => { const t = document.getElementById('ls-message'); if (t) t.focus(); }, 50);
+        }
+        async function pmLoginSurveySend() {
+            const errEl = document.getElementById('ls-error'), btn = document.getElementById('ls-send-btn');
+            const showErr = (m) => { errEl.textContent = m; errEl.classList.remove('hidden'); };
+            errEl.classList.add('hidden');
+            const u = window.currentAppUser; if (!u) return showErr('ログインが切れています。ログインし直してください');
+            const text = (document.getElementById('ls-message').value || '').trim();
+            if (text.length < 3) return showErr('内容をもう少し詳しく書いてください（3文字以上）');
+            const context = {
+                kind: 'login-survey',
+                providers: (u.providerData || []).map(p => p.providerId).join(','),
+                emailVerified: !!u.emailVerified,
+                ua: String(navigator.userAgent || '').slice(0, 200),
+                viewport: window.innerWidth + 'x' + window.innerHeight
+            };
+            btn.disabled = true; btn.textContent = '送信中…';
+            try {
+                await window.AppFirebase.submitFeedback({ category: 'bug', message: '【ログインの不具合】' + text, screen: 'ログイン後アンケート', context, aiStatus: 'skipped' });
+            } catch (e) {
+                console.error('login survey send error', e);
+                showErr(e && e.code === 'permission-denied' ? '送信が許可されていません。開発者にお知らせください（Firestoreのルール設定が必要です）' : '送信に失敗しました。時間をおいて、もう一度お試しください');
+                btn.disabled = false; btn.textContent = '開発者に送信する';
+                return;
+            }
+            btn.disabled = false; btn.textContent = '開発者に送信する';
+            pmLoginSurveySetDone(u);
+            document.getElementById('ls-view-form').classList.add('hidden');
+            document.getElementById('ls-view-done').classList.remove('hidden');
+            setTimeout(() => { const m = document.getElementById('login-survey-modal'); if (m) m.classList.add('hidden'); }, 1800);
+        }
+        window.addEventListener('app-auth-changed', () => setTimeout(() => { try { pmLoginSurveyMaybe(); } catch (e) {} }, 2500));
 
         // ================= アカウント画面（モーダル）と、アカウントの切り替え =================
         // 切り替え用に、この端末で使ったアカウントの「名前・メール・ログイン方法」だけを覚える（パスワード・トークンは保存しない）
