@@ -2120,7 +2120,7 @@ window.addEventListener('pagehide',stamp);
 .du-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--nd-line,#e4ddd0);background:var(--nd-surface,#fffdf9);color:var(--nd-sub,#6f685d);font-size:.68rem;font-weight:600}
 .du-chip i{font-style:normal;font-size:.62rem;color:var(--nd-sub,#6f685d);opacity:.8}
 .du-chip.on{background:var(--nd-accent,#4f7f8b);border-color:var(--nd-accent,#4f7f8b);color:#fff}.du-chip.on i{color:#fff}
-.du-list{display:flex;flex-direction:column;gap:.55rem;max-height:70vh;overflow-y:auto;padding-right:2px}
+.du-list{display:flex;flex-direction:column;gap:.55rem}   /* 画面全体のスクロールだけにする（一覧の中の二重スクロールをやめた） */
 .du-card{background:var(--nd-surface,#fffdf9);border:1px solid var(--nd-line,#e4ddd0);border-radius:.9rem;padding:.85rem .9rem;display:flex;flex-direction:column;gap:.65rem}
 .du-card.is-ban{border-color:var(--nd-clay,#b9644d)}
 .du-head{display:flex;align-items:center;gap:.65rem;min-width:0}
