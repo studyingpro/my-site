@@ -2101,7 +2101,7 @@ window.addEventListener('pagehide',stamp);
                 </div>
 
                 <div class="pt-1 border-t border-slate-100 dark:border-slate-800 text-center">
-                    <button id="install-gate-official" onclick="installGateRevealLogin()" class="text-[10px] font-bold text-slate-300 dark:text-slate-600 hover:text-slate-500 transition-colors py-2">公式アカウントの方はこちら</button>
+                    <button id="install-gate-official" onclick="installGateRevealLogin()" class="text-[10px] font-bold text-slate-300 dark:text-slate-600 hover:text-slate-500 transition-colors py-2">開発者アカウントの方はこちら</button>
                 </div>
             </div>
         </div>
@@ -4911,7 +4911,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 <dl class="dev-kv">
 <div><dt>GitHub連携</dt><dd><span class="dev-dot is-warn" id="dev-hub-gh-dot"></span> <span id="dev-hub-gh-title">未接続</span><span id="dev-hub-gh-repo" class="dev-stat-sub"></span></dd><button type="button" onclick="devPageShow('github')" class="dev-btn"><span>設定</span></button></div>
 <div><dt>今日の利用者</dt><dd id="dev-hub-today-users">-</dd><button type="button" onclick="devPageShow('usage')" class="dev-btn"><span>推移を見る</span></button></div>
-<div><dt>アカウント数</dt><dd id="dev-hub-user-count">-</dd><button type="button" onclick="devPageShow('users')" class="dev-btn"><span>公式マーク</span></button></div>
+<div><dt>アカウント数</dt><dd id="dev-hub-user-count">-</dd><button type="button" onclick="devPageShow('users')" class="dev-btn"><span>開発者</span></button></div>
 </dl></div>
 </div>
 </section>
@@ -4948,7 +4948,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 <h3 class="dev-card-title"><i data-lucide="info" class="w-4 h-4"></i>このしくみについて</h3>
                 <ul class="dev-note-list">
                     <li>ログインしている人が、画面を開いた・機能を使った・アプリを開いたときに、日時・ユーザーID・IPアドレス・おおよその地域・ブラウザや端末の種類を記録します。入力した内容（文章・写真・チャット）は記録しません。</li>
-                    <li>IPアドレスと地域は、アプリではなくWorker（サーバー側）が付けます。この画面を見られるのは、公式マークのついたアカウントだけです（セキュリティ監視と同じ確認方法です）。</li>
+                    <li>IPアドレスと地域は、アプリではなくWorker（サーバー側）が付けます。この画面を見られるのは、開発者のアカウントだけです（セキュリティ監視と同じ確認方法です）。</li>
                     <li>記録は90日たつと自動で削除されます。開発者モード中の操作は記録しません。</li>
                     <li>ユーザーIDや「IP」を押すと、その人・その回線の記録だけに絞り込めます。</li>
                     <li>Workerに <code>worker-accesslog.js</code> の内容を貼り足して、D1を結びつけるまでは、この画面は「未対応」と表示されます。</li>
@@ -5096,7 +5096,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 </div>
                 <div class="bg-slate-50 dark:bg-slate-800/60 rounded-xl p-4 space-y-3" id="dev-users-card">
                     <h4 class="text-xs font-extrabold text-slate-500 dark:text-slate-400 uppercase tracking-wider flex items-center gap-2">
-                        <i data-lucide="users" class="w-4 h-4"></i><span>ユーザー・公式マーク</span>
+                        <i data-lucide="users" class="w-4 h-4"></i><span>ユーザー・開発者</span>
                     </h4>
                     <div id="dev-users-stats" class="du-stats"></div>
                     <div class="flex gap-2">
@@ -5116,7 +5116,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         </select>
                     </div>
                     <div id="dev-official-results" class="du-list"></div>
-                    <p class="text-[10px] text-slate-400 leading-relaxed">※公式マークの切り替えには、Firestoreの<code>admins</code>にあなたのuidが登録されている必要があります。メールや最終ログインなどは、Firestoreのルールで読める範囲だけ表示されます。</p>
+                    <p class="text-[10px] text-slate-400 leading-relaxed">※開発者の切り替えには、Firestoreの<code>admins</code>にあなたのuidが登録されている必要があります。メールや最終ログインなどは、Firestoreのルールで読める範囲だけ表示されます。</p>
                 </div>
             </div>
         </section>
@@ -5135,7 +5135,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         <div id="secmon-stats"></div>
                         <div id="secmon-trend" class="space-y-4"></div>
                         <div id="secmon-result" class="space-y-4"></div>
-                        <p class="text-[10px] text-slate-400 leading-relaxed">見えるもの：ルールの穴、公開ファイルの中身、公式アカウントと人数、Workerの設定、GitHubの変更履歴、AIの利用状況、Workerが記録した不審なアクセス、アクセスログから見つけた不審な動き（ひとつのアカウントを別々のIPから多重に使っている・大量アクセス・初めての国からのアクセス・急な増加）、前回の診断との違い。見えないもの：Googleアカウントの乗っ取りや、ログインの失敗の履歴（これらは、各サービスの画面で確認してください）。</p>
+                        <p class="text-[10px] text-slate-400 leading-relaxed">見えるもの：ルールの穴、公開ファイルの中身、開発者アカウントと人数、Workerの設定、GitHubの変更履歴、AIの利用状況、Workerが記録した不審なアクセス、アクセスログから見つけた不審な動き（ひとつのアカウントを別々のIPから多重に使っている・大量アクセス・初めての国からのアクセス・急な増加）、前回の診断との違い。見えないもの：Googleアカウントの乗っ取りや、ログインの失敗の履歴（これらは、各サービスの画面で確認してください）。</p>
                     </div>
             </div>
         </section>
@@ -5148,7 +5148,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     <button id="health-run-btn" type="button" onclick="healthLoad(true)" class="w-full py-2.5 bg-gradient-to-r from-cyan-500 via-blue-500 to-violet-500 text-white rounded-lg text-xs font-black hover:opacity-90 transition-all">いま点検する</button>
                     <div id="health-summary"></div>
                     <div id="health-result" class="space-y-5"></div>
-                    <p class="text-[10px] text-slate-400 leading-relaxed">見ているもの：1分ごとの確認(Cron)・通知の予約と失敗・D1の容量・OneSignalの配信・サイトが開けるか・Firestoreのルール・公開ページへの鍵の混入・公式アカウントの増減・外部ライブラリの版・Firebaseの使用量。バックアップ、請求や支払い、iPhone実機での通知の確認は、自動では見られません。</p>
+                    <p class="text-[10px] text-slate-400 leading-relaxed">見ているもの：1分ごとの確認(Cron)・通知の予約と失敗・D1の容量・OneSignalの配信・サイトが開けるか・Firestoreのルール・公開ページへの鍵の混入・開発者アカウントの増減・外部ライブラリの版・Firebaseの使用量。バックアップ、請求や支払い、iPhone実機での通知の確認は、自動では見られません。</p>
                 </div>
             </div>
         </section>
@@ -7100,7 +7100,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     getDocs(query(collection(db, 'staff_questions'), where('state', '==', 'open'), limit(100))).then(s => { out.staffLogs += s.size; }),
                 ];
                 const r = await Promise.allSettled(jobs);
-                if (r.every(x => x.status === 'rejected')) throw r[0].reason;   // 公式アカウントでないときなど
+                if (r.every(x => x.status === 'rejected')) throw r[0].reason;   // 開発者アカウントでないときなど
                 return out;
             },
             async listInviteCodes() {
@@ -7261,7 +7261,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         }
                     };
                     const rulesFix = 'Firestoreのルールを、firestore.rules の最新版に貼り替えて「公開」してください';
-                    await check('公式の確認用の書類（private/invite）の読み取り', '公式アカウントの確認が盗まれる', () => getDoc(doc(d2, 'private', 'invite')), rulesFix);
+                    await check('開発者の確認用の書類（private/invite）の読み取り', '開発者アカウントの確認が盗まれる', () => getDoc(doc(d2, 'private', 'invite')), rulesFix);
                     await check('ワンタイムコードの読み取り', 'コードが盗まれる', () => getDoc(doc(d2, 'inviteCodes', uid)), rulesFix);
                     await check('ワンタイムコードの依頼の一覧の読み取り', '依頼した人の名前が分かる', () => getDocs(collection(d2, 'inviteRequests')), rulesFix);
                     await check('限定データ（クラス・学校の予定）の読み取り', '限定の内容が外に出る', () => getDocs(collection(d2, 'protected')), rulesFix);
@@ -7273,7 +7273,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     await check('利用状況の記録の読み取り', '利用者の動き（いつ・どれくらい使われているか）が外に出る', () => getDocs(query(collection(d2, 'usage_visits'), limit(1))), rulesFix);
                     await check('他の人の学習記録の読み取り', '個人の学習データが盗まれる', () => getDoc(doc(d2, 'users', me, 'appData', 'pm_study_logs')), rulesFix);
                     await check('間違ったコードでの仲間入り', 'コードなしで限定の内容が見られる', () => setDoc(doc(d2, 'members', uid), { code: '__probe_wrong_code__' }), rulesFix, () => deleteDoc(doc(d2, 'members', uid)));
-                    await check('自分を公式アカウントにする操作', '誰でも開発者になれてしまう（最も危険）', () => setDoc(doc(d2, 'publicProfiles', uid), { uid, nickname: 'probe', isOfficial: true }), rulesFix, () => deleteDoc(doc(d2, 'publicProfiles', uid)));
+                    await check('自分を開発者アカウントにする操作', '誰でも開発者になれてしまう（最も危険）', () => setDoc(doc(d2, 'publicProfiles', uid), { uid, nickname: 'probe', isOfficial: true }), rulesFix, () => deleteDoc(doc(d2, 'publicProfiles', uid)));
                     await check('限定データの書き換え', '教材の内容を改ざんされる', () => setDoc(doc(d2, 'protected', 'probe_doc'), { json: 'null' }), rulesFix, () => deleteDoc(doc(d2, 'protected', 'probe_doc')));
                     await check('セキュリティの記録の偽造', '攻撃の形跡を隠される・偽の警告を出される', () => setDoc(doc(d2, 'security_events', 'probe_doc'), { t: 'x' }), rulesFix, () => deleteDoc(doc(d2, 'security_events', 'probe_doc')));
                     await check('ゲスト（匿名）による投稿の書き込み', '荒らし・宣伝の書き込みに使われる恐れ', () => setDoc(doc(d2, 'posts', 'probe_doc'), { uid, text: 'probe', createdAt: serverTimestamp() }), rulesFix, () => deleteDoc(doc(d2, 'posts', 'probe_doc')), 'warn');
@@ -7291,7 +7291,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 if (!u) return false;
                 try { const s = await getDoc(doc(db, 'admins', u.uid)); return s.exists(); } catch (e) { return false; }
             },
-            // 公式アカウントか、Firestoreのルールで確かめる（private/invite は、公式だけが読める。書類がなくても、公式なら「読めた」になる）
+            // 開発者アカウントか、Firestoreのルールで確かめる（private/invite は、公式だけが読める。書類がなくても、公式なら「読めた」になる）
             async verifyOfficial() {
                 const u = auth.currentUser;
                 if (!u) return false;
@@ -7324,9 +7324,11 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async deleteAccount({ password } = {}) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
-                // 開発者（admins）・公式アカウントは、うっかり消して開発者モードを失わないよう、削除できない
-                let _protected = false;
-                try { _protected = (await getDoc(doc(db, 'admins', user.uid))).exists() || !!window.currentAppIsOfficial; } catch (e) { _protected = !!window.currentAppIsOfficial; }
+                // 開発者（admins）・開発者アカウントは、うっかり消して開発者モードを失わないよう、削除できない
+                let _protected = !!window.currentAppIsOfficial, _checked = false;
+                try { if ((await getDoc(doc(db, 'admins', user.uid))).exists()) _protected = true; _checked = true; } catch (e) {}
+                try { const ps = await getDoc(doc(db, 'publicProfiles', user.uid)); if (ps.exists() && ps.data().isOfficial) _protected = true; _checked = true; } catch (e) {}
+                if (!_protected && !_checked) throw Object.assign(new Error('could not verify account type'), { code: 'auth/network-request-failed' });   // 開発者かどうか確かめられないときは、消さない
                 if (_protected) throw Object.assign(new Error('protected account'), { code: 'app/protected-account' });
                 const providerIds = (user.providerData || []).map(p => p.providerId);
                 if (providerIds.includes('password')) {
@@ -7658,6 +7660,11 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async adminDeleteUser(uid) {
                 const user = auth.currentUser;
                 if (!user) throw Object.assign(new Error('not logged in'), { code: 'app/not-logged-in' });
+                if (uid === user.uid) throw Object.assign(new Error('protected account'), { code: 'app/protected-account' });   // 自分自身は、ここからも消せない
+                try {   // 相手が開発者（admins登録・開発者マーク）なら、消さない
+                    const [ps, ad] = await Promise.all([getDoc(doc(db, 'publicProfiles', uid)), getDoc(doc(db, 'admins', uid)).catch(() => null)]);
+                    if ((ps.exists() && ps.data().isOfficial) || (ad && ad.exists())) throw Object.assign(new Error('target is a developer'), { code: 'app/target-is-official' });
+                } catch (e) { if (e && e.code === 'app/target-is-official') throw e; }
                 const token = await user.getIdToken();
                 let res;
                 try { res = await fetch('https://promaster-api.kawaa1456.workers.dev/admin/delete-user', { method: 'POST', headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token }, body: JSON.stringify({ uid }) }); }
@@ -7946,7 +7953,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         function openAccountDeleteModal() {
             const user = window.currentAppUser;
             if (!user) return;
-            if (window.currentAppIsOfficial) { showToast('開発者・公式のアカウントは、削除できません'); return; }
+            if (window.currentAppIsOfficial) { showToast('開発者のアカウントは、削除できません'); return; }
             accountDeleteProviderIds = (user.providerData || []).map(p => p.providerId);
             const pwWrap = document.getElementById('account-delete-password-wrap');
             const pwInput = document.getElementById('account-delete-password');
@@ -7984,7 +7991,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const code = e && e.code;
             if (code === 'auth/wrong-password' || code === 'auth/invalid-credential') return 'パスワードが正しくありません。';
             if (code === 'auth/missing-password') return 'パスワードを入力してください。';
-            if (code === 'app/protected-account') return '開発者・公式のアカウントは、削除できません。';
+            if (code === 'app/protected-account') return '開発者のアカウントは、削除できません。';
             if (code === 'auth/popup-closed-by-user') return '再認証がキャンセルされました。もう一度お試しください。';
             if (code === 'auth/requires-recent-login') return 'セキュリティのため、一度ログアウトしてから再ログインし、もう一度お試しください。';
             if (code === 'auth/too-many-requests') return '試行回数が多すぎます。時間をおいて再度お試しください。';
@@ -8856,6 +8863,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             setTimeout(() => { const m = document.getElementById('login-survey-modal'); if (m) m.classList.add('hidden'); }, 1800);
         }
         window.addEventListener('app-auth-changed', () => setTimeout(() => { try { pmLoginSurveyMaybe(); } catch (e) {} }, 2500));
+        window.addEventListener('app-official-resolved', () => { try { updateAccountMenuDisplay(window.currentAppUser); } catch (e) {} });   // 開発者と分かったら、退会のボタンを隠す
 
         // ================= アカウント画面（モーダル）と、アカウントの切り替え =================
         // 切り替え用に、この端末で使ったアカウントの「名前・メール・ログイン方法」だけを覚える（パスワード・トークンは保存しない）
@@ -11904,7 +11912,7 @@ const dk = isDocked(d);
             typeEl.textContent = 'ログイン中（学習ProMasterアカウント）';
             if (usernameEl) usernameEl.classList.add('hidden');
             if (editProfileBtn) editProfileBtn.classList.remove('hidden');
-            if (deleteBtn) deleteBtn.classList.remove('hidden');
+            if (deleteBtn) deleteBtn.classList.toggle('hidden', !!window.currentAppIsOfficial);   // 開発者には、退会のボタンを出さない
             if (changePwBtn) changePwBtn.classList.toggle('hidden', !(user.providerData || []).some(pd => pd.providerId === 'password'));
             if (linkGoogleBtn) {
                 const googleLinked = (user.providerData || []).some(pd => pd.providerId === 'google.com');
@@ -13237,7 +13245,7 @@ const dk = isDocked(d);
             _pmLiveTimers[key] = setTimeout(() => pmLiveRender(key), 120);   // 描き直しは、続けて届いても1回にまとめる
         });
 
-        // 開発者が送る個別のお知らせ（フィードバックへの返信）を、相手の端末にプッシュで届ける（Workerが、公式アカウントか確かめて送る）
+        // 開発者が送る個別のお知らせ（フィードバックへの返信）を、相手の端末にプッシュで届ける（Workerが、開発者アカウントか確かめて送る）
         async function pmPushNotifyUser(toUid, title, body) {
             try {
                 const fb = window.AppFirebase;
@@ -18616,7 +18624,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         }
         function officialBadgeHtml(isOfficial) {
             if (!isOfficial) return '';
-            return '<i data-lucide="badge-check" class="w-3.5 h-3.5 text-blue-500 inline-block align-middle shrink-0" title="公式アカウント"></i>';
+            return '<i data-lucide="badge-check" class="w-3.5 h-3.5 text-blue-500 inline-block align-middle shrink-0" title="開発者"></i>';
         }
         function escapeHtmlText(text) {
             const div = document.createElement('div');
@@ -22306,7 +22314,7 @@ ${pmReportButtonHtml('kobun', 'all', t)}
         function installGateRevealLogin() {
             _installLoginReveal = true;
             evaluateInstallGate();
-            showToast('公式アカウントでログインしてください（公式マークのないアカウントでは、ログイン後にこの画面へ戻ります）');
+            showToast('開発者アカウントでログインしてください（開発者ではないアカウントでは、ログイン後にこの画面へ戻ります）');
         }
         function setupInstallGate() {
             const ua = navigator.userAgent || '';
@@ -22389,10 +22397,10 @@ ${pmReportButtonHtml('kobun', 'all', t)}
         setupInstallGate();
         evaluateInstallGate();
 
-        // 開発者モードに入れるのは、サーバー（Firestoreのルール）が確かめた「管理者」か「公式アカウント」だけ。
+        // 開発者モードに入れるのは、サーバー（Firestoreのルール）が確かめた「管理者」か「開発者アカウント」だけ。
         // パスワードは使わない（ブラウザの中だけの確認は、突破できてしまうため）。
         let _devEntering = false;
-// 公式アカウント（admins登録または公式マーク）でログインしていれば、操作なしで編集モードに入る。入口の操作（ショートカット・タップ・パスワード）はありません。
+// 開発者アカウント（admins登録または開発者の設定）でログインしていれば、操作なしで編集モードに入る。入口の操作（ショートカット・タップ・パスワード）はありません。
 function refreshAllDevEditableViews() {
     if (typeof renderPresetSectionGrid === 'function') renderPresetSectionGrid();
     if (typeof renderRonriSectionListPage === 'function') renderRonriSectionListPage();
@@ -22484,6 +22492,9 @@ async function devAutoEnter() {
             } catch (e) { showToast(e && e.code === 'permission-denied' ? 'この操作を行う権限がありません' : '変更に失敗しました'); btn.disabled = false; }
         }
         async function onDeleteUserClick(uid, btn) {
+            if (btn && btn.disabled) return;
+            if (window.currentAppUser && window.currentAppUser.uid === uid) { showToast('開発者のアカウント・自分自身は、ここからは削除できません'); return; }
+            { const p = (devUsersData.profiles || []).find(x => x.uid === uid); if (p && p.isOfficial) { showToast('開発者のアカウントは、ここからは削除できません'); return; } }
             const name = btn.getAttribute('data-del-name') || '名無しさん';
             if (!confirm('「' + name + '」のアカウントを完全に削除します。\n\nFirebase（ログイン情報とデータ）から消え、このユーザー一覧からも消えます。元に戻せません。\n\n本当に削除しますか？')) return;
             btn.disabled = true; const label = btn.textContent; btn.textContent = '削除中…';
@@ -22498,8 +22509,9 @@ async function devAutoEnter() {
                     'app/worker-missing': '未対応：Workerに worker-deleteuser.js を組み込んでください',
                     'app/worker-not-configured': 'Workerの設定（FIREBASE_SERVICE_ACCOUNT / FIREBASE_API_KEY）が足りません',
                     'app/worker-unreachable': 'Workerに届きませんでした。通信とWorkerのデプロイを確認してください',
-                    'app/forbidden': '削除する権限がありません（admins登録または公式マークが必要です）',
-                    'app/target-is-official': '公式・開発者のアカウントは、ここからは削除できません',
+                    'app/forbidden': '削除する権限がありません（admins登録または開発者の設定が必要です）',
+                    'app/target-is-official': '開発者のアカウントは、ここからは削除できません',
+                    'app/protected-account': '開発者のアカウント・自分自身は、ここからは削除できません',
                 }[e && e.code] || '削除に失敗しました。時間をおいて再度お試しください';
                 showToast(m);
                 btn.disabled = false; btn.textContent = label;
@@ -22515,7 +22527,7 @@ async function devAutoEnter() {
                 await devStaffRefresh(); devUsersRender();
             } catch (e) { showToast(e && e.code === 'permission-denied' ? 'この操作を行う権限がありません' : '変更に失敗しました'); btn.disabled = false; }
         }
-        // ---------- ユーザー・公式マーク：一覧（詳しい情報つき） ----------
+        // ---------- ユーザー・開発者：一覧（詳しい情報つき） ----------
         let devUsersData = { profiles: [], mail: {}, det: { users: {}, members: {}, board: {}, ok: {} } }, devUsersFilter = 'all', devUsersLoaded = false;
         const duEsc = t => escapeHtmlText(String(t == null ? '' : t));
         function duAgo(ms) {
@@ -22545,7 +22557,7 @@ async function devAutoEnter() {
             const isSelf = window.currentAppUser && window.currentAppUser.uid === profile.uid;
             const weekNow = bd && bd.weekKey && typeof mondayOfWeek === 'function' && window.getJSTDateString ? (bd.weekKey === mondayOfWeek(window.getJSTDateString()) ? bd.weekly : 0) : (bd ? bd.weekly : null);
             const badges = [
-                x.isOfficial ? '<span class="du-b du-b-off">公式</span>' : '',
+                x.isOfficial ? '<span class="du-b du-b-off">開発者</span>' : '',
                 x.st ? '<span class="du-b du-b-st">スタッフ</span>' : '',
                 x.ban ? '<span class="du-b du-b-ban">BAN中</span>' : '',
                 x.m ? '<span class="du-b du-b-mem">コード認証済</span>' : '',
@@ -22578,10 +22590,10 @@ async function devAutoEnter() {
                 ${badges ? `<div class="du-badges">${badges}</div>` : ''}
                 ${grid ? `<div class="du-grid">${grid}</div>` : ''}
                 <div class="du-actions">
-                    <button onclick="onToggleOfficialClick('${profile.uid}', ${x.isOfficial}, this)" class="du-btn ${x.isOfficial ? 'on-blue' : ''}">${x.isOfficial ? '公式マーク ON' : '公式マーク OFF'}</button>
+                    <button onclick="onToggleOfficialClick('${profile.uid}', ${x.isOfficial}, this)" class="du-btn ${x.isOfficial ? 'on-blue' : ''}">${x.isOfficial ? '開発者 ON' : '開発者 OFF'}</button>
                     <button onclick="onToggleStaffClick('${profile.uid}', this)" data-staff-name="${duEsc(name)}" class="du-btn ${x.st ? 'on-green' : ''}">${x.st ? 'スタッフ中' : 'スタッフにする'}</button>
-                    <button onclick="onToggleBanClick('${profile.uid}', this)" data-ban-name="${duEsc(name)}" ${x.isOfficial ? 'disabled title="公式アカウントはBANできません"' : ''} class="du-btn ${x.ban ? 'on-red' : ''}">${x.ban ? 'BAN中（解除）' : 'BAN'}</button>
-                    <button onclick="onDeleteUserClick('${profile.uid}', this)" data-del-name="${duEsc(name)}" ${(x.isOfficial || isSelf) ? 'disabled title="公式アカウント・自分自身は、ここから削除できません"' : ''} class="du-btn du-del">削除</button>
+                    <button onclick="onToggleBanClick('${profile.uid}', this)" data-ban-name="${duEsc(name)}" ${x.isOfficial ? 'disabled title="開発者アカウントはBANできません"' : ''} class="du-btn ${x.ban ? 'on-red' : ''}">${x.ban ? 'BAN中（解除）' : 'BAN'}</button>
+                    <button onclick="onDeleteUserClick('${profile.uid}', this)" data-del-name="${duEsc(name)}" ${(x.isOfficial || isSelf) ? 'disabled title="開発者アカウント・自分自身は、ここから削除できません"' : ''} class="du-btn du-del">削除</button>
                 </div>
             </div>`;
         }
@@ -22594,9 +22606,9 @@ async function devAutoEnter() {
             const all = devUsersData.profiles, det = devUsersData.det;
             const cnt = f => all.filter(p => devUsersMatches(p, f)).length;
             const stats = document.getElementById('dev-users-stats');
-            if (stats) stats.innerHTML = [['全ユーザー', all.length], ['公式', cnt('official')], ['スタッフ', cnt('staff')], ['BAN中', cnt('ban')]].map(([k, v]) => `<div class="du-stat"><b>${v}</b><span>${k}</span></div>`).join('');
+            if (stats) stats.innerHTML = [['全ユーザー', all.length], ['開発者', cnt('official')], ['スタッフ', cnt('staff')], ['BAN中', cnt('ban')]].map(([k, v]) => `<div class="du-stat"><b>${v}</b><span>${k}</span></div>`).join('');
             const fl = document.getElementById('dev-users-filters');
-            if (fl) fl.innerHTML = [['all', 'すべて'], ['official', '公式'], ['staff', 'スタッフ'], ['ban', 'BAN中'], ...(det.ok.members ? [['member', 'コード認証済']] : []), ['incomplete', 'プロフィール未完了']]
+            if (fl) fl.innerHTML = [['all', 'すべて'], ['official', '開発者'], ['staff', 'スタッフ'], ['ban', 'BAN中'], ...(det.ok.members ? [['member', 'コード認証済']] : []), ['incomplete', 'プロフィール未完了']]
                 .map(([k, l]) => `<button type="button" onclick="devUsersSetFilter('${k}')" class="du-chip${devUsersFilter === k ? ' on' : ''}">${l}<i>${cnt(k)}</i></button>`).join('');
             const q = ((document.getElementById('dev-official-search') || {}).value || '').trim().toLowerCase();
             let list = all.filter(p => devUsersMatches(p, devUsersFilter));
@@ -22626,7 +22638,7 @@ async function devAutoEnter() {
             btn.disabled = true;
             try {
                 await window.AppFirebase.setUserOfficialBadge(uid, !currentValue);
-                showToast(!currentValue ? '公式マークを付けました' : '公式マークを外しました');
+                showToast(!currentValue ? '開発者にしました' : '開発者から外しました');
                 const pp = devUsersData.profiles.find(p => p.uid === uid); if (pp) pp.isOfficial = !currentValue;
                 devUsersRender();
             } catch (e) {
@@ -22651,7 +22663,7 @@ async function devAutoEnter() {
             { key: 'accesslog',   icon: 'list-checks',      label: 'アクセスログ',        group: '状況の確認',       desc: 'いつ・誰が・どの画面や機能を使ったかを、IPアドレスや端末の情報つきで確認します。', short: '日時・IP・端末' },
             { key: 'feedback',    icon: 'message-circle',   label: 'フィードバック',      group: '状況の確認',       desc: '利用者から届いた不具合・デザイン・要望と、AIが作った編集案を確認します。', short: '報告・AIの編集案' },
             { key: 'health',      icon: 'heart-pulse',      label: '運営点検',            group: '状況の確認',       desc: '通知の動作、ルールの状態、公開ページの安全性などを、自動で点検した結果です。', short: '動作・通知・安全の自動点検' },
-            { key: 'users',       icon: 'users-round',      label: 'ユーザー・公式マーク', group: 'ユーザー・安全',   desc: 'アカウント数の確認と、公式マークのオン・オフができます。', short: '人数・公式マーク' },
+            { key: 'users',       icon: 'users-round',      label: 'ユーザー・開発者', group: 'ユーザー・安全',   desc: 'アカウント数の確認と、開発者のオン・オフができます。', short: '人数・開発者' },
             { key: 'secmon',      icon: 'shield-alert',     label: 'セキュリティ監視',    group: 'ユーザー・安全',   desc: '危ない設定の洗い出しと、不審なアクセスの検出を行います。', short: '診断・不審なアクセス' },
             { key: 'protect',     icon: 'lock',             label: '公開の制限',          group: 'ユーザー・安全',   desc: '限定データの移行と、ワンタイムコードの発行です。', short: '限定データ・ワンタイムコード' },
             { key: 'ouen',        icon: 'heart-handshake',  label: '応援プロジェクト',    group: 'ユーザー・安全',   desc: '資金協力の申し込みの確認、協力者コードの発行、協力者ページの投稿は、専用の管理画面で行います。', short: '申し込み・協力者ページ' },
@@ -22765,7 +22777,7 @@ async function devAutoEnter() {
                 const c = await window.AppFirebase.devAlertCounts();
                 devAlerts.feedback = c.feedback; devAlerts.invites = c.invites; devAlerts.pledgesOnly = c.pledges; devAlerts.staffLogs = c.staffLogs || 0; devAlerts.pledges = c.pledges + (c.staffLogs || 0);
                 _devAlertsLast = Date.now();
-            } catch (e) { /* 公式アカウントでログインしていないときなどは、何もしない */ }
+            } catch (e) { /* 開発者アカウントでログインしていないときなどは、何もしない */ }
             _devAlertsBusy = false;
             devAlertsPaint();
         }
@@ -22792,7 +22804,7 @@ async function devAutoEnter() {
                     const b = document.createElement('span'); b.className = 'text-slate-400 shrink-0'; b.textContent = x.days + '日 ／ 最終 ' + new Date(x.last).toLocaleString('ja-JP', { month: 'numeric', day: 'numeric', hour: '2-digit', minute: '2-digit' });
                     row.append(a, b); vList.appendChild(row);
                 });
-            } catch (e) { vEl.textContent = '閲覧状況を読み込めませんでした（ルールの公開前、または公式アカウントでない可能性があります）'; }
+            } catch (e) { vEl.textContent = '閲覧状況を読み込めませんでした（ルールの公開前、または開発者アカウントでない可能性があります）'; }
         }
 
         function openDevDashboard(key) {
@@ -22894,7 +22906,7 @@ async function devAutoEnter() {
                 status.className = 'dev-card-desc';
                 status.style.color = '#e11d48';
                 status.textContent = denied
-                    ? '読み取りが許可されていません。firestore.rules の usage_visits のルールを確認して「公開」してください（公式マークの付いたアカウントでログインしている必要があります）。'
+                    ? '読み取りが許可されていません。firestore.rules の usage_visits のルールを確認して「公開」してください（開発者のアカウントでログインしている必要があります）。'
                     : '取得に失敗しました（' + ((e && (e.code || e.message)) || '不明') + '）。';
             }
             ['dev-usage-sums', 'dev-usage-screens', 'dev-usage-features', 'dev-usage-trend'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
@@ -22983,7 +22995,7 @@ async function devAutoEnter() {
             try { res = await fetch(base + '/admin/logs?' + params.toString(), { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' }); }
             catch (e) { throw new Error('Workerに届きませんでした。worker.js を貼ってデプロイ済みか、通信が使えるかを確認してください'); }
             if (res.status === 404 || res.status === 405) throw new Error('未対応：Workerに worker-accesslog.js を組み込んでください');
-            if (res.status === 401 || res.status === 403) throw new Error('公式アカウントとして確認できませんでした（公式マークのついたアカウントでログインしているか確認してください）');
+            if (res.status === 401 || res.status === 403) throw new Error('開発者アカウントとして確認できませんでした（開発者のアカウントでログインしているか確認してください）');
             if (!res.ok) throw new Error('Workerの応答がおかしいです（' + res.status + '）');
             return res.json();
         }
@@ -23005,7 +23017,7 @@ async function devAutoEnter() {
             let nameHtml;
             if (prof === undefined) nameHtml = '<span class="dev-log-name" style="opacity:.5">読み込み中…</span>';
             else if (!prof) nameHtml = `<span class="dev-log-name" style="opacity:.6">${_devLogProfErr ? '（名前を取得できません）' : '（プロフィールなし）'}</span>`;
-            else nameHtml = `<span class="dev-log-name">${esc(prof.nickname || '名前なし')}</span>${prof.isOfficial ? '<span class="dev-log-official">公式</span>' : ''}`;
+            else nameHtml = `<span class="dev-log-name">${esc(prof.nickname || '名前なし')}</span>${prof.isOfficial ? '<span class="dev-log-official">開発者</span>' : ''}`;
             return `<div class="dev-log-who">${devLogAvatarHtml(r, prof)}<div class="min-w-0"><div>${nameHtml}</div><div class="dev-log-sub" style="margin-top:0">${idBtn}</div></div></div>`;
         }
         function devLogRowHtml(r) {
@@ -25862,7 +25874,7 @@ async function devUsageLoadTrend(selected) {
             if (!token) throw new Error('ログインしていません');
             const res = await fetch(base + '/admin/status', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' });
             if (res.status === 404 || res.status === 405) throw new Error('Workerが古い版のままです（最新の worker.js に置き換えてください）');
-            if (res.status === 401 || res.status === 403) throw new Error('Workerが、公式アカウントとして確認できませんでした');
+            if (res.status === 401 || res.status === 403) throw new Error('Workerが、開発者アカウントとして確認できませんでした');
             if (!res.ok) throw new Error('Workerの応答がおかしいです（' + res.status + '）');
             return res.json();
         }
@@ -25876,7 +25888,7 @@ async function devUsageLoadTrend(selected) {
             try { res = await fetch(base + '/admin/log-summary', { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' }); }
             catch (e) { throw fail('unsupported', 'Workerに届きませんでした'); }   // 古いWorkerは、この入り口を許可していないため、通信ごと失敗する
             if (res.status === 404 || res.status === 405) throw fail('unsupported', 'Workerが古い版のままです');
-            if (res.status === 401 || res.status === 403) throw fail('error', '公式アカウントとして確認できませんでした');
+            if (res.status === 401 || res.status === 403) throw fail('error', '開発者アカウントとして確認できませんでした');
             if (res.status === 500) { let j = null; try { j = await res.json(); } catch (_) {} throw fail(j && j.error === 'db-not-bound' ? 'nodb' : 'error', j && j.error === 'db-not-bound' ? 'D1データベースが結びつけられていません' : 'Workerでエラーが起きました'); }
             if (!res.ok) throw fail('error', 'Workerの応答がおかしいです（' + res.status + '）');
             return res.json();
@@ -25896,7 +25908,7 @@ async function devUsageLoadTrend(selected) {
             try { res = await fetch(base + '/admin/health' + (run ? '?run=1' : ''), { headers: { Authorization: 'Bearer ' + token }, cache: 'no-store' }); }
             catch (e) { throw new Error('Workerに届きませんでした（Workerが古い版のままか、通信できていません）'); }
             if (res.status === 404 || res.status === 405) throw new Error('Workerが古い版のままです（最新の worker.js に置き換えてください）');
-            if (res.status === 401 || res.status === 403) throw new Error('Workerが、公式アカウントとして確認できませんでした');
+            if (res.status === 401 || res.status === 403) throw new Error('Workerが、開発者アカウントとして確認できませんでした');
             if (res.status === 429) throw new Error('短い間に押しすぎました。少し待ってからもう一度お試しください');
             if (res.status === 500) { let j = null; try { j = await res.json(); } catch (_) {} throw new Error(j && j.error === 'db-not-bound' ? 'D1データベースが結びつけられていません' : 'Workerでエラーが起きました'); }
             if (!res.ok) throw new Error('Workerの応答がおかしいです（' + res.status + '）');
@@ -26092,9 +26104,9 @@ async function devUsageLoadTrend(selected) {
                 add(risks, 'ok', '限定内容は、ワンタイムコード（1人1回・期限つき）で守られています', '');
                 add(facts, 'info', 'ワンタイムコードの依頼：' + reqs.length + '件（コード未発行 ' + pend + '件）', pend ? '「公開の制限」で、依頼した人を確認してコードを発行してください。心当たりのない名前には、発行しないでください。' : '');
             });
-            await safe('公式アカウントの確認', async () => {
+            await safe('開発者アカウントの確認', async () => {
                 const offs = await window.AppFirebase.getOfficialProfiles();
-                add(facts, offs.length ? 'info' : 'ok', '公式アカウント：' + offs.length + '人', offs.map(o => (o.nickname || '名前なし')).join('\n') + (offs.length ? '\n\n見覚えのない名前があれば、すぐに公式マークを外してください。公式アカウントは、ワンタイムコードの発行と限定データの読み書きができます。' : ''));
+                add(facts, offs.length ? 'info' : 'ok', '開発者アカウント：' + offs.length + '人', offs.map(o => (o.nickname || '名前なし')).join('\n') + (offs.length ? '\n\n見覚えのない名前があれば、すぐに開発者から外してください。開発者アカウントは、ワンタイムコードの発行と限定データの読み書きができます。' : ''));
             });
             await safe('人数の確認', async () => {
                 const n = await window.AppFirebase.getMemberCount();
@@ -26151,7 +26163,7 @@ async function devUsageLoadTrend(selected) {
             }
 
             // ---- 端末側だけの確認になっていないか ----
-            add(risks, 'ok', '開発者モードは、サーバー側の確認（管理者・公式アカウント）で守られています', 'パスワードは使っていません。入れるのは、Firestoreのルールが認めた管理者と公式アカウントだけです。', '');
+            add(risks, 'ok', '開発者モードは、サーバー側の確認（管理者・開発者アカウント）で守られています', 'パスワードは使っていません。入れるのは、Firestoreのルールが認めた管理者と開発者アカウントだけです。', '');
             if (location.protocol !== 'https:' && !['localhost', '127.0.0.1'].includes(location.hostname)) add(risks, 'bad', 'このページは、暗号化されていない通信（HTTP）で開かれています', '通信の内容を、途中で盗み見・書き換えされる恐れがあります。', 'HTTPS（https:// から始まるURL）で公開する');
             else add(risks, 'ok', 'ページは、暗号化された通信（HTTPS）で配信されています', '');
 
@@ -26187,7 +26199,7 @@ async function devUsageLoadTrend(selected) {
 
         /* ===== ワンタイムコード（開発者側） ===== */
         const CMS_INVITE_TTL_H = 24;                                   // コードの有効時間（時間）
-        const CMS_ONETIME_RULES = "// ============================================================\n//  ワンタイムコード用の Firestore ルール（コピー用）\n//  1) すでにある「match /members/{uid} { … }」を、下の members に置き換える\n//  2) 下の inviteRequests と inviteCodes を、同じ場所に追加する\n//  3) 「公開」を押す\n//  ※ match /private/invite は消さないでください（公式アカウントの確認に使っています）\n//  ※ isOfficial() と isRegistered() は、すでにあるルールの関数を使います\n// ============================================================\n\n    // ===== ワンタイムコード =====\n    // 流れ：利用者が inviteRequests に「依頼」を書く → 公式アカウント（開発者）が inviteCodes にコードを発行する\n    //       → 利用者がコードを入力すると、members に認められる（同時に、そのコードを「使用済み」にする）。\n    //  ・コードは「その人あて・未使用・期限内」のときだけ使える（1回きり）\n    //  ・コード本体（inviteCodes）を読めるのは公式アカウントだけ。利用者は、このルールの中でだけ照合される\n    //  ・認められる書き込みと「使用済み」の書き込みは、同じバッチで行うことが必須（getAfter で確かめる）\n    //  ・以前の共通の限定番号（private/invite）では、認められなくなる。このドキュメントは、公式アカウントの確認に使うので消さない\n\n    match /members/{uid} {\n      allow read: if request.auth != null && (request.auth.uid == uid || isOfficial());\n      allow create: if request.auth != null && request.auth.uid == uid\n                    && request.resource.data.keys().hasOnly(['code', 'joinedAt'])\n                    && request.resource.data.code is string\n                    && request.resource.data.joinedAt == request.time\n                    && exists(/databases/$(database)/documents/inviteCodes/$(uid))\n                    && get(/databases/$(database)/documents/inviteCodes/$(uid)).data.code == request.resource.data.code\n                    && get(/databases/$(database)/documents/inviteCodes/$(uid)).data.used == false\n                    && request.time < get(/databases/$(database)/documents/inviteCodes/$(uid)).data.expiresAt\n                    && getAfter(/databases/$(database)/documents/inviteCodes/$(uid)).data.used == true;\n      allow update, delete: if isOfficial();\n    }\n\n    // inviteRequests … 利用者が「ワンタイムコードを送信」したときの依頼\n    //  ・書けるのは本人（ゲストを除く。匿名アカウントの大量作成で、依頼が埋まらないようにするため）。決まった形・名前は40字まで\n    //  ・読めるのは、本人と公式アカウント（一覧は公式アカウントだけ）\n    match /inviteRequests/{uid} {\n      allow get: if request.auth != null && (request.auth.uid == uid || isOfficial());\n      allow list: if isOfficial();\n      allow create, update: if isRegistered() && request.auth.uid == uid\n                            && request.resource.data.keys().hasOnly(['uid', 'nickname', 'status', 'requestedAt'])\n                            && request.resource.data.uid == uid\n                            && request.resource.data.status == 'pending'\n                            && request.resource.data.nickname is string\n                            && request.resource.data.nickname.size() <= 40\n                            && request.resource.data.requestedAt == request.time;\n      allow update, delete: if isOfficial();\n    }\n\n    // inviteCodes … 公式アカウントが発行したコード本体\n    //  ・読む・作る・消すのは公式アカウントだけ\n    //  ・本人ができる更新は、「未使用 → 使用済み」だけ（認められる書き込みと同じバッチのときだけ）\n    match /inviteCodes/{uid} {\n      allow read, create, delete: if isOfficial();\n      allow update: if isOfficial()\n                    || (request.auth != null && request.auth.uid == uid\n                        && resource.data.used == false\n                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt'])\n                        && request.resource.data.used == true\n                        && existsAfter(/databases/$(database)/documents/members/$(uid)));\n    }\n";
+        const CMS_ONETIME_RULES = "// ============================================================\n//  ワンタイムコード用の Firestore ルール（コピー用）\n//  1) すでにある「match /members/{uid} { … }」を、下の members に置き換える\n//  2) 下の inviteRequests と inviteCodes を、同じ場所に追加する\n//  3) 「公開」を押す\n//  ※ match /private/invite は消さないでください（開発者アカウントの確認に使っています）\n//  ※ isOfficial() と isRegistered() は、すでにあるルールの関数を使います\n// ============================================================\n\n    // ===== ワンタイムコード =====\n    // 流れ：利用者が inviteRequests に「依頼」を書く → 開発者アカウント（開発者）が inviteCodes にコードを発行する\n    //       → 利用者がコードを入力すると、members に認められる（同時に、そのコードを「使用済み」にする）。\n    //  ・コードは「その人あて・未使用・期限内」のときだけ使える（1回きり）\n    //  ・コード本体（inviteCodes）を読めるのは開発者アカウントだけ。利用者は、このルールの中でだけ照合される\n    //  ・認められる書き込みと「使用済み」の書き込みは、同じバッチで行うことが必須（getAfter で確かめる）\n    //  ・以前の共通の限定番号（private/invite）では、認められなくなる。このドキュメントは、開発者アカウントの確認に使うので消さない\n\n    match /members/{uid} {\n      allow read: if request.auth != null && (request.auth.uid == uid || isOfficial());\n      allow create: if request.auth != null && request.auth.uid == uid\n                    && request.resource.data.keys().hasOnly(['code', 'joinedAt'])\n                    && request.resource.data.code is string\n                    && request.resource.data.joinedAt == request.time\n                    && exists(/databases/$(database)/documents/inviteCodes/$(uid))\n                    && get(/databases/$(database)/documents/inviteCodes/$(uid)).data.code == request.resource.data.code\n                    && get(/databases/$(database)/documents/inviteCodes/$(uid)).data.used == false\n                    && request.time < get(/databases/$(database)/documents/inviteCodes/$(uid)).data.expiresAt\n                    && getAfter(/databases/$(database)/documents/inviteCodes/$(uid)).data.used == true;\n      allow update, delete: if isOfficial();\n    }\n\n    // inviteRequests … 利用者が「ワンタイムコードを送信」したときの依頼\n    //  ・書けるのは本人（ゲストを除く。匿名アカウントの大量作成で、依頼が埋まらないようにするため）。決まった形・名前は40字まで\n    //  ・読めるのは、本人と開発者アカウント（一覧は開発者アカウントだけ）\n    match /inviteRequests/{uid} {\n      allow get: if request.auth != null && (request.auth.uid == uid || isOfficial());\n      allow list: if isOfficial();\n      allow create, update: if isRegistered() && request.auth.uid == uid\n                            && request.resource.data.keys().hasOnly(['uid', 'nickname', 'status', 'requestedAt'])\n                            && request.resource.data.uid == uid\n                            && request.resource.data.status == 'pending'\n                            && request.resource.data.nickname is string\n                            && request.resource.data.nickname.size() <= 40\n                            && request.resource.data.requestedAt == request.time;\n      allow update, delete: if isOfficial();\n    }\n\n    // inviteCodes … 開発者アカウントが発行したコード本体\n    //  ・読む・作る・消すのは開発者アカウントだけ\n    //  ・本人ができる更新は、「未使用 → 使用済み」だけ（認められる書き込みと同じバッチのときだけ）\n    match /inviteCodes/{uid} {\n      allow read, create, delete: if isOfficial();\n      allow update: if isOfficial()\n                    || (request.auth != null && request.auth.uid == uid\n                        && resource.data.used == false\n                        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['used', 'usedAt'])\n                        && request.resource.data.used == true\n                        && existsAfter(/databases/$(database)/documents/members/$(uid)));\n    }\n";
         let _cmsInvite = { reqs: [], codes: {}, sent: {} };
         // 6桁の数字（口頭で伝えやすい）。偏りが出ないよう、250未満の乱数だけを使う
         function cmsGenInviteCode() {
@@ -26216,7 +26228,7 @@ async function devUsageLoadTrend(selected) {
                 cmsRenderInviteRequests();
             } catch (e) {
                 list.innerHTML = '';
-                st.textContent = '読み込めませんでした。開発者（公式）アカウントでログインしていることと、Firestoreのルール（下の「ルールをコピー」）を更新済みであることを確認してください';
+                st.textContent = '読み込めませんでした。開発者アカウントでログインしていることと、Firestoreのルール（下の「ルールをコピー」）を更新済みであることを確認してください';
                 st.className = 'text-[10px] font-bold text-rose-500';
             }
         }
@@ -26794,7 +26806,7 @@ async function devUsageLoadTrend(selected) {
                 fbDevEnsureProfiles();
             } catch (e) {
                 console.error(e);
-                list.innerHTML = '<p class="text-[11px] font-bold text-rose-500">読み込めませんでした。公式アカウントでログインしているか、Firestoreのルールに feedback の設定があるか確認してください。</p>';
+                list.innerHTML = '<p class="text-[11px] font-bold text-rose-500">読み込めませんでした。開発者アカウントでログインしているか、Firestoreのルールに feedback の設定があるか確認してください。</p>';
             }
         };
         window.fbDevRender = function () {
@@ -28161,7 +28173,7 @@ async function devUsageLoadTrend(selected) {
     })();
     </script>
     <script>
-    // ===== 開発者（管理者・公式アカウント）の利用は、利用者数・アクセスログ・インストール数に数えない =====
+    // ===== 開発者（管理者・開発者アカウント）の利用は、利用者数・アクセスログ・インストール数に数えない =====
     (function pmDevExclude() {
         'use strict';
         var KEY = 'pm_dev_excluded', excluded = false, checkedUid = null, pendingUid = null;
