@@ -6450,6 +6450,9 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         </div>
                     </div>
                     <div class="flex items-center space-x-1">
+                        <button id="schedule-detail-dup-btn" onclick="duplicateFromScheduleDetail()" title="この予定を複製" aria-label="この予定を複製" class="hidden p-1.5 rounded-full text-slate-400 hover:text-blue-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
                         <button id="schedule-detail-edit-btn" onclick="editFromScheduleDetail()" class="hidden p-1.5 rounded-full text-slate-400 hover:text-blue-500 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
                             <i data-lucide="pencil" class="w-4 h-4"></i>
                         </button>
@@ -13614,6 +13617,7 @@ const dk = isDocked(d);
         let calSelectedDate = null;
 
         let calView = 'month';
+        let _calNearestDone = false;   // 開いたとき、直近の予定の日を選ぶのは1回だけ（自分で日付や表示を動かしたあとは、動かさない）
         function _ymdAdd(d, n) { const x = new Date(d + 'T00:00:00Z'); x.setUTCDate(x.getUTCDate() + n); return x.toISOString().slice(0, 10); }
         function calLabelText() {
             if (calView === 'month') return `${calViewYear}年${calViewMonth + 1}月`;
@@ -13624,6 +13628,7 @@ const dk = isDocked(d);
             return `${md(st)}〜${md(_ymdAdd(st, 6))}`;
         }
         function calSetView(v) {
+            _calNearestDone = true;
             if (v === calView) { renderCalendarPanel(); return; }
             const snap = calTransitionBegin(calView, v);   // 切り替える前の画面を、写しておく
             calView = v;
@@ -13832,7 +13837,11 @@ const dk = isDocked(d);
             if (cur.length) clusters.push(cur);
             clusters.forEach(c => { const cols = []; c.forEach(e => { let i = cols.findIndex(end => end <= e.st); if (i < 0) { i = cols.length; cols.push(0); } cols[i] = e.en; e.col = i; }); c.forEach(e => { e.n = cols.length; }); });
             let _autoMin = 7 * 60;
-            if (ev.length) _autoMin = Math.max(ev[0].st - 60, 0);
+            if (ev.length) {
+                const jn = new Date(Date.now() + 9 * 3600 * 1000), nm = jn.getUTCHours() * 60 + jn.getUTCMinutes();
+                const up = date === todayStr ? ev.find(e => e.en > nm) : null;   // 今日は、もう終わった予定ではなく、これからの予定の位置を見せる
+                _autoMin = Math.max((up || ev[0]).st - 60, 0);
+            }
             else if (date === todayStr) { const j0 = new Date(Date.now() + 9 * 3600 * 1000); _autoMin = Math.max(j0.getUTCHours() * 60 - 60, 0); }
             _calAutoMin = _autoMin;
             const blocks = ev.map(e => {
@@ -13939,7 +13948,11 @@ const dk = isDocked(d);
             const nowMin = (() => { const j = new Date(Date.now() + 9 * 3600 * 1000); return j.getUTCHours() * 60 + j.getUTCMinutes(); })();
             const timedAll = cols.flatMap(c => c.ev).sort((a, b) => a.st - b.st);
             let _autoMin = 7 * 60;
-            if (timedAll.length) _autoMin = Math.max(timedAll[0].st - 60, 0);
+            if (timedAll.length) {
+                const tc = cols.find(c => c.d === todayStr);
+                const up = tc ? tc.ev.find(e => e.en > nowMin) : null;   // 今日の列に、これからの予定があれば、その位置を見せる
+                _autoMin = Math.max((up || timedAll[0]).st - 60, 0);
+            }
             else if (days.includes(todayStr)) _autoMin = Math.max(nowMin - 60, 0);
             _calAutoMin = _autoMin;
             let hourLabels = '', hourLines = '';
@@ -14105,6 +14118,7 @@ const dk = isDocked(d);
         window.addEventListener('resize', () => { try { calPlacePill(); } catch (e) {} });
 
         function calShiftMonth(delta) {
+            _calNearestDone = true;
             const snap = calTransitionBegin(calView, calView);
             if (snap) snap.shift = delta > 0 ? 1 : -1;
             if (calView === 'month') {
@@ -14183,17 +14197,47 @@ const dk = isDocked(d);
             if (Notification.permission === 'default') requestScheduleNotifyPermission();
             else if (Notification.permission === 'denied') showToast('通知がブロックされています。ブラウザの設定で許可してください');
         }
-        function duplicateScheduleEntry() {
+        // 予定の複製：もとの予定の内容を入れた「追加」の画面を開く。「保存」を押すまでは、予定は増えない（やめれば、何も残らない）
+        function applyScheduleDuplicateFields(src, date) {
+            const $ = (id) => document.getElementById(id);
+            $('schedule-input-modal-title').textContent = '予定を複製';
+            $('schedule-edit-id').value = ''; $('schedule-input-is-remote').value = '';
+            $('schedule-input-title').value = ((src.title || '') + '（コピー）').slice(0, 100);
+            setScheduleSubjectValue(src.subject || '');
+            $('schedule-input-date').value = date || src.date || '';
+            $('schedule-input-memo').value = src.memo || '';
+            scheduleSelectedType = src.type || 'event';
+            const del = $('schedule-delete-btn'); if (del) del.classList.add('hidden');
+            setSchedulePublishToggle(false);
+            fillScheduleExtraFields(src);
+            const dup = $('schedule-dup-btn'); if (dup) dup.classList.add('hidden');   // 複製の画面では、さらに複製するボタンは出さない
+            const err = $('schedule-input-error'); if (err) err.classList.add('hidden');
+        }
+        function openScheduleDuplicate(id, date) {
+            const base = schedBaseId(id);
+            const src = scheduleItems.find(x => x.id === base);
+            if (!src) { showToast('この予定は複製できません'); return; }
+            openScheduleInputModal(null, date || src.date);
+            applyScheduleDuplicateFields(src, date || src.date);
+            setTimeout(() => { const t = document.getElementById('schedule-input-title'); if (t) t.focus(); }, 60);
+        }
+        function duplicateScheduleEntry() {   // 編集の画面の「複製」ボタン
             const raw = document.getElementById('schedule-edit-id').value;
             if (!raw || document.getElementById('schedule-input-is-remote').value === '1') return;
             const src = scheduleItems.find(x => x.id === parseInt(raw)); if (!src) return;
-            const copy = { ...src, id: Date.now(), title: (src.title + '（コピー）').slice(0, 100) };
-            scheduleItems.push(copy); persistScheduleItems();
-            closeScheduleInputModal(); renderScheduleSection(); refreshCalendarIfVisible();
-            showToast('複製しました。日付などを直して保存してください');
-            openScheduleInputModal(copy.id);
+            applyScheduleDuplicateFields(src, document.getElementById('schedule-input-date').value);
+            showToast('複製の画面にしました。日付などを直して「保存」を押してください');
+        }
+        function duplicateFromScheduleDetail() {   // 予定の詳細の「複製」ボタン
+            if (_scheduleDetailCurrentId == null) return;
+            const id = _scheduleDetailCurrentId;
+            const s = getAllSchedules().find(x => x.id === id);
+            if (!s || s.isRemote || s.isExam || s.isSummer) return;
+            closeScheduleDetailModal();
+            openScheduleDuplicate(id, s.date);
         }
         function calGoToday() {
+            _calNearestDone = true;
             const today = getJSTDateOnly();
             const todayStr = today.toISOString().slice(0, 10);
             let dir = 0;   // 今日が、いま見ているところより「あと」なら +1、「まえ」なら -1
@@ -14209,6 +14253,7 @@ const dk = isDocked(d);
             calTransitionRun(snap);
         }
         function calSelectDate(dateStr) {
+            _calNearestDone = true;
             calSelectedDate = dateStr;
             renderCalendarDayList();
             document.querySelectorAll('#cal-grid [data-date]').forEach(el => {
@@ -14230,7 +14275,30 @@ const dk = isDocked(d);
             }
         }
 
+        // カレンダーを最初に開いたとき、いまから一番近い予定（今日のもう終わった予定は除く）の日を選んで、その月・週・日を表示する
+        function calJumpToNearest() {
+            if (_calNearestDone) return;
+            const todayStr = getJSTDateOnly().toISOString().slice(0, 10);
+            const j = new Date(Date.now() + 9 * 3600 * 1000), nowMin = j.getUTCHours() * 60 + j.getUTCMinutes();
+            const toMin = (t) => { const m = /^(\d{1,2}):(\d{2})/.exec(t || ''); return m ? Number(m[1]) * 60 + Number(m[2]) : null; };
+            let best = null, bestKey = '';
+            for (const s of calVisibleSchedules()) {
+                if (!s.date || s.date < todayStr) continue;
+                if (s.date === todayStr && s.time) {
+                    const st = toMin(s.time), en = toMin(s.endTime);
+                    if ((en != null ? en : (st || 0) + 60) <= nowMin) continue;   // 今日の、もう終わった予定
+                }
+                const key = s.date + ' ' + (s.time || '00:00');
+                if (!best || key < bestKey) { best = s; bestKey = key; }
+            }
+            if (!best) return;   // 予定がない、またはまだ読み込まれていないとき（読み込まれたら、次の表示でもう一度確かめる）
+            _calNearestDone = true;
+            calSelectedDate = best.date;
+            calViewYear = Number(best.date.slice(0, 4));
+            calViewMonth = Number(best.date.slice(5, 7)) - 1;
+        }
         function renderCalendarPanel() {
+            try { calJumpToNearest(); } catch (e) { console.warn('直近の予定への移動に失敗', e); }
             if (window.calJstClockTick) { try { window.calJstClockTick(); } catch (e) {} }
             const label = document.getElementById('cal-month-label');
             if (label) label.textContent = calLabelText();
@@ -14435,6 +14503,7 @@ const dk = isDocked(d);
             const editBtn = document.getElementById('schedule-detail-edit-btn');
             const deleteBtn = document.getElementById('schedule-detail-delete-btn');
             const canEditRemote = s.isRemote && devUnlocked;
+            document.getElementById('schedule-detail-dup-btn')?.classList.toggle('hidden', !!(s.isRemote || s.isExam || s.isSummer));   // 自分の予定だけ複製できる
             editBtn?.classList.toggle('hidden', !!s.isRemote && !canEditRemote);
             deleteBtn?.classList.toggle('hidden', !!s.isRemote && !canEditRemote);
             if (canEditRemote) {
