@@ -7551,6 +7551,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             async ensurePublicProfile() {
                 const user = auth.currentUser;
                 if (!user) return;
+                if ((user.providerData || []).some(p => p.providerId === 'password') && !user.emailVerified) return;   // メール確認が終わるまでは、ユーザー一覧・人数に出さない
                 try {
                     const _nm = String(window.currentAppProfileName || user.displayName || '').trim();
                     const _realName = _nm && !['名無しさん', '名無し', 'ゲスト'].includes(_nm);
@@ -7689,6 +7690,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     else throw e;
                 }
                 window.currentAppProfileName = name;
+                if ((user.providerData || []).some(p => p.providerId === 'password') && !user.emailVerified) return;   // メール未確認のあいだは、公開プロフィールを作らない（確認後に作る）
                 try {
                     await setDoc(doc(db, 'publicProfiles', user.uid), { nickname: name, uid: user.uid }, { merge: true });
                 } catch (e) {  }
@@ -8486,6 +8488,25 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         function swHideErr(id) { const el = document.getElementById(id); if (el) el.classList.add('hidden'); }
 
         // ---- ログイン ----
+        // すでに登録されているメールアドレスのとき：パスワードが合っていて、登録の途中なら、そのまま続きから再開する（合っていなければ、ログイン画面へ）
+        async function swResumeOrLogin(email, password) {
+            let u;
+            try { u = await window.AppFirebase.loginEmail(email, password); }
+            catch (e) { swGoToLoginWithEmail(email); return; }
+            window.currentAppUser = u;
+            const nick = swState.nickname;
+            let step = null;
+            try {
+                step = await swMissingStep(u);
+                if (nick && (step === 'verify' || step === 'nickname')) {   // 入力したニックネームを、まだ名前がないアカウントに保存する
+                    let named = false;
+                    try { const snap = await window.AppFirebase.getUserDoc(u.uid); named = !!(snap.exists() && !isPlaceholderProfileName(snap.data().profileName)); } catch (e) { named = true; }
+                    if (!named) { try { await window.AppFirebase.setProfileName(nick); } catch (e) {} step = await swMissingStep(u); }
+                }
+            } catch (e) { console.warn('登録状況の確認に失敗しました', e); }
+            if (step) { swResumeAt(step, u); return; }
+            swShowStep('login'); await swAfterLogin(u);   // 登録が済んでいるアカウント：ふつうのログインとして扱う
+        }
         function swGoToLoginWithEmail(email) {
             swGoto('login');
             const el = document.getElementById('sw-login-email'); if (el) el.value = email || '';
@@ -8591,7 +8612,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 // すでに登録済みなら、パスワード作成に進まずログインへ（確認できない設定のときは、作成時のエラーで移る）
                 let registered = false;
                 try { registered = await window.AppFirebase.isEmailRegistered(email); } catch (e) {}
-                if (registered) { swGoToLoginWithEmail(email); return; }
+                if (registered) { await swResumeOrLogin(email, password); return; }
                 const newUser = await window.AppFirebase.signupEmail(email, password);
                 if (swState.nickname) {   // 最初に決めたニックネームを保存する（失敗しても、メール確認のあとにもう一度聞く）
                     try { await window.AppFirebase.setProfileName(swState.nickname); swState.nickSaved = true; if (typeof refreshStudyProfile === 'function') refreshStudyProfile(); }
@@ -8606,7 +8627,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 swStartResendCooldown();
             } catch (e) {
                 console.error('signup error', e);
-                if (e && e.code === 'auth/email-already-in-use') swGoToLoginWithEmail(email);
+                if (e && e.code === 'auth/email-already-in-use') await swResumeOrLogin(email, password);
                 else swShowErr('sw-email-error', emailAuthErrorMessage(e));
             } finally {
                 if (btn) delete btn.dataset.loading;
@@ -8624,6 +8645,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     swStopVerifyPolling();
                     swState.emailVerified = true;
                     const orb = document.getElementById('sw-verify-orb'); if (orb) { orb.classList.add('done'); orb.querySelector('span').innerHTML = '<i data-lucide="check"></i>'; if (typeof lucide !== 'undefined') lucide.createIcons(); }
+                    try { window.AppFirebase.ensurePublicProfile(); } catch (e) {}   // 確認できたので、ここで公開プロフィール（ユーザー一覧）に載せる
                     const st = document.getElementById('sw-verify-status'); if (st) st.innerHTML = '確認できました！';
                     setTimeout(() => { if (swCurrentStep === 'verify') swAfterVerify(); }, 900);
                 } else if (manual) {
