@@ -2099,6 +2099,12 @@ window.addEventListener('pagehide',stamp);
 .du-chip{display:inline-flex;align-items:center;gap:.35rem;padding:.3rem .7rem;border-radius:999px;border:1px solid var(--nd-line,#e4ddd0);background:var(--nd-surface,#fffdf9);color:var(--nd-sub,#6f685d);font-size:.68rem;font-weight:600}
 .du-chip i{font-style:normal;font-size:.62rem;color:var(--nd-sub,#6f685d);opacity:.8}
 .du-chip.on{background:var(--nd-accent,#4f7f8b);border-color:var(--nd-accent,#4f7f8b);color:#fff}.du-chip.on i{color:#fff}
+.dev-tabs{display:flex;gap:.3rem;margin:.2rem 0 .9rem;padding:.25rem;border-radius:.8rem;background:rgba(148,163,184,.16);overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.dev-tabs::-webkit-scrollbar{display:none}
+.dev-tab{flex:1 0 auto;padding:.5rem .9rem;border-radius:.6rem;font-size:.75rem;font-weight:800;white-space:nowrap;color:#64748b;transition:background .2s,color .2s}
+.dev-tab.is-on{background:#fff;color:#0f172a;box-shadow:0 1px 3px rgba(15,23,42,.12)}
+html.dark .dev-tab{color:#94a3b8}
+html.dark .dev-tab.is-on{background:#1e293b;color:#fff;box-shadow:none}
 .du-list{display:flex;flex-direction:column;gap:.55rem}   /* 画面全体のスクロールだけにする（一覧の中の二重スクロールをやめた） */
 .du-card{background:var(--nd-surface,#fffdf9);border:1px solid var(--nd-line,#e4ddd0);border-radius:.9rem;padding:.85rem .9rem;display:flex;flex-direction:column;gap:.65rem}
 .du-card.is-ban{border-color:var(--nd-clay,#b9644d)}
@@ -22354,24 +22360,29 @@ async function devAutoEnter() {
                 btn.disabled = false;
             }
         }
+        // 似た項目は1つにまとめ、中身は上の「タブ」で切り替える（まとめ方は、下の DEV_MERGES）
         const DEV_PANELS = [
             { key: 'home',        icon: 'layout-dashboard', label: 'ホーム',              group: null,               desc: '', short: '' },
             { key: 'aiedit',      icon: 'message-square',   label: 'チャットで操作（AI）', group: '公開・コンテンツ', desc: 'お知らせ・予定・クラス・課題・モードの設定や、フィードバックへの返信を、チャットで頼めます。アプリのデザインや動きの変更もできます。AIが変更案を作り、確認してから反映します。', short: 'チャットで操作' },
-                        { key: 'mode',        icon: 'toggle-left',      label: 'モード管理',          group: '公開・コンテンツ', desc: '機能ごとの点検・停止の切り替えと、点検のための移動ができます。', short: '点検・機能の停止' },
             { key: 'summertitle', icon: 'sun',              label: '長期休暇課題',        group: '公開・コンテンツ', desc: '夏休み・冬休みなどの課題コーナーの表示と名称を設定します。', short: '表示ON/OFF・名称' },
             { key: 'terms',       icon: 'scroll-text',      label: '利用規約',            group: '公開・コンテンツ', desc: '利用規約の本文を編集し、必要なら全員に再同意を求めます。', short: '本文の編集・再同意' },
-            { key: 'reports',     icon: 'flag',             label: '報告・訂正',          group: '公開・コンテンツ', desc: '「解答がおかしい」の報告と、AIによる自動訂正の記録です。', short: '報告の確認・元に戻す' },
             { key: 'photostore',  icon: 'images',           label: '写真保存',            group: '公開・コンテンツ', desc: '英コ・論表のセクションの「元の写真」を保管する場所です。', short: '元の写真の追加・削除' },
-            { key: 'usage',       icon: 'activity',         label: '利用状況',            group: '状況の確認',       desc: 'その日に何人が使ったか、どのページ・機能が使われたかを確認します。', short: '人数・ページ・機能' },
-            { key: 'accesslog',   icon: 'list-checks',      label: 'アクセスログ',        group: '状況の確認',       desc: 'いつ・誰が・どの画面や機能を使ったかを、IPアドレスや端末の情報つきで確認します。', short: '日時・IP・端末' },
-            { key: 'feedback',    icon: 'message-circle',   label: 'フィードバック',      group: '状況の確認',       desc: '利用者から届いた不具合・デザイン・要望と、AIが作った編集案を確認します。', short: '報告・AIの編集案' },
-            { key: 'health',      icon: 'heart-pulse',      label: '運営点検',            group: '状況の確認',       desc: '通知の動作、ルールの状態、公開ページの安全性などを、自動で点検した結果です。', short: '動作・通知・安全の自動点検' },
-            { key: 'users',       icon: 'users-round',      label: 'ユーザー・開発者', group: 'ユーザー・安全',   desc: 'アカウント数の確認と、開発者のオン・オフができます。', short: '人数・開発者' },
-            { key: 'secmon',      icon: 'shield-alert',     label: 'セキュリティ監視',    group: 'ユーザー・安全',   desc: '危ない設定の洗い出しと、不審なアクセスの検出を行います。', short: '診断・不審なアクセス' },
-            { key: 'protect',     icon: 'lock',             label: '公開の制限',          group: 'ユーザー・安全',   desc: '限定データの移行と、ワンタイムコードの発行です。', short: '限定データ・ワンタイムコード' },
-            { key: 'ouen',        icon: 'heart-handshake',  label: '応援プロジェクト',    group: 'ユーザー・安全',   desc: '資金協力の申し込みの確認、協力者コードの発行、協力者ページの投稿は、専用の管理画面で行います。', short: '申し込み・協力者ページ' },
-            { key: 'limit',       icon: 'shield',           label: '利用制限',            group: 'ユーザー・安全',   desc: 'AI解析の1日あたりの回数制限を設定します。', short: '1日の回数・リセット' }
+            { key: 'usage',       icon: 'activity',         label: '利用状況・ログ',      group: '状況の確認',       desc: '誰が・いつ・どの画面や機能を使ったかを確認します。人数やページ別の集計（利用状況）と、IPアドレス・端末つきの記録（アクセスログ）を、タブで切り替えます。', short: '人数・ページ・機能・アクセスログ' },
+            { key: 'feedback',    icon: 'message-circle',   label: 'フィードバック・報告', group: '状況の確認',       desc: '利用者から届いた不具合・デザイン・要望と、AIが作った編集案、「解答がおかしい」の報告とAIによる自動訂正の記録を確認します。', short: '声・報告・AIの編集案・訂正' },
+            { key: 'health',      icon: 'heart-pulse',      label: '点検・セキュリティ',  group: '状況の確認',       desc: '通知の動作・ルールの状態・公開ページの安全性の自動点検（運営点検）と、危ない設定の洗い出し・不審なアクセスの検出（セキュリティ監視）です。', short: '自動点検・診断・不審なアクセス' },
+            { key: 'users',       icon: 'users-round',      label: 'ユーザー・開発者',    group: 'ユーザー・制限',   desc: 'アカウント数の確認と、開発者のオン・オフができます。', short: '人数・開発者' },
+            { key: 'protect',     icon: 'lock',             label: '公開・利用の制限',    group: 'ユーザー・制限',   desc: '限定データの移行とワンタイムコードの発行（公開の制限）、AI解析の1日あたりの回数制限（利用制限）、機能ごとの点検・停止（モード管理）を、タブで切り替えます。', short: 'ワンタイムコード・回数制限・機能の停止' },
+            { key: 'ouen',        icon: 'heart-handshake',  label: '応援プロジェクト',    group: 'ユーザー・制限',   desc: '資金協力の申し込みの確認、協力者コードの発行、協力者ページの投稿は、専用の管理画面で行います。', short: '申し込み・協力者ページ' }
             ];
+        // まとめた項目：primary が目次の項目、tabs が中のタブ（[もとのキー, タブの名前]）。もとのキーでも、そのまま開ける（devPageShow('limit') など）
+        const DEV_MERGES = [
+            { primary: 'usage',    tabs: [['usage', '利用状況'], ['accesslog', 'アクセスログ']] },
+            { primary: 'feedback', tabs: [['feedback', 'フィードバック'], ['reports', '報告・訂正']] },
+            { primary: 'health',   tabs: [['health', '運営点検'], ['secmon', 'セキュリティ監視']] },
+            { primary: 'protect',  tabs: [['protect', '公開の制限'], ['limit', '利用制限'], ['mode', 'モード管理']] }
+        ];
+        const DEV_MEMBER = {};
+        DEV_MERGES.forEach(g => g.tabs.forEach(t => { DEV_MEMBER[t[0]] = g; }));
         let devPageOpen = false, devPageCurrent = 'home', devPageBuilt = false;
 
         function devPageBuild() {
@@ -22398,24 +22409,28 @@ async function devAutoEnter() {
             if (typeof devAlertsPaint === 'function') devAlertsPaint();
             document.querySelectorAll('#dev-settings-modal [data-dev-panel-head]').forEach(h => {
                 const sec = h.closest('[data-dev-panel]');
-                const p = sec && DEV_PANELS.find(x => x.key === sec.dataset.devPanel);
+                const g = sec && DEV_MEMBER[sec.dataset.devPanel];   // まとめた項目なら、代表の項目の見出しと、タブを出す
+                const p = sec && DEV_PANELS.find(x => x.key === (g ? g.primary : sec.dataset.devPanel));
                 if (!p) return;
-                h.innerHTML = (p.key === 'home' ? '' : `<button type="button" class="dev-back" onclick="devPageShow('home')">‹ 目次へ戻る</button>`) + `<div class="dev-panel-head"><span class="dev-panel-icon"><i data-lucide="${p.icon}" class="w-5 h-5"></i></span><div class="min-w-0"><h2>${p.label}</h2><p>${p.desc}</p></div></div>`;
+                const tabs = g ? `<div class="dev-tabs" role="tablist">${g.tabs.map(t => `<button type="button" role="tab" data-dev-tab="${t[0]}" onclick="devPageShow('${t[0]}')" class="dev-tab${t[0] === sec.dataset.devPanel ? ' is-on' : ''}">${t[1]}</button>`).join('')}</div>` : '';
+                h.innerHTML = (p.key === 'home' ? '' : `<button type="button" class="dev-back" onclick="devPageShow('home')">‹ 目次へ戻る</button>`) + `<div class="dev-panel-head"><span class="dev-panel-icon"><i data-lucide="${p.icon}" class="w-5 h-5"></i></span><div class="min-w-0"><h2>${p.label}</h2><p>${p.desc}</p></div></div>` + tabs;
             });
         }
 
         function devPageShow(key) {
             devPageBuild();
-            if (!DEV_PANELS.some(p => p.key === key)) key = 'home';
+            let navKey = DEV_MEMBER[key] ? DEV_MEMBER[key].primary : key;   // まとめた項目は、代表の項目として扱う（タブだけ、もとのキーで切り替える）
+            if (!DEV_PANELS.some(p => p.key === navKey)) { key = 'home'; navKey = 'home'; }
             devPageCurrent = key;
-            { const t = document.getElementById('dev-page-title-text'); const pp = DEV_PANELS.find(x => x.key === key); if (t && pp) t.textContent = pp.label; }
+            { const t = document.getElementById('dev-page-title-text'); const pp = DEV_PANELS.find(x => x.key === navKey); if (t && pp) t.textContent = pp.label; }
             devDrawerClose();
             document.querySelectorAll('#dev-settings-modal [data-dev-panel]').forEach(sec => sec.classList.toggle('hidden', sec.dataset.devPanel !== key));
             document.querySelectorAll('#dev-settings-modal [data-dev-nav]').forEach(b => {
-                const on = b.dataset.devNav === key;
+                const on = b.dataset.devNav === navKey;
                 b.classList.toggle('is-active', on);
                 if (on && b.classList.contains('dev-chip') && b.scrollIntoView) b.scrollIntoView({ inline: 'center', block: 'nearest' });
             });
+            document.querySelectorAll('#dev-settings-modal [data-dev-tab]').forEach(b => { b.classList.toggle('is-on', b.dataset.devTab === key); b.setAttribute('aria-selected', b.dataset.devTab === key ? 'true' : 'false'); });
             try {
                 if (key === 'home') { devHubRefreshStatus(); devHubLoadToday(); }
                 else if (key === 'usage') devUsageInit();
@@ -23489,9 +23504,9 @@ function devRestorePrev() {
         const gh = k === 'github';
         _show.call(this, gh ? 'home' : k);
         devDrawerClose();
-        const cur = devPageCurrent;
+        const cur = DEV_MEMBER[devPageCurrent] ? DEV_MEMBER[devPageCurrent].primary : devPageCurrent;
         document.querySelectorAll('#dev-drawer .dev-menu-card').forEach(b => b.classList.toggle('is-current', b.getAttribute('onclick') === "devPageShow('" + cur + "')"));
-        if (cur === 'health') { try { healthLoad(false); } catch (e) {} }
+        if (devPageCurrent === 'health') { try { healthLoad(false); } catch (e) {} }
         if (cur === 'home' && !window._devHealthAuto && devUnlocked) { window._devHealthAuto = 1; setTimeout(() => { try { healthLoad(false); } catch (e) {} }, 1500); }
         if (cur === 'home') { devPendingRender(); devHomeAi(); devHomeSpark(); devHomeTick(true); if (!window._devSecAuto && devUnlocked) { window._devSecAuto = 1; setTimeout(() => { try { secmonRun(); } catch (e) {} }, 900); } }
         if (gh) setTimeout(() => { const c = document.getElementById('dev-github-card'); if (c) c.scrollIntoView({ block: 'start', behavior: 'smooth' }); }, 60);
