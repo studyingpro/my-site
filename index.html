@@ -33,8 +33,8 @@
     })();
     </script>
     <title>学習ProMaster｜高校生のための学習管理アプリ（英語・国語・AI添削・タイマー・予定管理）</title>
-    <meta name="description" content="学習ProMasterは、高校生のための学習管理アプリ。英語（英コミュ・論理表現・英文添削・英単語帳）や国語（古典）の学習、AIによる解析・添削、勉強タイマー、カレンダー、成績管理を1つのアプリで。ホーム画面に追加して使えます（無料）。">
-    <meta name="keywords" content="学習ProMaster,学習管理アプリ,高校生,勉強アプリ,英語,英文添削,AI添削,古典,古文,英単語帳,論理表現,英コミュ,勉強タイマー,成績管理,定期考査">
+    <meta name="description" content="学習ProMasterは、高校生のための学習管理アプリ。英語（英コミュ・論理表現・英単語帳）や国語（古典）の学習、AIによる解析・添削、勉強タイマー、カレンダー、成績管理を1つのアプリで。ホーム画面に追加して使えます（無料）。">
+    <meta name="keywords" content="学習ProMaster,学習管理アプリ,高校生,勉強アプリ,英語,AI添削,古典,古文,英単語帳,論理表現,英コミュ,勉強タイマー,成績管理,定期考査">
     <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1">
     <meta name="application-name" content="学習ProMaster">
     <meta name="apple-mobile-web-app-title" content="学習ProMaster">
@@ -52,7 +52,7 @@
       "@type": "WebApplication",
       "name": "学習ProMaster",
       "alternateName": ["学習プロマスター", "学習ProMaster 学習管理アプリ"],
-      "description": "高校生のための学習管理アプリ。英語（英コミュニケーション・論理表現・英文添削・英単語帳）と国語（古典）の学習、AIによる解析・添削、勉強タイマー、カレンダー、成績管理を提供します。",
+      "description": "高校生のための学習管理アプリ。英語（英コミュニケーション・論理表現・英単語帳）と国語（古典）の学習、AIによる解析・添削、勉強タイマー、カレンダー、成績管理を提供します。",
       "applicationCategory": "EducationalApplication",
       "operatingSystem": "iOS, Android, Windows, macOS（ホーム画面に追加して利用）",
       "inLanguage": "ja",
@@ -812,14 +812,6 @@ html.dark .dev-log-link { color: #e2e8f0; }
         .gear-spin-cw svg  { animation: gearSpin .55s cubic-bezier(.4,0,.2,1); }
         .gear-spin-ccw svg { animation: gearSpin .55s cubic-bezier(.4,0,.2,1) reverse; }
 
-        .essay-mark { background: rgba(244,63,94,.14); border-bottom: 2px solid #f43f5e; border-radius: 2px; padding: 0 1px; }
-        .essay-mark sup { font-size: .62em; color: #e11d48; font-weight: 900; margin-left: 1px; }
-        html.dark .essay-mark { background: rgba(251,113,133,.2); border-bottom-color: #fb7185; }
-        html.dark .essay-mark sup { color: #fda4af; }
-        @keyframes essayDot { 0%, 80%, 100% { opacity: .25; transform: translateY(0); } 40% { opacity: 1; transform: translateY(-3px); } }
-        .essay-typing span { display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: currentColor; margin: 0 2px; animation: essayDot 1.2s infinite; }
-        .essay-typing span:nth-child(2) { animation-delay: .15s; }
-        .essay-typing span:nth-child(3) { animation-delay: .3s; }
 
         #install-gate { display: none; position: fixed; top: 0; right: 0; bottom: 0; left: 0; z-index: 100000; overflow-y: auto; background: #f8fafc; }
         html.dark #install-gate { background: #090d16; }
@@ -1115,7 +1107,7 @@ html.dark .dev-log-link { color: #e2e8f0; }
         #mode-tab-bar { display:none !important; }
         #english-home { --pm-accent:#b86f8f; }
         :is(#japanese-home,#kobun-home,#kobun-reader-panel,#kobun-vocab-panel,#kobun-katsuyou-panel) { --pm-accent:#b5645f; --pm-accent-soft:color-mix(in srgb, #b5645f 9%, transparent); --pm-accent-line:color-mix(in srgb, #b5645f 30%, transparent); }
-        :is(#english-home,#english-entry-selector,#preset-section-selector,#scan-panel-wrapper,#notebook-interface,#ronri-entry-selector,#ronri-section-list-panel,#ronri-hyogen-panel,#essay-panel,#target1900-panel) { --pm-accent:#b86f8f; --pm-accent-soft:color-mix(in srgb, #b86f8f 9%, transparent); --pm-accent-line:color-mix(in srgb, #b86f8f 30%, transparent); }
+        :is(#english-home,#english-entry-selector,#preset-section-selector,#scan-panel-wrapper,#notebook-interface,#ronri-entry-selector,#ronri-section-list-panel,#ronri-hyogen-panel,#target1900-panel) { --pm-accent:#b86f8f; --pm-accent-soft:color-mix(in srgb, #b86f8f 9%, transparent); --pm-accent-line:color-mix(in srgb, #b86f8f 30%, transparent); }
         :is(#kobun-reader-panel,#ronri-hyogen-panel,#scan-panel-wrapper,#notebook-interface) :is([class*="bg-white/90"],[class*="bg-white/80"],[class*="bg-white/95"]) { background-color:#ffffff !important; border-color:#e2e8f0 !important; box-shadow:none !important; }
         .dark :is(#kobun-reader-panel,#ronri-hyogen-panel,#scan-panel-wrapper,#notebook-interface) :is([class*="dark:bg-[#0c1220]/80"],[class*="dark:bg-[#0c1220]/95"],[class*="dark:bg-[#0c1220]/90"]) { background-color:#0f172a !important; border-color:#1e293b !important; }
         :is(#kobun-reader-panel,#ronri-hyogen-panel,#scan-panel-wrapper,#notebook-interface) :is([class*="bg-white/40"]) { background-color:#f8fafc !important; }
@@ -1156,19 +1148,6 @@ html.dark .dev-log-link { color: #e2e8f0; }
         #kv-answer-buttons > button { padding-top:.8rem; padding-bottom:.8rem; font-size:.8rem; }
         #target1900-panel .t19-accent-grad { background:var(--t19-accent) !important; }
         #target1900-panel .t19-accent-shadow { box-shadow:none !important; }
-        .pm-essay-accent { background:var(--pm-accent) !important; background-image:none !important; }
-        #essay-photo-chip { background:var(--pm-accent-soft) !important; border-color:var(--pm-accent-line) !important; }
-        #essay-photo-chip span, #essay-photo-chip button { color:var(--pm-accent) !important; }
-        #essay-photo-preview-img { border-color:var(--pm-accent-line) !important; }
-        #essay-chat .pl-10 > button { border-color:var(--pm-accent-line) !important; color:var(--pm-accent) !important; background:var(--pm-accent-soft) !important; }
-        #essay-send-btn { color:#fff; }
-        #essay-panel.pm-essay-expanded { max-width:none !important; }
-        #essay-panel.pm-essay-expanded > section {
-            height: calc(100vh - var(--sticky-top, 0px) - var(--bottom-tab-h, 0px) - 2.5rem) !important;
-            height: calc(100dvh - var(--sticky-top, 0px) - var(--bottom-tab-h, 0px) - 2.5rem) !important;
-            max-height:none !important;
-        }
-        #essay-panel.pm-essay-expanded #essay-chat { padding-left:1.25rem; padding-right:1.25rem; }
         .animate-ping { animation:none !important; display:none !important; }
         .animate-pulse:not(.text-rose-500) { animation:none !important; }
         #mypage-panel > * + * { margin-top:2rem; }
@@ -1460,7 +1439,7 @@ window.pmReloadWithSkeleton = function () {
         @keyframes pmToastBar { from { transform: scaleX(1); } to { transform: scaleX(0); } }
         @keyframes pmDotOk { 0% { box-shadow: 0 0 0 0 rgba(16,185,129,.55); } 100% { box-shadow: 0 0 0 9px rgba(16,185,129,0); } }
 
-        .pm-fx :is(#essay-panel,#home-container,#english-home,#ronri-entry-selector,#ronri-section-list-panel,#ronri-hyogen-panel,#japanese-home,#kobun-home,#kobun-reader-panel,#kobun-vocab-panel,#kobun-katsuyou-panel,#math-home,#science-home,#social-home,#social-qa-panel,#geo-puzzle-panel,#formula-panel,#target1900-panel,#scan-panel-wrapper,#grades-panel,#preset-section-selector,#english-entry-selector,#calendar-panel,#mypage-panel,#seasonal-corner-panel):not(.hidden) { animation: pmScreenIn .46s var(--pm-ease) backwards; }
+        .pm-fx :is(#home-container,#english-home,#ronri-entry-selector,#ronri-section-list-panel,#ronri-hyogen-panel,#japanese-home,#kobun-home,#kobun-reader-panel,#kobun-vocab-panel,#kobun-katsuyou-panel,#math-home,#science-home,#social-home,#social-qa-panel,#geo-puzzle-panel,#formula-panel,#target1900-panel,#scan-panel-wrapper,#grades-panel,#preset-section-selector,#english-entry-selector,#calendar-panel,#mypage-panel,#seasonal-corner-panel):not(.hidden) { animation: pmScreenIn .46s var(--pm-ease) backwards; }
 
         .pm-fx .fixed.inset-0:is([class*="bg-slate-900/"],[class*="bg-black/"],[class*="bg-slate-950/"],[class*="bg-slate-800/"]):not(.hidden):not(.opacity-0):not(.pointer-events-none) { animation: pmFade .2s ease backwards; }
         .pm-fx .fixed.inset-0:is([class*="bg-slate-900/"],[class*="bg-black/"],[class*="bg-slate-950/"],[class*="bg-slate-800/"]):not(.hidden):not(.opacity-0):not(.pointer-events-none) > :first-child { animation: pmModalIn .22s ease-out backwards; }
@@ -2043,7 +2022,7 @@ window.addEventListener('pagehide',stamp);
     <noscript>
         <div style="max-width:640px;margin:40px auto;padding:0 20px;font-family:sans-serif;line-height:1.8;color:#1f2937">
             <h1>学習ProMaster｜高校生のための学習管理アプリ</h1>
-            <p>学習ProMasterは、高校生のための学習管理アプリです。英語（英コミュニケーション・論理表現・英文添削・英単語帳）と国語（古典）の学習、AIによる解析・添削、勉強タイマー、カレンダー、成績管理を、1つのアプリで使えます。</p>
+            <p>学習ProMasterは、高校生のための学習管理アプリです。英語（英コミュニケーション・論理表現・英単語帳）と国語（古典）の学習、AIによる解析・添削、勉強タイマー、カレンダー、成績管理を、1つのアプリで使えます。</p>
             <p>ご利用には、JavaScriptを有効にして、ホーム画面（アプリ一覧）に追加したアプリから開いてください。</p>
         </div>
     </noscript>
@@ -2056,7 +2035,7 @@ window.addEventListener('pagehide',stamp);
                     <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 leading-relaxed">学習ProMasterは、ホーム画面に追加した<span class="font-black text-slate-700 dark:text-slate-200">アプリ</span>から使う形になっています。ブラウザ（このページ）では使えません。1分ほどで追加できます。</p>
                     <div class="text-left rounded-2xl bg-slate-50 dark:bg-slate-800/50 border border-slate-200 dark:border-slate-700 p-3.5 space-y-1.5">
                         <p class="text-[11px] font-black text-slate-700 dark:text-slate-200">学習ProMasterとは</p>
-                        <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-relaxed">高校生のための学習管理アプリです。英語（英コミュニケーション・論理表現・英文添削・英単語帳）や国語（古典）の学習、AIによる解析・添削、勉強タイマー、カレンダー、成績管理が、1つのアプリで使えます。無料でお使いいただけます。</p>
+                        <p class="text-[11px] font-semibold text-slate-500 dark:text-slate-400 leading-relaxed">高校生のための学習管理アプリです。英語（英コミュニケーション・論理表現・英単語帳）や国語（古典）の学習、AIによる解析・添削、勉強タイマー、カレンダー、成績管理が、1つのアプリで使えます。無料でお使いいただけます。</p>
                     </div>
                 </div>
 
@@ -2246,7 +2225,7 @@ window.addEventListener('pagehide',stamp);
             else if (h0 === 'grades') { v = 'grades'; tab = 3; }
             else if (h0 === 'seasonal') { v = 'seasonal'; tab = 4; }
             else if (/^(english|japanese|math|science|social)$/.test(h0)) { v = seg.length === 1 ? 'subject' : 'other'; tab = 2; }
-            else if (/^(scan|ronri-hyogen|ronri-section-list|ronri-scan|essay|target|kobun-vocab)$/.test(h0)) { v = 'other'; tab = 2; }
+            else if (/^(scan|ronri-hyogen|ronri-section-list|ronri-scan|target|kobun-vocab)$/.test(h0)) { v = 'other'; tab = 2; }
             else { v = 'other'; tab = -1; }
         }
         el.setAttribute('data-sk', v);
@@ -3137,10 +3116,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         <i data-lucide="pen-line" class="w-4 h-4"></i>
                         <span>論理表現</span>
                     </button>
-                    <button onclick="selectTab(2)" id="tab-btn-2" class="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all text-center whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white">
-                        <i data-lucide="check-circle" class="w-4 h-4"></i>
-                        <span>英文添削</span>
-                    </button>
                     <button onclick="selectTab(3)" id="tab-btn-3" class="flex items-center space-x-1.5 px-4 py-2.5 rounded-xl text-xs font-bold transition-all text-center whitespace-nowrap text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-white/10 hover:text-slate-900 dark:hover:text-white">
                         <i data-lucide="book-marked" class="w-4 h-4"></i>
                         <span>単語帳</span>
@@ -3201,7 +3176,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         <span class="pm-sub">数Ⅰ・数Ⅱ・数Ⅲ・数A・数B・数C</span>
                         <span class="pm-go">開く →</span>
                     </button>
-                    <button id="subject-card-en" data-pm-dot="f:english f:scan f:ronri-hyogen f:essay f:target e:* r:*" data-pm-seen="f:english" onclick="selectSubject('english')" class="pm-subj" style="--c:#b86f8f">
+                    <button id="subject-card-en" data-pm-dot="f:english f:scan f:ronri-hyogen f:target e:* r:*" data-pm-seen="f:english" onclick="selectSubject('english')" class="pm-subj" style="--c:#b86f8f">
                         <span class="pm-badge">英</span>
                         <span class="pm-name">英語</span>
                         <span class="pm-sub">英語コミュニケーション・論理表現・ターゲット</span>
@@ -3785,12 +3760,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                         <span class="pm-sub">文法問題をスキャンして解答・解説を作成</span>
                         <span class="pm-go">開く →</span>
                     </button>
-                    <button data-pm-dot="f:essay" data-pm-seen="f:essay" onclick="selectTab(2)" class="pm-subj" style="--c:#b86f8f">
-                        <span class="pm-badge"><i data-lucide="check-circle" class="w-5 h-5"></i></span>
-                        <span class="pm-name">英文添削</span>
-                        <span class="pm-sub">チャットでAIが添削・質問にも回答</span>
-                        <span class="pm-go">開く →</span>
-                    </button>
                     <button data-pm-dot="f:target" data-pm-seen="f:target" onclick="selectTab(3)" class="pm-subj" style="--c:#b86f8f">
                         <span class="pm-badge"><i data-lucide="book-marked" class="w-5 h-5"></i></span>
                         <span class="pm-name">単語帳（ターゲット）</span>
@@ -4045,43 +4014,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     <p class="text-xs font-semibold text-slate-400 dark:text-slate-500 mt-1">国語 ／ 学習する内容を選んでください</p>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="kobun-home-grid"></div>
-            </div>
-
-            <div id="essay-panel" class="hidden w-full max-w-3xl mx-auto animate-fade-in">
-                <section class="bg-white/90 dark:bg-[#0c1220]/80 border border-slate-200 dark:border-slate-800 rounded-2xl flex flex-col overflow-hidden backdrop-blur-md" style="height:calc(100dvh - 11rem);min-height:460px;max-height:860px">
-                    <div class="px-4 py-2.5 border-b border-slate-200 dark:border-slate-800 flex items-center gap-2 shrink-0">
-                        <div class="w-7 h-7 rounded-full pm-essay-accent flex items-center justify-center text-white shrink-0"><i data-lucide="check-circle" class="w-4 h-4"></i></div>
-                        <h2 class="text-sm font-extrabold text-slate-800 dark:text-slate-100">英文添削チャット</h2>
-                        <span id="essay-remaining" class="ml-auto text-[10px] font-bold text-slate-400 dark:text-slate-500"></span>
-                        <button id="essay-expand-btn" onclick="toggleEssayExpand()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" title="画面を大きくする" aria-label="画面を大きくする"><i data-lucide="maximize-2" class="w-4 h-4"></i></button>
-                        <button onclick="resetEssayChat()" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors" title="新しい会話を始める" aria-label="新しい会話を始める"><i data-lucide="rotate-ccw" class="w-4 h-4"></i></button>
-                    </div>
-                    <div class="px-3 py-2 border-b border-slate-200 dark:border-slate-800 bg-slate-50/70 dark:bg-slate-900/40 flex flex-wrap items-center gap-2 shrink-0">
-                        <select id="essay-level" class="px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-emerald-400">
-                            <option value="basic">基礎（英検3級〜準2級）</option>
-                            <option value="standard" selected>標準（共通テスト・英検2級）</option>
-                            <option value="advanced">発展（難関大・英検準1級）</option>
-                        </select>
-                        <input id="essay-prompt" type="text" maxlength="300" placeholder="お題・問題文（なくてもOK）"
-                            class="flex-1 min-w-[150px] px-2.5 py-1.5 bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg text-[11px] font-bold text-slate-700 dark:text-slate-200 focus:outline-none focus:border-emerald-400">
-                    </div>
-                    <div id="essay-chat" class="flex-1 overflow-y-auto overscroll-contain px-3 py-4 space-y-4"></div>
-                    <div class="border-t border-slate-200 dark:border-slate-800 p-3 space-y-2 shrink-0">
-                        <div id="essay-photo-chip" class="hidden items-center gap-2 px-2 py-1.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/50 w-fit max-w-full">
-                            <img id="essay-photo-preview-img" src="" alt="添付した答案" class="h-10 w-10 rounded-lg object-cover border border-emerald-200 dark:border-emerald-800">
-                            <span class="text-[11px] font-black text-emerald-700 dark:text-emerald-300">写真の答案を添付中</span>
-                            <button onclick="clearEssayPhoto()" class="p-1 rounded-full hover:bg-emerald-100 dark:hover:bg-emerald-900/40 text-emerald-600" aria-label="写真を外す"><i data-lucide="x" class="w-3.5 h-3.5"></i></button>
-                        </div>
-                        <div class="flex items-end gap-2">
-                            <input type="file" id="essay-photo-input" accept="image/*" class="hidden" onchange="handleEssayPhotoSelect(event)">
-                            <label for="essay-photo-input" class="p-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-500 dark:text-slate-300 cursor-pointer transition-colors shrink-0" title="手書きの答案を写真で送る"><i data-lucide="camera" class="w-5 h-5"></i></label>
-                            <textarea id="essay-text" rows="1" maxlength="3000" oninput="onEssayInput(this)" onkeydown="onEssayKeydown(event)" placeholder="英文を入力（Ctrl+Enterで送信）"
-                                class="flex-1 min-w-0 px-3 py-2.5 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-sm font-semibold text-slate-900 dark:text-white focus:outline-none focus:border-emerald-400 resize-none leading-relaxed" style="max-height:140px;font-family:Georgia,'Times New Roman',serif"></textarea>
-                            <button id="essay-send-btn" onclick="sendEssayMessage()" class="p-2.5 rounded-xl pm-essay-accent hover:opacity-90 disabled:opacity-40 text-white transition-all shrink-0" aria-label="送信"><i data-lucide="send" class="w-5 h-5"></i></button>
-                        </div>
-                        <p id="essay-word-count" class="text-[10px] font-bold text-slate-400 px-1">0 words</p>
-                    </div>
-                </section>
             </div>
 
             <div id="kobun-reader-panel" class="hidden w-full space-y-4 animate-fade-in">
@@ -6639,7 +6571,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             'pm_done_submissions',          // 提出済みの印
             'pm_scan_history',              // スキャン履歴
             'pm_trash_history',             // ゴミ箱
-            'pm_essay_chat_v2',             // 英作文のAIチャット
             'pm_geo_puzzle_best_mistakes',  // 地理パズルの記録
             'pm_geo_puzzle_plays',
             // 最後に開いていた場所
@@ -6654,14 +6585,13 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             'pm_show_aichat_fab',           // AIチャットのボタンの表示
             'pm_show_timer_fab',            // タイマーのボタンの表示
             'pm_timer_sound',               // タイマーの音
-            'pm_essay_expanded',
             'pm_dev_home_order',            // 開発者ホームのカードの並び順
             'pm_test_plans',                // テスト計画
         ];
         const CLOUD_SYNC_PREFIXES = ['t19_mastered_', 't19_weak_', 't19_lastSession_'];   // 単語の「覚えた」「苦手」と、途中経過（本ごと）
         // 設定のように、画面が古いまま保存して上書きしてしまう心配がないものは、他の端末の変更をその場で取り込む（それ以外は「更新あり」と知らせてから）
         const PM_SOFT_KEYS = new Set(['pm_last_history_id', 'pm_last_section_id', 'pm_t19_book', 'pm_t19_book_en', 'pm_announcement_seen', 'pm_cal_types', 'pm_motion',
-            'pm_show_aichat_fab', 'pm_show_timer_fab', 'pm_timer_sound', 'pm_essay_expanded', 'pm_dev_home_order', 'pm_geo_puzzle_best_mistakes', 'pm_geo_puzzle_plays', 'pm_essay_chat_v2', 'pm_grade_lock']);
+            'pm_show_aichat_fab', 'pm_show_timer_fab', 'pm_timer_sound', 'pm_dev_home_order', 'pm_geo_puzzle_best_mistakes', 'pm_geo_puzzle_plays', 'pm_grade_lock']);
         const isSoftKey = (k) => PM_SOFT_KEYS.has(k) || k.startsWith('t19_lastSession_');
         const isSyncKey = (k) => typeof k === 'string' && (CLOUD_SYNC_KEYS.includes(k) || (k.length < 80 && CLOUD_SYNC_PREFIXES.some(p => k.startsWith(p))));
         function pmSyncKind(key) {
@@ -8947,7 +8877,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 
         // ================= アカウント画面（モーダル） =================
         // 以前の「アカウントの切り替え」用に端末へ残っていた、名前・メールの控えを消す
-        try { localStorage.removeItem('pm_saved_accounts_v1'); } catch (e) {}
+        try { localStorage.removeItem('pm_saved_accounts_v1'); localStorage.removeItem('pm_essay_chat_v2'); localStorage.removeItem('pm_essay_expanded'); } catch (e) {}   // 削除した機能（英文添削）の、端末に残っていた会話を消す
         function amInitial(name) { const t = String(name || '').trim(); return t ? Array.from(t)[0].toUpperCase() : 'G'; }
         // アカウント画面・設定のアカウント欄にも、その人が設定したアイコン（プロフィール画像）を出す。なければ頭文字
         function amSetAvatar(el, name, photo) {
@@ -10091,7 +10021,6 @@ return `${linkEl.open} class="relative block pb-3 border-b border-slate-200 dark
             { key: 'target', label: 'ターゲットモード（単語帳）' },
             { key: 'scan', label: '英語コミュニケーション（スキャン学習）' },
             { key: 'ronri-hyogen', label: '論理・表現' },
-            { key: 'essay', label: '英文添削' },
             { key: 'grades', label: '成績管理' },
             { key: 'calendar', label: 'カレンダー' },
             { key: 'aiChat', label: '何でも聞けるAIチャット' },
@@ -12040,7 +11969,6 @@ const dk = isDocked(d);
         }
 
         function selectTab(index) {
-            if (index === 2) { _navigateTo('essay'); return; }
             if (index === 4) {
                 showToast("このモードは現在、アップデート準備中です");
                 return;
@@ -18119,7 +18047,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             alert(msg);
         }
 
-        const ALL_PANELS = ['essay-panel','home-container','english-home','ronri-entry-selector','ronri-section-list-panel','ronri-hyogen-panel','japanese-home','kobun-home','kobun-reader-panel','kobun-vocab-panel','kobun-katsuyou-panel','math-home','science-home','social-home','social-qa-panel','geo-puzzle-panel','formula-panel','target1900-panel','scan-panel-wrapper','image-upload-panel','right-content-panel','notebook-interface','grades-panel','preset-section-selector','english-entry-selector','calendar-panel','mypage-panel','seasonal-corner-panel'];
+        const ALL_PANELS = ['home-container','english-home','ronri-entry-selector','ronri-section-list-panel','ronri-hyogen-panel','japanese-home','kobun-home','kobun-reader-panel','kobun-vocab-panel','kobun-katsuyou-panel','math-home','science-home','social-home','social-qa-panel','geo-puzzle-panel','formula-panel','target1900-panel','scan-panel-wrapper','image-upload-panel','right-content-panel','notebook-interface','grades-panel','preset-section-selector','english-entry-selector','calendar-panel','mypage-panel','seasonal-corner-panel'];
 
         function hideAllPanels() {
             if (document.documentElement.classList.contains('pm-cal-screen')) {
@@ -18158,14 +18086,13 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             'ronri-section-list': 'english/ronri/sections',
             'ronri-scan': 'english/ronri/scan',
             target: 'english/target',
-            essay: 'english/essay',
             'kobun-vocab': 'japanese/kobun/vocab',
             grades: 'grades',
             calendar: 'calendar',
             seasonal: 'seasonal',
         };
         // 旧URL（階層にする前の形）も、これまでどおり開けるようにする
-        const PM_LEGACY_HASH = { 'scan': 'scan', 'ronri-hyogen': 'ronri-hyogen', 'ronri-section-list': 'ronri-section-list', 'ronri-scan': 'ronri-scan', 'target': 'target', 'essay': 'essay', 'kobun-vocab': 'kobun-vocab', 'top': 'top' };
+        const PM_LEGACY_HASH = { 'scan': 'scan', 'ronri-hyogen': 'ronri-hyogen', 'ronri-section-list': 'ronri-section-list', 'ronri-scan': 'ronri-scan', 'target': 'target', 'kobun-vocab': 'kobun-vocab', 'top': 'top' };
         // URL（#/japanese/kobun/reader など）を、「画面」と「その中の場所」に分ける。いちばん長く合うものが画面
         function pmParseHash(hash) {
             const clean = String(hash || '').replace(/^#\/?/, '').replace(/\/+$/, '');
@@ -18588,9 +18515,6 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                 case 'target':
                     _navigateTo('target', false);
                     break;
-                case 'essay':
-                    _navigateTo('essay', false);
-                    break;
                 case 'grades':
                     _navigateTo('grades', false);
                     break;
@@ -18661,10 +18585,6 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
                     if (addHistory) pushState({ screen: 'target' }, 'ターゲットモード - 学習ProMaster');
                     _showTarget();
                     break;
-                case 'essay':
-                    if (addHistory) pushState({ screen: 'essay' }, '英文添削 - 学習ProMaster');
-                    _showEssay();
-                    break;
                 case 'grades':
                     if (addHistory) pushState({ screen: 'grades' }, '成績管理 - 学習ProMaster');
                     _showGrades();
@@ -18682,7 +18602,7 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
             updateBottomTabActive(screen);
         }
 
-        const BOTTOM_TAB_STUDY_SCREENS = new Set(['top','english','japanese','math','science','social','scan','ronri-hyogen','ronri-section-list','ronri-scan','target','essay']);
+        const BOTTOM_TAB_STUDY_SCREENS = new Set(['top','english','japanese','math','science','social','scan','ronri-hyogen','ronri-section-list','ronri-scan','target']);
         function setBottomTabActive(key) {
             ['mypage','calendar','grades','study','seasonal'].forEach(k => {
                 const btn = document.getElementById('bottom-tab-' + k);
@@ -19391,326 +19311,6 @@ const KOBUN_TANGO = [];   // 中身は、ログインして認められた人だ
         const KOBUN_TEXTS = [];
 
         let kobunReaderCurrentId = null;
-        const ESSAY_CHAT_KEY = 'pm_essay_chat_v2';
-        const ESSAY_QA_DAILY_MAX = 30;
-        const ESSAY_LEVELS = {
-            basic: '基礎（英検3級〜準2級レベル）',
-            standard: '標準（共通テスト・英検2級レベル）',
-            advanced: '発展（難関大学・英検準1級レベル）',
-        };
-        let ESSAY_CHAT = [];
-        try { const saved = JSON.parse(localStorage.getItem(ESSAY_CHAT_KEY) || '[]'); if (Array.isArray(saved)) ESSAY_CHAT = saved.slice(-60); } catch (_) {}
-        let essayPhoto = null;
-        let essaySending = false;
-        function saveEssayChat() {
-            const slim = ESSAY_CHAT.filter(m => m.kind !== 'error').slice(-60).map(m => { const c = { ...m }; delete c.photoUrl; return c; });
-            try { localStorage.setItem(ESSAY_CHAT_KEY, JSON.stringify(slim)); } catch (_) {}
-        }
-        function essayQaKey() { const d = new Date(); return 'pm_essay_qa_' + d.getFullYear() + (d.getMonth() + 1) + d.getDate(); }
-        function essayQaCount() { return parseInt(localStorage.getItem(essayQaKey()) || '0', 10) || 0; }
-        function essayQaIncrement() { try { localStorage.setItem(essayQaKey(), String(essayQaCount() + 1)); } catch (_) {} }
-
-        function _showEssay() {
-            if (!isModeEnabled('essay')) { showToast(modeDisabledMessage('essay')); _showTopHome(); return; }
-            hideAllPanels();
-            const mc = document.getElementById('main-container');
-            if (mc) mc.className = 'flex-1 max-w-7xl w-full mx-auto p-4 md:p-6 flex flex-col gap-6 items-stretch relative z-10';
-            if (!modeTabBar) modeTabBar = document.getElementById('mode-tab-bar');
-            if (modeTabBar) modeTabBar.classList.remove('hidden');
-            document.getElementById('essay-panel')?.classList.remove('hidden');
-            setTabHighlight(2);
-            updateEssayRemaining();
-            onEssayInput(document.getElementById('essay-text'));
-            renderEssayChat();
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
-        function updateEssayRemaining() {
-            const el = document.getElementById('essay-remaining');
-            if (el) el.textContent = isLimitReached() ? '本日の添削は上限に達しました' : `本日の添削 残り${getRemainingCount()}回`;
-        }
-        function onEssayInput(ta) {
-            if (!ta) return;
-            ta.style.height = 'auto';
-            ta.style.height = Math.min(ta.scrollHeight, 140) + 'px';
-            const v = ta.value || '';
-            const words = (v.trim().match(/[A-Za-z0-9][A-Za-z0-9'’\-]*/g) || []).length;
-            const el = document.getElementById('essay-word-count');
-            if (el) el.textContent = `${words} words`;
-        }
-        function onEssayKeydown(e) {
-            if (e.key === 'Enter' && (e.ctrlKey || e.metaKey) && !e.isComposing) { e.preventDefault(); sendEssayMessage(); }
-        }
-        function handleEssayPhotoSelect(e) {
-            const file = e.target.files && e.target.files[0];
-            if (!file) return;
-            if (file.size > 20 * 1024 * 1024) { showToast('画像サイズが大きすぎます（20MB以下にしてください）'); return; }
-            compressImageFile(file).then(({ dataUrl, mimeType }) => {
-                essayPhoto = { base64: dataUrl.split(',')[1], mimeType, dataUrl };
-                const img = document.getElementById('essay-photo-preview-img');
-                if (img) img.src = dataUrl;
-                const chip = document.getElementById('essay-photo-chip');
-                if (chip) { chip.classList.remove('hidden'); chip.classList.add('flex'); }
-            }).catch(() => showToast('画像の読み込みに失敗しました。別の画像をお試しください。'));
-        }
-        function clearEssayPhoto() {
-            essayPhoto = null;
-            const input = document.getElementById('essay-photo-input'); if (input) input.value = '';
-            const chip = document.getElementById('essay-photo-chip');
-            if (chip) { chip.classList.add('hidden'); chip.classList.remove('flex'); }
-        }
-        function essayTrunc(t, n) { t = String(t || ''); return t.length > n ? t.slice(0, n) + '…' : t; }
-        function essayContextText() {
-            return ESSAY_CHAT.filter(m => m.kind !== 'error').slice(-8).map(m => {
-                if (m.role === 'user') return '生徒: ' + (m.text ? essayTrunc(m.text, 600) : '(手書き答案の写真)');
-                if (m.kind === 'correction' && m.result) {
-                    const r = m.result;
-                    const fixes = (r.corrections || []).slice(0, 6).map((c, i) => `${i + 1}. ${c.original} → ${c.corrected}（${c.category}）`).join(' / ');
-                    return `先生(添削済み・${r.score}点): 生徒の英文「${essayTrunc(r.student_text, 500)}」→修正後「${essayTrunc(r.corrected_text, 500)}」。指摘: ${fixes || 'なし'}`;
-                }
-                return '先生: ' + essayTrunc(m.text, 500);
-            }).join('\n');
-        }
-        function sendEssayQuick(text) {
-            const ta = document.getElementById('essay-text');
-            if (ta) { ta.value = text; onEssayInput(ta); }
-            sendEssayMessage();
-        }
-        async function sendEssayMessage() {
-            if (essaySending) return;
-            const ta = document.getElementById('essay-text');
-            const text = (ta?.value || '').trim();
-            const photo = essayPhoto;
-            if (!text && !photo) { showToast('英文を入力するか、写真を選んでください'); return; }
-
-            const topic = (document.getElementById('essay-prompt')?.value || '').trim();
-            const levelKey = document.getElementById('essay-level')?.value || 'standard';
-            const correctionAllowed = !isLimitReached();
-            const qaAllowed = essayQaCount() < ESSAY_QA_DAILY_MAX;
-            if (!correctionAllowed && !qaAllowed) { showToast('本日の利用上限に達しました'); return; }
-
-            const context = essayContextText();
-            ESSAY_CHAT.push({ id: 'u_' + Date.now(), role: 'user', kind: 'user', text, hasPhoto: !!photo, photoUrl: photo ? photo.dataUrl : null });
-            if (ta) { ta.value = ''; onEssayInput(ta); }
-            clearEssayPhoto();
-            essaySending = true;
-            setEssaySendingUI(true);
-            saveEssayChat();
-            renderEssayChat();
-
-            const promptText = 'あなたは日本の高校生を教える、親切で経験豊富な英語教師です。チャット形式で英作文の添削と学習相談に答えます。' +
-                '【お題・問題文】' + (topic || 'なし（自由英作文）') + '。【目標レベル】' + (ESSAY_LEVELS[levelKey] || ESSAY_LEVELS.standard) + '。このレベルを基準に採点し、解説の難しさもこのレベルに合わせる。' +
-                '【これまでの会話】\n' + (context || '（まだなし）') + '\n' +
-                '【今回の生徒のメッセージ】' + (text ? '下記のテキスト' : 'なし') + (photo ? '、および添付の写真（手書きの答案）' : '') + '。' +
-                '【出力のルール】JSONで出力する。まず reply_type を決める。' +
-                '■ reply_type = "correction"：生徒が英作文（英文）を送ってきた場合。添削を correction に入れる。書き直して再提出された場合も同様に添削し、前回から良くなった点を summary でほめる。' +
-                (correctionAllowed ? '' : '※本日の添削回数の上限に達しているため、今回は添削してはいけない。必ず reply_type="answer" にし、answer に「本日の添削回数の上限に達したので、明日また送ってください。質問には答えられます」という趣旨を日本語で書く。') +
-                '■ reply_type = "answer"：質問（なぜこの修正なのか、文法の説明、別の言い方、お題を出して、使い方など）や雑談の場合。answer に日本語で、短く具体的に3〜6文で答える（必要なら英語の例文を含める）。装飾記法（Markdown）は使わない。' +
-                'お題を出してほしいと頼まれたら、レベルに合った英作文のお題を1つ作り、answer にお題と書き方のヒントを書き、suggested_topic にお題だけを入れる。' +
-                (qaAllowed ? '' : '※本日の質問回数の上限に達しているため、answer で丁寧に断る。') +
-                '■ correction の項目：' +
-                'student_text=生徒の英文をそのまま書き起こす（写真の場合は手書き文字を正確に読み取る。誤りもスペルミスも直さない）。' +
-                'score=100点満点の総合点（整数）。level_label=英語力の目安（例：「CEFR B1（英検2級程度）」）。' +
-                'scores=grammar（文法）・vocabulary（語彙）・organization（構成・つながり）・content（内容。お題があればお題に答えているかも評価）を各0〜10の整数で。' +
-                'summary=日本語の総評を2〜3文（励ます口調で具体的に）。strengths=良かった点を日本語で1〜3個。improvements=次に意識すると良い点を日本語で1〜3個。' +
-                'corrections=誤りや不自然な箇所を重要なものから最大12件。生徒の言いたいことを変えず最小限の修正にする。original は student_text の中にある連続した文字列と完全に一致させる（コピーして使う）。corrected=修正後の表現。' +
-                'category=「文法」「語彙」「スペル」「冠詞・前置詞」「語順」「表現」「構成」「句読点」のいずれか。explanation=日本語で1〜2文、なぜ誤りか・どう直すかを簡潔に。' +
-                'corrected_text=全文を最小限の修正で正しく直した英文。improved_text=同じ内容をより自然で洗練された表現にしたレベルアップ版。improved_note=工夫した点を日本語で1〜2文。' +
-                '誤りがない場合は corrections を空配列にし、corrected_text は student_text と同じにする。写真が読み取れない・英文が見当たらない場合は、reply_type="answer" にして、その旨を answer に書く。';
-
-            const parts = [{ text: promptText }];
-            if (text) parts.push({ text: '【生徒のメッセージ】\n' + text });
-            if (photo) parts.push({ inlineData: { mimeType: photo.mimeType, data: photo.base64 } });
-
-            const corrSchema = {
-                type: 'OBJECT',
-                properties: {
-                    student_text: { type: 'STRING' }, score: { type: 'INTEGER' }, level_label: { type: 'STRING' },
-                    scores: { type: 'OBJECT', properties: { grammar: { type: 'INTEGER' }, vocabulary: { type: 'INTEGER' }, organization: { type: 'INTEGER' }, content: { type: 'INTEGER' } }, required: ['grammar', 'vocabulary', 'organization', 'content'] },
-                    summary: { type: 'STRING' }, strengths: { type: 'ARRAY', items: { type: 'STRING' } }, improvements: { type: 'ARRAY', items: { type: 'STRING' } },
-                    corrections: { type: 'ARRAY', items: { type: 'OBJECT', properties: { original: { type: 'STRING' }, corrected: { type: 'STRING' }, category: { type: 'STRING' }, explanation: { type: 'STRING' } }, required: ['original', 'corrected', 'category', 'explanation'] } },
-                    corrected_text: { type: 'STRING' }, improved_text: { type: 'STRING' }, improved_note: { type: 'STRING' }
-                },
-                required: ['student_text', 'score', 'level_label', 'scores', 'summary', 'strengths', 'improvements', 'corrections', 'corrected_text', 'improved_text', 'improved_note']
-            };
-            const responseSchema = {
-                type: 'OBJECT',
-                properties: { reply_type: { type: 'STRING' }, answer: { type: 'STRING' }, suggested_topic: { type: 'STRING' }, correction: corrSchema },
-                required: ['reply_type']
-            };
-            const payload = { contents: [{ role: 'user', parts }], generationConfig: { responseMimeType: 'application/json', responseSchema, maxOutputTokens: 8192 } };
-
-            try {
-                const res = await fetchGeminiWithBackoff(payload, 3, 600, 120000);
-                if (res && res.error) throw new Error(res.error.message || '通信エラーが発生しました');
-                const cand = res && res.candidates && res.candidates[0];
-                const raw = cand && geminiExtractText(cand);
-                if (!raw) throw new Error('AIから返事がありませんでした');
-                const r = JSON.parse(raw);
-                const corr = r.correction;
-                const isCorrection = r.reply_type === 'correction' && corr && corr.student_text && String(corr.student_text).trim() && correctionAllowed;
-                if (isCorrection) {
-                    incrementCount();
-                    ESSAY_CHAT.push({ id: 'a_' + Date.now(), role: 'ai', kind: 'correction', result: corr, topic, level: levelKey });
-                } else {
-                    const ans = (r.answer && String(r.answer).trim()) || (photo ? '写真から英文を読み取れませんでした。明るい場所で、文字が大きく写るように撮り直してみてください。' : 'うまく答えられませんでした。もう一度送ってください。');
-                    if (qaAllowed) essayQaIncrement();
-                    ESSAY_CHAT.push({ id: 'a_' + Date.now(), role: 'ai', kind: 'answer', text: ans });
-                    if (r.suggested_topic && String(r.suggested_topic).trim()) {
-                        const t = document.getElementById('essay-prompt');
-                        if (t) { t.value = String(r.suggested_topic).trim().slice(0, 300); showToast('お題をセットしました。英文を書いて送ってみましょう'); }
-                    }
-                }
-                saveEssayChat();
-            } catch (err) {
-                console.error('essay chat error', err);
-                ESSAY_CHAT.push({ id: 'e_' + Date.now(), role: 'ai', kind: 'error', text: 'うまく返信できませんでした。通信状況を確認して、もう一度送ってみてください。（' + ((err && err.message) || 'エラー') + '）' });
-            } finally {
-                essaySending = false;
-                setEssaySendingUI(false);
-                updateEssayRemaining();
-                renderEssayChat();
-            }
-        }
-        function setEssaySendingUI(sending) {
-            const btn = document.getElementById('essay-send-btn');
-            if (btn) btn.disabled = sending;
-            const typing = document.getElementById('essay-typing');
-            if (typing) typing.classList.toggle('hidden', !sending);
-            if (sending) scrollEssayChat();
-        }
-        function scrollEssayChat() {
-            const chat = document.getElementById('essay-chat');
-            if (chat) chat.scrollTop = chat.scrollHeight;
-        }
-        function resetEssayChat() {
-            if (essaySending) return;
-            if (ESSAY_CHAT.length > 0 && !confirm('今までの会話を消して、新しい会話を始めますか？')) return;
-            ESSAY_CHAT = [];
-            saveEssayChat();
-            const t = document.getElementById('essay-prompt'); if (t) t.value = '';
-            clearEssayPhoto();
-            renderEssayChat();
-        }
-        function copyEssayText(msgId, which) {
-            const m = ESSAY_CHAT.find(x => x.id === msgId);
-            if (!m || !m.result) return;
-            const text = which === 'improved' ? m.result.improved_text : m.result.corrected_text;
-            if (!text) return;
-            if (navigator.clipboard && navigator.clipboard.writeText) {
-                navigator.clipboard.writeText(text).then(() => showToast('コピーしました')).catch(() => showToast('コピーに失敗しました'));
-            } else showToast('この端末ではコピーできません');
-        }
-        function essayMarkedOriginalHtml(text, corrections) {
-            const ranges = [];
-            (corrections || []).forEach((c, idx) => {
-                const o = c && c.original ? String(c.original) : '';
-                if (!o) return;
-                let from = 0, pos;
-                while ((pos = text.indexOf(o, from)) !== -1) {
-                    const end = pos + o.length;
-                    if (!ranges.some(r => pos < r.end && end > r.start)) { ranges.push({ start: pos, end, n: idx + 1 }); break; }
-                    from = pos + 1;
-                }
-            });
-            ranges.sort((a, b) => a.start - b.start);
-            let html = '', cur = 0;
-            ranges.forEach(r => {
-                html += escapeHtmlText(text.slice(cur, r.start));
-                html += `<mark class="essay-mark">${escapeHtmlText(text.slice(r.start, r.end))}<sup>${r.n}</sup></mark>`;
-                cur = r.end;
-            });
-            return html + escapeHtmlText(text.slice(cur));
-        }
-        function essayCorrectionHtml(m) {
-            const r = m.result;
-            const serif = "style=\"font-family:Georgia,'Times New Roman',serif\"";
-            const score = Math.max(0, Math.min(100, Number(r.score) || 0));
-            const scoreColor = score >= 80 ? 'text-emerald-500' : score >= 60 ? 'text-cyan-500' : score >= 40 ? 'text-amber-500' : 'text-rose-500';
-            const cats = [['文法', r.scores && r.scores.grammar], ['語彙', r.scores && r.scores.vocabulary], ['構成', r.scores && r.scores.organization], ['内容', r.scores && r.scores.content]];
-            const bars = cats.map(([label, v]) => {
-                const n = Math.max(0, Math.min(10, Number(v) || 0));
-                return `<div><div class="flex justify-between text-[10px] font-black text-slate-500 dark:text-slate-400 mb-0.5"><span>${label}</span><span>${n}/10</span></div><div class="h-1.5 bg-slate-100 dark:bg-slate-800 rounded-full overflow-hidden"><div class="h-full bg-gradient-to-r from-emerald-400 to-cyan-500" style="width:${n * 10}%"></div></div></div>`;
-            }).join('');
-            const li = (arr, icon, cls) => (Array.isArray(arr) ? arr : []).filter(Boolean).map(t => `<li class="flex gap-1.5 text-xs font-semibold text-slate-600 dark:text-slate-300 leading-relaxed"><span class="${cls} shrink-0">${icon}</span><span>${escapeHtmlText(t)}</span></li>`).join('');
-            const corrections = Array.isArray(r.corrections) ? r.corrections : [];
-            const corrHtml = corrections.length === 0
-                ? '<p class="text-xs font-bold text-emerald-500">修正が必要な箇所は見つかりませんでした。すばらしい英文です</p>'
-                : corrections.map((c, i) => `
-                    <div class="rounded-xl border border-slate-200 dark:border-slate-700 p-2.5 space-y-1">
-                        <div class="flex items-center gap-2"><span class="w-5 h-5 rounded-full bg-rose-500 text-white text-[10px] font-black flex items-center justify-center shrink-0">${i + 1}</span><span class="text-[10px] font-black px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 dark:text-slate-400">${escapeHtmlText(c.category || '')}</span></div>
-                        <p class="text-sm font-semibold leading-relaxed" ${serif}><span class="text-rose-500 line-through decoration-2">${escapeHtmlText(c.original || '')}</span><span class="text-slate-400 mx-1">→</span><span class="text-emerald-600 dark:text-emerald-400 font-bold">${escapeHtmlText(c.corrected || '')}</span></p>
-                        <p class="text-xs font-semibold text-slate-600 dark:text-slate-300 leading-relaxed">${escapeHtmlText(c.explanation || '')}</p>
-                    </div>`).join('');
-            const copyBtn = (which) => `<button onclick="copyEssayText('${m.id}','${which}')" class="flex items-center gap-1 text-[10px] font-black text-slate-400 hover:text-emerald-500 transition-colors"><i data-lucide="copy" class="w-3.5 h-3.5"></i>コピー</button>`;
-            const hasMore = (r.strengths && r.strengths.length) || (r.improvements && r.improvements.length) || r.improved_text;
-            return `
-                <div class="space-y-3">
-                    <div class="flex items-center gap-4">
-                        <div class="text-center shrink-0">
-                            <p class="text-4xl font-black ${scoreColor} leading-none">${score}<span class="text-sm text-slate-400 font-black">/100</span></p>
-                            <p class="text-[10px] font-black text-slate-500 dark:text-slate-400 mt-1.5">${escapeHtmlText(r.level_label || '')}</p>
-                        </div>
-                        <div class="flex-1 grid grid-cols-2 gap-x-3 gap-y-2">${bars}</div>
-                    </div>
-                    <p class="text-sm font-bold text-slate-700 dark:text-slate-200 leading-relaxed">${escapeHtmlText(r.summary || '')}</p>
-                    <div class="rounded-xl bg-slate-50 dark:bg-slate-800/60 p-3">
-                        <p class="text-[10px] font-black text-slate-400 mb-1">あなたの英文（修正箇所に印）</p>
-                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-loose whitespace-pre-wrap" ${serif}>${essayMarkedOriginalHtml(String(r.student_text || ''), corrections)}</p>
-                    </div>
-                    <div class="space-y-2"><p class="text-[10px] font-black text-slate-400">添削のポイント（${corrections.length}件）</p>${corrHtml}</div>
-                    <div class="rounded-xl border border-emerald-200 dark:border-emerald-800/50 bg-emerald-50/50 dark:bg-emerald-950/10 p-3">
-                        <div class="flex items-center justify-between mb-1"><p class="text-[10px] font-black text-emerald-600 dark:text-emerald-400">修正後の英文</p>${copyBtn('corrected')}</div>
-                        <p class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-loose whitespace-pre-wrap" ${serif}>${escapeHtmlText(r.corrected_text || '')}</p>
-                    </div>
-                    ${hasMore ? `
-                    <details class="rounded-xl border border-slate-200 dark:border-slate-700 p-3">
-                        <summary class="cursor-pointer text-xs font-black text-slate-500 dark:text-slate-400">良かった点・次に意識したい点・レベルアップ例</summary>
-                        <div class="mt-3 space-y-3">
-                            ${r.strengths && r.strengths.length ? `<div><p class="text-[10px] font-black text-emerald-600 dark:text-emerald-400 mb-1">良かった点</p><ul class="space-y-1">${li(r.strengths, '✔', 'text-emerald-500')}</ul></div>` : ''}
-                            ${r.improvements && r.improvements.length ? `<div><p class="text-[10px] font-black text-amber-600 dark:text-amber-400 mb-1">次に意識したい点</p><ul class="space-y-1">${li(r.improvements, '▶', 'text-amber-500')}</ul></div>` : ''}
-                            ${r.improved_text ? `<div class="rounded-xl bg-violet-50/60 dark:bg-violet-950/10 border border-violet-200 dark:border-violet-800/50 p-3"><div class="flex items-center justify-between mb-1"><p class="text-[10px] font-black text-violet-600 dark:text-violet-400">レベルアップ例</p>${copyBtn('improved')}</div><p class="text-sm font-semibold text-slate-800 dark:text-slate-100 leading-loose whitespace-pre-wrap" ${serif}>${escapeHtmlText(r.improved_text)}</p>${r.improved_note ? `<p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-2 leading-relaxed">${escapeHtmlText(r.improved_note)}</p>` : ''}</div>` : ''}
-                        </div>
-                    </details>` : ''}
-                </div>`;
-        }
-        function essayAiBubble(inner, wide) {
-            return `<div class="flex items-start gap-2">
-                <div class="w-8 h-8 rounded-full pm-essay-accent flex items-center justify-center text-white shrink-0 mt-0.5"><i data-lucide="check-circle" class="w-4 h-4"></i></div>
-                <div class="${wide ? 'w-full max-w-[560px]' : 'max-w-[85%]'} min-w-0 bg-white dark:bg-slate-800/70 border border-slate-200 dark:border-slate-700 rounded-2xl rounded-tl-md px-3.5 py-3 text-slate-800 dark:text-slate-100">${inner}</div>
-            </div>`;
-        }
-        function essayChipsHtml(list) {
-            return `<div class="flex flex-wrap gap-2 pl-10">${list.map(t => `<button onclick="sendEssayQuick(${escapeHtmlText(JSON.stringify(t)).replace(/"/g, '&quot;')})" class="px-3 py-1.5 rounded-full border border-emerald-300 dark:border-emerald-700 text-[11px] font-black text-emerald-600 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/30 transition-colors">${escapeHtmlText(t)}</button>`).join('')}</div>`;
-        }
-        function renderEssayChat() {
-            const chat = document.getElementById('essay-chat');
-            if (!chat) return;
-            const welcome = essayAiBubble('<p class="text-sm font-semibold leading-relaxed whitespace-pre-line">こんにちは！英作文の添削チャットです。\n書いた英文をここに送ってください。手書きの答案は、左下のカメラボタンから写真で送れます。\n添削のあとは、「なぜ？」と質問したり、書き直して送り直したりできます。</p>', false);
-            let html = welcome;
-            if (ESSAY_CHAT.length === 0) html += essayChipsHtml(['お題を出して', '添削の使い方を教えて']);
-            const lastAiIdx = (() => { for (let i = ESSAY_CHAT.length - 1; i >= 0; i--) if (ESSAY_CHAT[i].role === 'ai' && ESSAY_CHAT[i].kind !== 'error') return i; return -1; })();
-            ESSAY_CHAT.forEach((m, i) => {
-                if (m.role === 'user') {
-                    html += `<div class="flex justify-end"><div class="max-w-[85%] pm-essay-accent text-white rounded-2xl rounded-br-md px-3.5 py-2.5 space-y-2">
-                        ${m.photoUrl ? `<img src="${m.photoUrl}" alt="送った答案" class="max-h-48 rounded-lg border border-white/30">` : (m.hasPhoto ? '<p class="text-[11px] font-black opacity-80">（写真の答案を送信）</p>' : '')}
-                        ${m.text ? `<p class="text-sm font-semibold leading-relaxed whitespace-pre-wrap break-words" style="font-family:Georgia,'Times New Roman',serif">${escapeHtmlText(m.text)}</p>` : ''}
-                    </div></div>`;
-                } else if (m.kind === 'correction') {
-                    html += essayAiBubble(essayCorrectionHtml(m), true);
-                    if (i === lastAiIdx) html += essayChipsHtml(['指摘をもっと詳しく教えて', 'もっと良い表現を教えて', '別のお題を出して']);
-                } else if (m.kind === 'error') {
-                    html += essayAiBubble(`<p class="text-sm font-semibold text-rose-500 leading-relaxed">${escapeHtmlText(m.text)}</p>`, false);
-                } else {
-                    html += essayAiBubble(`<p class="text-sm font-semibold leading-relaxed whitespace-pre-wrap break-words">${escapeHtmlText(m.text)}</p>`, false);
-                    if (i === lastAiIdx) html += essayChipsHtml(['もっと詳しく教えて', '別のお題を出して']);
-                }
-            });
-            html += `<div id="essay-typing" class="${essaySending ? '' : 'hidden'}">${essayAiBubble('<div class="essay-typing text-slate-400 py-1"><span></span><span></span><span></span></div>', false)}</div>`;
-            chat.innerHTML = html;
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-            scrollEssayChat();
-        }
-
         function openKobunReader() {
             hideAllPanels();
             document.getElementById('kobun-reader-panel')?.classList.remove('hidden');
@@ -25147,7 +24747,6 @@ async function devUsageLoadTrend(selected) {
                 english: { label: '英語', homeIds: ['english-home'], go: () => _navigateTo('english'), tabs: [
                     { label: '英語コミュニケーション', icon: 'message-circle', ids: ['english-entry-selector', 'preset-section-selector', 'image-upload-panel', 'right-content-panel', 'notebook-interface', 'scan-panel-wrapper'], go: () => showEnglishComEntry() },
                     { label: '論理表現', icon: 'pen-line', ids: ['ronri-entry-selector', 'ronri-section-list-panel', 'ronri-hyogen-panel'], go: () => selectTab(1) },
-                    { label: '英文添削', icon: 'check-circle', ids: ['essay-panel'], go: () => selectTab(2) },
                     { label: '単語帳', icon: 'layers', ids: ['target1900-panel'], btnId: 'pm-tab-t19', go: () => selectTab(3) },
                     { label: '履歴', icon: 'clock', ids: [], go: () => pmOpenEnglishHistory() },
                     { label: '考査振り返り', icon: 'clipboard-check', ids: [], go: () => selectTab(4) } ] },
@@ -25324,34 +24923,6 @@ async function devUsageLoadTrend(selected) {
             if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
         })();
 
-        function applyEssayExpand(on) {
-            const panel = document.getElementById('essay-panel');
-            const btn = document.getElementById('essay-expand-btn');
-            if (!panel) return;
-            panel.classList.toggle('pm-essay-expanded', !!on);
-            if (btn) {
-                btn.innerHTML = `<i data-lucide="${on ? 'minimize-2' : 'maximize-2'}" class="w-4 h-4"></i>`;
-                const t = on ? '元の大きさに戻す' : '画面を大きくする';
-                btn.title = t; btn.setAttribute('aria-label', t);
-                if (typeof lucide !== 'undefined') lucide.createIcons();
-            }
-            const chat = document.getElementById('essay-chat');
-            if (chat) chat.scrollTop = chat.scrollHeight;
-        }
-        function toggleEssayExpand() {
-            const panel = document.getElementById('essay-panel');
-            const on = !(panel && panel.classList.contains('pm-essay-expanded'));
-            applyEssayExpand(on);
-            try { safeStorage.set('pm_essay_expanded', on ? '1' : '0'); } catch (e) {  }
-        }
-        document.addEventListener('keydown', e => {
-            const panel = document.getElementById('essay-panel');
-            if (e.key === 'Escape' && panel && panel.classList.contains('pm-essay-expanded') && panel.getClientRects().length) toggleEssayExpand();
-        });
-        (function restoreEssayExpand() {
-            const init = () => { try { if (safeStorage.get('pm_essay_expanded') === '1') applyEssayExpand(true); } catch (e) {  } };
-            if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
-        })();
 
         async function openProfileSettings() {
             if (!window.currentAppUser) { showToast('先にログインしてください'); return; }
@@ -27157,7 +26728,7 @@ async function devUsageLoadTrend(selected) {
     // ================= ① 学習コンテンツ・期間限定・カレンダーに「新しいもの」の赤い点 =================
     // 「見た」記録は、この端末の中だけに持つ（サーバーには送らない）。初回は、いまある分を「見た」ことにして、点を出さない。
     const TABS = ['calendar', 'study', 'seasonal'];
-    const STUDY_MODE_KEYS = ['english', 'japanese', 'math', 'science', 'social', 'target', 'scan', 'ronri-hyogen', 'essay'];
+    const STUDY_MODE_KEYS = ['english', 'japanese', 'math', 'science', 'social', 'target', 'scan', 'ronri-hyogen'];
     const st = { cfgSeen: !!(typeof remoteConfig !== 'undefined' && remoteConfig), cloudReady: false, extraIds: [], active: null, lastEval: 0 };
     const seenKey = (t) => 'pm_seen_' + t;
     function readSeen(t) { const raw = LS.get(seenKey(t)); if (raw == null) return null; try { return new Set(JSON.parse(raw)); } catch (e) { return null; } }
@@ -28395,7 +27966,6 @@ async function devUsageLoadTrend(selected) {
             { fn: '_showScan',                key: 'scan',             label: '英語コミュニケーション：写真解析の画面' },
             { fn: '_showJapaneseHome',        key: 'japanese',         label: '国語' },
             { fn: 'openKobunHome',            key: 'kobun',            label: '古文' },
-            { fn: '_showEssay',               key: 'essay',            label: '英文添削' },
             { fn: '_showMathHome',            key: 'math',             label: '数学' },
             { fn: 'openFormulaMode',          key: 'formula',          label: '公式集' },
             { fn: '_showScienceHome',         key: 'science',          label: '理科' },
@@ -28421,8 +27991,6 @@ async function devUsageLoadTrend(selected) {
               guard: function () { return !!(ronriPhotoImage && ronriPhotoImage.base64) && !isLimitReached(); } },
             { fn: 'analyzeKobunPhoto',        key: 'kobun_ai',    label: 'AI写真解析（古文）',
               guard: function () { return !!(kobunPhotoImage && kobunPhotoImage.base64) && !isLimitReached(); } },
-            { fn: 'sendEssayMessage',         key: 'essay_ai',    label: 'AI英文添削・質問',
-              guard: function () { return !essaySending && (val('essay-text') !== '' || !!essayPhoto); } },
             { fn: 'sendGeneralAiChatQuery',   key: 'ai_chat',     label: 'AIチャット',
               guard: function () { return val('general-ai-chat-input') !== '' && !!getEffectiveApiKey(); } },
             { fn: 'generateAiPredictiveExam', key: 'ai_exam',     label: 'AI予想問題' },
@@ -30402,17 +29970,6 @@ html.dark .tp-paste summary { color:#9cc0cf; }
         }
         if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
     }
-    // 英作文のチャット欄：小さなカメラボタンを、写真ボタンの横に置く（パソコンのみ。スマホは写真ボタンから撮影できる）
-    function addEssayCamera() {
-        var target = document.getElementById('essay-photo-input'); if (!target || document.getElementById('essay-photo-cam')) return;
-        if (isTouch() || !canWebcam()) return;
-        var label = target.nextElementSibling; if (!label) return;
-        var b = document.createElement('button'); b.type = 'button'; b.id = 'essay-photo-cam'; b.title = 'Webカメラで撮影'; b.setAttribute('aria-label', 'Webカメラで撮影');
-        b.className = label.className; b.innerHTML = '<i data-lucide="camera" class="w-5 h-5"></i>';
-        b.addEventListener('click', function () { wcOpen(function (f) { forward(f, target); }); });
-        label.insertAdjacentElement('afterend', b);
-        if (typeof lucide !== 'undefined') { try { lucide.createIcons(); } catch (e) {} }
-    }
     // 英コホーム・論表ホームを開いたときは、いつも先頭の位置から（スクロールを固定するため）
     function watchHome() {
         ['english-entry-selector', 'ronri-entry-selector'].forEach(function (id) {
@@ -30420,7 +29977,7 @@ html.dark .tp-paste summary { color:#9cc0cf; }
             new MutationObserver(function () { if (!el.classList.contains('hidden')) window.scrollTo(0, 0); }).observe(el, { attributes: true, attributeFilter: ['class'] });
         });
     }
-    function init() { addCamera('image-input', 'upload-placeholder'); addCamera('rh-photo-input', 'rh-photo-upload-area'); addCamera('kobun-photo-input', 'kobun-photo-upload-area'); addEssayCamera(); watchHome(); }
+    function init() { addCamera('image-input', 'upload-placeholder'); addCamera('rh-photo-input', 'rh-photo-upload-area'); addCamera('kobun-photo-input', 'kobun-photo-upload-area'); watchHome(); }
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init); else init();
 })();
 </script>
