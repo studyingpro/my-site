@@ -2514,7 +2514,7 @@ window.addEventListener('pagehide',stamp);
                         <span id="account-entry-avatar" class="w-9 h-9 rounded-full bg-slate-200 dark:bg-slate-700 text-slate-600 dark:text-slate-200 text-sm font-black flex items-center justify-center shrink-0">G</span>
                         <span class="flex-1 min-w-0">
                             <span id="account-entry-name" class="block text-xs font-black text-slate-800 dark:text-slate-100 truncate">未ログイン</span>
-                            <span id="account-entry-sub" class="block text-[10px] font-bold text-slate-400 mt-0.5 truncate">アカウントの管理・切り替え</span>
+                            <span id="account-entry-sub" class="block text-[10px] font-bold text-slate-400 mt-0.5 truncate">アカウントの管理</span>
                         </span>
                         <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
                     </button>
@@ -2572,13 +2572,6 @@ window.addEventListener('pagehide',stamp);
             </div>
 
             </div><div class="am-col">
-            <p class="am-label">アカウントの切り替え</p>
-            <div class="am-list" id="am-accounts"></div>
-            <div class="am-list">
-                <button  type="button" onclick="amAddAccount()" class="am-row "><i data-lucide="user-round-plus"></i><span class="am-rt"><b>別のアカウントでログイン</b><small>この端末に追加して、いつでも切り替えられます</small></span><i data-lucide="chevron-right" class="am-chev"></i></button>
-            </div>
-            <p class="am-note">パスワードは、この端末には保存しません。切り替えるときに、もう一度入力します（Googleの場合はGoogleの確認画面が開きます）。</p>
-
             <div class="am-list">
                 <button  type="button" onclick="closeAccountModal(); AppAuthUI.logout()" class="am-row "><i data-lucide="log-out"></i><span class="am-rt"><b>ログアウト</b></span><i data-lucide="chevron-right" class="am-chev"></i></button>
                 <button id="account-menu-delete" type="button" onclick="openAccountDeleteModal()" class="am-row danger hidden"><i data-lucide="user-x"></i><span class="am-rt"><b>アカウントを削除する（退会）</b></span><i data-lucide="chevron-right" class="am-chev"></i></button>
@@ -7339,7 +7332,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     await reauthenticateWithPopup(user, new GoogleAuthProvider());
                 }
                 const uid = user.uid;
-                const forgetSaved = () => { try { const k = 'pm_saved_accounts_v1'; const l = JSON.parse(localStorage.getItem(k) || '[]'); localStorage.setItem(k, JSON.stringify((Array.isArray(l) ? l : []).filter(a => a.uid !== uid))); } catch (e) {} };
+                const forgetSaved = () => {};
                 // まず Worker（サーバー側）に、Authentication と Firestore のデータをまとめて消してもらう
                 try {
                     const token = await user.getIdToken(true);
@@ -7367,8 +7360,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     console.warn('ユーザーデータの削除に失敗しました（アカウント自体の削除は続行します）', e);
                 }
                 await deleteUser(user);
-                // アカウントの切り替え一覧からも、このアカウントを消す
-                try { const k = 'pm_saved_accounts_v1'; const l = JSON.parse(localStorage.getItem(k) || '[]'); localStorage.setItem(k, JSON.stringify((Array.isArray(l) ? l : []).filter(a => a.uid !== uid))); } catch (e) {}
             },
             async signupEmail(email, password) {
                 const user = auth.currentUser;
@@ -8951,25 +8942,10 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         window.addEventListener('app-auth-changed', () => setTimeout(() => { try { pmLoginSurveyMaybe(); } catch (e) {} }, 2500));
         window.addEventListener('app-official-resolved', () => { try { updateAccountMenuDisplay(window.currentAppUser); } catch (e) {} });   // 開発者と分かったら、退会のボタンを隠す
 
-        // ================= アカウント画面（モーダル）と、アカウントの切り替え =================
-        // 切り替え用に、この端末で使ったアカウントの「名前・メール・ログイン方法」だけを覚える（パスワード・トークンは保存しない）
-        var AM_KEY = 'pm_saved_accounts_v1';
-        function amLoad() { try { const a = JSON.parse(localStorage.getItem(AM_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
-        function amSave(list) { try { localStorage.setItem(AM_KEY, JSON.stringify(list.slice(0, 6))); } catch (e) {} }
+        // ================= アカウント画面（モーダル） =================
+        // 以前の「アカウントの切り替え」用に端末へ残っていた、名前・メールの控えを消す
+        try { localStorage.removeItem('pm_saved_accounts_v1'); } catch (e) {}
         function amInitial(name) { const t = String(name || '').trim(); return t ? Array.from(t)[0].toUpperCase() : 'G'; }
-        function amUpsert(user) {
-            if (!user) return;
-            const pds = user.providerData || [];
-            const gpd = pds.find(pd => pd.providerId === 'google.com');
-            const hasPw = pds.some(pd => pd.providerId === 'password');
-            const provider = gpd ? 'google.com' : (hasPw ? 'password' : ((pds[0] || {}).providerId || 'password'));
-            const list = amLoad().filter(x => x.uid !== user.uid);
-            const prev = amLoad().find(x => x.uid === user.uid) || {};
-            list.unshift({ uid: user.uid, email: (gpd && !hasPw) ? (gpd.email || user.email || '') : (user.email || prev.email || ''), provider, hasPassword: hasPw, googleEmail: gpd ? (gpd.email || '') : '',
-                name: window.currentAppProfileName || user.displayName || prev.name || (user.email || ''),
-                username: window.currentAppUsername || prev.username || '', lastUsed: Date.now() });
-            amSave(list);
-        }
         // アカウント画面・設定のアカウント欄にも、その人が設定したアイコン（プロフィール画像）を出す。なければ頭文字
         function amSetAvatar(el, name, photo) {
             if (!el) return;
@@ -8982,41 +8958,21 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const photo = window.currentAppProfilePhoto || null;
             amSetAvatar(document.getElementById('account-entry-avatar'), name, photo);
             amSetAvatar(document.getElementById('am-avatar'), name, photo);
-            const m = document.getElementById('account-modal'); if (m && !m.classList.contains('hidden')) amRender();
         }
         function amAfterUpdate(user) {
             const nameEl = document.getElementById('account-entry-name'), subEl = document.getElementById('account-entry-sub'), avEl = document.getElementById('account-entry-avatar');
             const name = !user ? '未ログイン' : (window.currentAppProfileName || user.displayName || user.email || 'ログイン中');
             if (nameEl) nameEl.textContent = name;
-            if (subEl) subEl.textContent = (user && pmPrimaryEmail(user)) ? pmPrimaryEmail(user) : 'アカウントの管理・切り替え';
+            if (subEl) subEl.textContent = (user && pmPrimaryEmail(user)) ? pmPrimaryEmail(user) : 'アカウントの管理';
             amSetAvatar(avEl, user ? name : 'G', user ? window.currentAppProfilePhoto : null);
             amSetAvatar(document.getElementById('am-avatar'), user ? name : 'G', user ? window.currentAppProfilePhoto : null);
             if (!user) { closeAccountModal(); return; }
-            amUpsert(user);
-            if (document.getElementById('account-modal') && !document.getElementById('account-modal').classList.contains('hidden')) amRender();
         }
         function amEsc(t) { return String(t == null ? '' : t).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
-        function amRender() {
-            const box = document.getElementById('am-accounts'); if (!box) return;
-            const cur = window.currentAppUser;
-            const list = amLoad().sort((a, b) => (b.uid === (cur && cur.uid)) - (a.uid === (cur && cur.uid)) || b.lastUsed - a.lastUsed);
-            box.innerHTML = list.map(a => {
-                const isCur = !!(cur && cur.uid === a.uid);
-                const sub = (a.email || '') + (a.googleEmail && a.googleEmail !== a.email ? ' ・ Google：' + a.googleEmail : '');
-                const tag = isCur ? '<span class="am-tag">使用中</span>' : '';
-                const ph = isCur ? (window.currentAppProfilePhoto || '') : '';
-                const main = '<span class="am-avatar"' + (ph ? ' style="background-image:url(\'' + ph + '\');background-size:cover;background-position:center"' : '') + '>' + (ph ? '' : amEsc(amInitial(a.name))) + '</span><span class="am-acc-main"><b>' + amEsc(a.name || a.email) + '</b><small>' + amEsc(sub) + '</small></span>' + tag;
-                return isCur
-                    ? '<div class="am-acc cur">' + main + '</div>'
-                    : '<div class="am-acc"><button type="button" class="am-acc-main" style="display:flex;flex-direction:row;align-items:center;gap:.85rem;flex:1;min-width:0" onclick="amSwitch(\'' + amEsc(a.uid) + '\')">' + main + '</button><button type="button" class="am-x" aria-label="この端末から削除" onclick="amForget(\'' + amEsc(a.uid) + '\')"><i data-lucide="x"></i></button></div>';
-            }).join('');
-            if (typeof lucide !== 'undefined') lucide.createIcons();
-        }
         function openAccountModal() {
             const modal = document.getElementById('account-modal'); if (!modal) return;
             if (typeof closeSettingsDrawer === 'function') closeSettingsDrawer();
             if (typeof updateAccountMenuDisplay === 'function') updateAccountMenuDisplay(window.currentAppUser);
-            amRender();
             modal.classList.remove('hidden');
             modal.scrollTop = 0;
             document.documentElement.classList.add('am-open');
@@ -9068,30 +9024,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 showToast(e && e.code === 'app/only-provider' ? 'このアカウントはGoogleでログインしているため、解除できません' : '解除に失敗しました。時間をおいて再度お試しください');
             }
             updateAccountMenuDisplay(window.currentAppUser);
-        }
-        function amForget(uid) { amSave(amLoad().filter(a => a.uid !== uid)); amRender(); }
-        function amAddAccount() { closeAccountModal(); openSignupWizard('login'); }
-        async function amSwitch(uid) {
-            const a = amLoad().find(x => x.uid === uid); if (!a) return;
-            try { if (typeof pmFlushPending === 'function') pmFlushPending(); } catch (e) {}
-            if (a.provider === 'google.com') {
-                try {
-                    await window.AppFirebase.loginWithGoogle(a.googleEmail || a.email);
-                    closeAccountModal();
-                    showToast('「' + (a.name || a.email) + '」に切り替えました');
-                } catch (e) {
-                    console.error('switch google error', e);
-                    showToast(e && e.code === 'auth/popup-closed-by-user' ? '切り替えがキャンセルされました' : '切り替えに失敗しました。時間をおいて再度お試しください');
-                }
-                return;
-            }
-            // メールアドレスのアカウント：ログイン画面を、メールアドレス入力済みで開く（パスワードだけ入力する）
-            closeAccountModal();
-            openSignupWizard('login');
-            const em = document.getElementById('sw-login-email'); if (em) em.value = a.email || '';
-            const note = document.getElementById('sw-login-note');
-            if (note) { note.textContent = '「' + (a.name || a.email) + '」のパスワードを入力してログインしてください。'; note.classList.remove('hidden'); }
-            setTimeout(() => { const pw = document.getElementById('sw-login-password'); if (pw) pw.focus(); }, 80);
         }
 
         window.addEventListener('app-need-profile-setup', (e) => {
