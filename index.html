@@ -2908,7 +2908,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 <p class="nw-note left">ほかにも、学習タイマー、AI添削、予定の通知など。</p>
             </div>
             <div class="nw-actions">
-                <button id="auth-btn-signup" type="button" class="nw-btn solid" onclick="requireTermsConsent(() => swGoto('email'))">学習をはじめる（新規登録）</button>
+                <button id="auth-btn-signup" type="button" class="nw-btn solid" onclick="requireTermsConsent(() => swGoto('nickname'))">学習をはじめる（新規登録）</button>
                 <button id="auth-btn-login" type="button" class="nw-btn ghost" onclick="requireTermsConsent(() => swGoto('login'))">ログイン</button>
             </div>
             <p id="auth-gate-error" class="nw-error hidden"></p>
@@ -2932,7 +2932,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <p id="sw-login-error" class="nw-error hidden"></p>
             <button id="sw-login-btn" type="button" onclick="swSubmitLogin()" class="nw-btn solid">ログイン</button>
             <button type="button" onclick="swForgotPassword()" class="nw-btn ghost">パスワードを忘れた場合</button>
-            <p class="nw-switch">アカウントをお持ちでない方は <button type="button" onclick="swGoto('email')" class="nw-link">新規登録</button></p>
+            <p class="nw-switch">アカウントをお持ちでない方は <button type="button" onclick="swGoto('nickname')" class="nw-link">新規登録</button></p>
         </div>
 
         <div class="sw-page nw-page hidden" data-sw-step="email">
@@ -8276,6 +8276,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 } else swStartResendCooldown();
             }
             if (step === 'nickname') {
+                swState.nickLate = true;
                 const n = document.getElementById('sw-nickname-input'), cand = window.currentAppProfileName || u.displayName || '';
                 if (n && !n.value && !isPlaceholderProfileName(cand)) n.value = cand;
             }
@@ -8332,7 +8333,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 showErr('保存に失敗しました。もう一度お試しください');
             }
         }
-        const swState = { email: '', emailVerified: false };
+        const swState = { email: '', emailVerified: false, nickname: '', nickSaved: false, nickLate: false };   // nickLate：登録の最初ではなく、メール確認のあとにニックネームを聞くとき（再開・保存に失敗したとき）
         // 新規登録・ログイン画面が開いている間は、下のタブバーを隠し、名前入力の画面も出さない
         (function () {
             const wiz = document.getElementById('signup-wizard-modal');
@@ -8352,7 +8353,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         function swInviteNeeded() { return !!(window._remoteProtectedInFirestore && typeof pmIsAllowed === 'function' && !pmIsAllowed()); }
         function swClassAvailable() { return !swInviteNeeded() && (window._remoteClasses || []).length > 0; }   // クラスは、ワンタイムコードの入力後だけ
         function swStepList(current) {
-            const l = ['email', 'verify', 'nickname', 'google'];
+            const l = swState.nickLate ? ['email', 'verify', 'nickname', 'google'] : ['nickname', 'email', 'verify', 'google'];
             if (swInviteNeeded() || current === 'invite') l.push('invite');
             if (swClassAvailable() || current === 'class') l.push('class');
             return l;
@@ -8380,7 +8381,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             }
             { const pg = document.querySelector('#signup-wizard-modal .sw-page[data-sw-step="' + step + '"] .nw-step'); if (pg && n) pg.textContent = 'STEP ' + n + ' / ' + total; }
             const back = document.getElementById('nw-back'), close = document.getElementById('nw-close');
-            if (back) back.style.visibility = (step === 'email' || step === 'login') ? 'visible' : 'hidden';
+            if (back) back.style.visibility = swCanGoBack(step) ? 'visible' : 'hidden';   // 戻る先がない画面（メール確認のあとの名前入力・ようこそ）には出さない
             if (close) close.style.visibility = (step === 'method' && window.currentAppUser) ? 'visible' : 'hidden';
         }
         function swShowStep(step) {
@@ -8411,12 +8412,53 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             if (step === 'email') swUpdatePasswordStrength();
             if (step === 'class') { swRenderClasses(); swRenderChrome(step); }
         }
-        function swBack() {
-            const prev = swHistory.pop();
-            if (prev) swShowStep(prev); else closeSignupWizard();
+        function swHasGoogle() { const u = window.currentAppUser; return !!(u && (u.providerData || []).some(p => p.providerId === 'google.com')); }
+        // 戻る先：Googleでログインした人は、Google連携の画面を通っていないので、ニックネームまで戻る
+        function swPrevStep(step) {
+            if (step === 'google') return swState.nickLate ? 'nickname' : null;   // ニックネームを最初に決めた人は、メール確認の画面には戻れない
+            if (step === 'invite' || step === 'class') return swHasGoogle() ? (swState.nickLate ? 'nickname' : null) : 'google';
+            return null;
+        }
+        function swCanGoBack(step) {
+            if (step === 'email' || step === 'login' || step === 'verify') return true;
+            if (step === 'nickname') return true;   // ニックネームからは、いつも一番最初の画面に戻る
+            return !!swPrevStep(step);
+        }
+        async function swBack() {
+            const step = swCurrentStep;
+            if (step === 'verify') {   // メール確認の画面からは、メールアドレスの入力へ（いまのアカウントからは、ログアウトする）
+                if (!confirm('メールアドレスを入力し直しますか？\n（いまのアカウントからログアウトします。確認が済んでいないアカウントは、同じメールアドレスでログインすると続きから再開できます）')) return;
+                const em = swState.email || (window.currentAppUser && window.currentAppUser.email) || '';
+                swStopVerifyPolling();
+                const keepNick = swState.nickname;
+                try { await window.AppFirebase.logout(); } catch (e) {}
+                openSignupWizard('email');
+                swState.nickname = keepNick; swState.nickSaved = false;   // 新しいアカウントを作るので、保存し直す
+                const ei = document.getElementById('sw-email-input'); if (ei) ei.value = em;
+                swUpdatePasswordStrength();
+                return;
+            }
+            if (step === 'nickname') {   // 一番最初の画面（新規登録／ログインの選択）へ
+                if (swState.nickLate && window.currentAppUser) {   // メール確認のあとは、アカウントができているので、ログアウトして最初に戻る
+                    if (!confirm('最初の画面に戻ります。\n（いまのアカウントからログアウトします。同じメールアドレスでログインすると、続きから再開できます）')) return;
+                    await swSignOutFromWizard();
+                } else openSignupWizard();
+                return;
+            }
+            const prev = swPrevStep(step);
+            if (prev) {
+                swGoto(prev, { noHistory: true });
+                if (prev === 'nickname') {   // 入力済みのニックネームを入れておく
+                    const n = document.getElementById('sw-nickname-input'), cur = window.currentAppProfileName || '';
+                    if (n && !n.value && !isPlaceholderProfileName(cur)) { n.value = cur; swValidateNickname(); }
+                }
+                return;
+            }
+            const h = swHistory.pop();
+            if (h) swShowStep(h); else closeSignupWizard();
         }
         function openSignupWizard(startStep) {
-            swState.email = ''; swState.emailVerified = false;
+            swState.email = ''; swState.emailVerified = false; swState.nickname = ''; swState.nickSaved = false; swState.nickLate = false;
             swHistory = [];
             ['sw-email-input','sw-password-1','sw-login-email','sw-login-password','sw-nickname-input'].forEach(id => {
                 const el = document.getElementById(id); if (el) { el.value = ''; if (/password/.test(id)) el.type = 'password'; }
@@ -8551,6 +8593,10 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 try { registered = await window.AppFirebase.isEmailRegistered(email); } catch (e) {}
                 if (registered) { swGoToLoginWithEmail(email); return; }
                 const newUser = await window.AppFirebase.signupEmail(email, password);
+                if (swState.nickname) {   // 最初に決めたニックネームを保存する（失敗しても、メール確認のあとにもう一度聞く）
+                    try { await window.AppFirebase.setProfileName(swState.nickname); swState.nickSaved = true; if (typeof refreshStudyProfile === 'function') refreshStudyProfile(); }
+                    catch (e) { console.warn('ニックネームの保存に失敗しました（確認後に、もう一度入力してもらいます）', e); }
+                }
                 const disp = document.getElementById('sw-verify-email-display'); if (disp) disp.textContent = email;
                 swHideErr('sw-verify-error');
                 if (newUser && newUser._verificationEmailSent === false) {
@@ -8579,7 +8625,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     swState.emailVerified = true;
                     const orb = document.getElementById('sw-verify-orb'); if (orb) { orb.classList.add('done'); orb.querySelector('span').innerHTML = '<i data-lucide="check"></i>'; if (typeof lucide !== 'undefined') lucide.createIcons(); }
                     const st = document.getElementById('sw-verify-status'); if (st) st.innerHTML = '確認できました！';
-                    setTimeout(() => { if (swCurrentStep === 'verify') swGoto('nickname', { noHistory: true }); }, 900);
+                    setTimeout(() => { if (swCurrentStep === 'verify') swAfterVerify(); }, 900);
                 } else if (manual) {
                     swShowErr('sw-verify-error', 'まだ確認が完了していないようです。メール内のリンクを開いてから、もう一度お試しください。');
                 }
@@ -8587,6 +8633,18 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 console.error('check email verified error', e);
                 if (manual) swShowErr('sw-verify-error', '確認に失敗しました。時間をおいて再度お試しください。');
             }
+        }
+        // メール確認のあと：ニックネームを最初に決めて保存できていれば、次へ。まだなら、ここで聞く
+        async function swAfterVerify() {
+            let has = swState.nickSaved;
+            if (!has) {
+                try { const u = window.currentAppUser; const snap = u && await window.AppFirebase.getUserDoc(u.uid); has = !!(snap && snap.exists() && !isPlaceholderProfileName(snap.data().profileName)); } catch (e) {}
+            }
+            if (has) { swGoto('google', { noHistory: true }); return; }
+            swState.nickLate = true;
+            const n = document.getElementById('sw-nickname-input');
+            if (n && !n.value && swState.nickname) n.value = swState.nickname;
+            swGoto('nickname', { noHistory: true });
         }
         function swStartVerifyPolling() {
             swStopVerifyPolling();
@@ -8631,6 +8689,12 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const nickname = document.getElementById('sw-nickname-input').value.trim();
             if (!nickname) return;
             if (isPlaceholderProfileName(nickname)) return showErr('「' + nickname + '」は仮の名前なので使えません。あなたのニックネームを入力してください');
+            if (!swState.nickLate) {   // 登録の最初：まだアカウントがないので、覚えておいて、アカウントを作ったあとに保存する
+                swState.nickname = nickname; swState.nickSaved = false;
+                const wn0 = document.getElementById('sw-welcome-name'); if (wn0) wn0.textContent = nickname;
+                swGoto('email');
+                return;
+            }
             const btn = document.getElementById('sw-nickname-submit-btn'); if (btn) btn.dataset.loading = '1';
             swSetBtnLoading('sw-nickname-submit-btn', true, '保存中…', '次へ');
             try {
@@ -8884,13 +8948,27 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 username: window.currentAppUsername || prev.username || '', lastUsed: Date.now() });
             amSave(list);
         }
+        // アカウント画面・設定のアカウント欄にも、その人が設定したアイコン（プロフィール画像）を出す。なければ頭文字
+        function amSetAvatar(el, name, photo) {
+            if (!el) return;
+            if (photo) { el.style.backgroundImage = 'url("' + photo + '")'; el.style.backgroundSize = 'cover'; el.style.backgroundPosition = 'center'; el.textContent = ''; }
+            else { el.style.backgroundImage = ''; el.textContent = amInitial(name); }
+        }
+        function amRefreshAvatars() {
+            const u = window.currentAppUser; if (!u) return;
+            const name = window.currentAppProfileName || u.displayName || u.email || 'G';
+            const photo = window.currentAppProfilePhoto || null;
+            amSetAvatar(document.getElementById('account-entry-avatar'), name, photo);
+            amSetAvatar(document.getElementById('am-avatar'), name, photo);
+            const m = document.getElementById('account-modal'); if (m && !m.classList.contains('hidden')) amRender();
+        }
         function amAfterUpdate(user) {
             const nameEl = document.getElementById('account-entry-name'), subEl = document.getElementById('account-entry-sub'), avEl = document.getElementById('account-entry-avatar');
             const name = !user ? '未ログイン' : (window.currentAppProfileName || user.displayName || user.email || 'ログイン中');
             if (nameEl) nameEl.textContent = name;
             if (subEl) subEl.textContent = (user && pmPrimaryEmail(user)) ? pmPrimaryEmail(user) : 'アカウントの管理・切り替え';
-            if (avEl) avEl.textContent = amInitial(user ? name : 'G');
-            const av2 = document.getElementById('am-avatar'); if (av2) av2.textContent = amInitial(user ? name : 'G');
+            amSetAvatar(avEl, user ? name : 'G', user ? window.currentAppProfilePhoto : null);
+            amSetAvatar(document.getElementById('am-avatar'), user ? name : 'G', user ? window.currentAppProfilePhoto : null);
             if (!user) { closeAccountModal(); return; }
             amUpsert(user);
             if (document.getElementById('account-modal') && !document.getElementById('account-modal').classList.contains('hidden')) amRender();
@@ -8904,7 +8982,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 const isCur = !!(cur && cur.uid === a.uid);
                 const sub = (a.email || '') + (a.googleEmail && a.googleEmail !== a.email ? ' ・ Google：' + a.googleEmail : '');
                 const tag = isCur ? '<span class="am-tag">使用中</span>' : '';
-                const main = '<span class="am-avatar">' + amEsc(amInitial(a.name)) + '</span><span class="am-acc-main"><b>' + amEsc(a.name || a.email) + '</b><small>' + amEsc(sub) + '</small></span>' + tag;
+                const ph = isCur ? (window.currentAppProfilePhoto || '') : '';
+                const main = '<span class="am-avatar"' + (ph ? ' style="background-image:url(\'' + ph + '\');background-size:cover;background-position:center"' : '') + '>' + (ph ? '' : amEsc(amInitial(a.name))) + '</span><span class="am-acc-main"><b>' + amEsc(a.name || a.email) + '</b><small>' + amEsc(sub) + '</small></span>' + tag;
                 return isCur
                     ? '<div class="am-acc cur">' + main + '</div>'
                     : '<div class="am-acc"><button type="button" class="am-acc-main" style="display:flex;flex-direction:row;align-items:center;gap:.85rem;flex:1;min-width:0" onclick="amSwitch(\'' + amEsc(a.uid) + '\')">' + main + '</button><button type="button" class="am-x" aria-label="この端末から削除" onclick="amForget(\'' + amEsc(a.uid) + '\')"><i data-lucide="x"></i></button></div>';
@@ -16009,6 +16088,7 @@ slogFillTimer();
             const displayName = window.currentAppProfileName || (window.currentAppUser && window.currentAppUser.displayName) || '名無し';
             if (nameEl) nameEl.textContent = displayName;
             if (bioEl) bioEl.textContent = window.currentAppBio || '目標をひとことで書いてみよう';
+            try { if (typeof amRefreshAvatars === 'function') amRefreshAvatars(); } catch (e) {}
             if (avatarEl) {
                 if (window.currentAppProfilePhoto) {
                     avatarEl.style.backgroundImage = `url("${window.currentAppProfilePhoto}")`;
