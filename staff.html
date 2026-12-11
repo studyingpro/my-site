@@ -414,12 +414,25 @@ body.fs .fab{bottom:150px}
 .composer .line{display:flex;gap:8px;align-items:flex-end}
 .composer textarea{min-height:44px;max-height:120px;resize:none;flex:1;font-size:16px;line-height:1.5}
 .chatpage{display:grid;gap:12px}
-.threads{display:flex;gap:6px;overflow-x:auto}
-.threads button{font:inherit;text-align:left;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:8px 12px;min-width:170px}
+.threads{display:flex;flex-direction:column;gap:6px;overflow:auto;max-height:620px}
+.threads button{font:inherit;text-align:left;cursor:pointer;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:6px;padding:10px 12px;display:grid;gap:2px;flex:none}
 .threads button[aria-pressed=true]{border-color:var(--ink)}
-.threads small{display:block;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:220px}
-.chatpage .chatmain{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;height:min(620px,calc(100vh - 250px));min-height:360px}
-@media (min-width:900px){.chatpage{grid-template-columns:260px minmax(0,1fr);align-items:start}.threads{flex-direction:column;overflow:auto;max-height:620px}.threads small{max-width:230px}}
+.threads .th1,.threads .th2{display:flex;justify-content:space-between;align-items:center;gap:8px;min-width:0}
+.threads small{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.chatpage{display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
+.chatpage .chatmain{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:6px;overflow:hidden;height:min(640px,calc(100vh - 190px));height:min(640px,calc(100dvh - 190px));min-height:360px}
+@media (min-width:900px){.chatpage{grid-template-columns:280px minmax(0,1fr);align-items:start}.chatpage .back{display:none}}
+@media (max-width:899px){.chatpage.opened .threads,.chatpage .pickmsg{display:none}}
+.fab .badge{background:#e5253f}
+.cnt{display:inline-block;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:#e5253f;color:#fff;font-size:11px;font-weight:700;line-height:20px;text-align:center;flex:none;margin-left:6px;vertical-align:middle}
+.msg .meta .read{color:var(--blue);font-weight:700}
+.pic{display:block;border:0;background:none;padding:0;cursor:zoom-in;margin-top:4px}
+.pic img{display:block;max-width:100%;max-height:220px;border-radius:8px}
+.zoom{position:fixed;inset:0;z-index:80;border:0;background:rgba(0,0,0,.85);padding:16px;cursor:zoom-out;display:grid;place-items:center;width:100%;height:100%}
+.zoom img{max-width:calc(100vw - 32px);max-height:calc(100vh - 32px)}
+.thumb{display:flex;align-items:center;gap:10px}
+.thumb img{height:64px;max-width:140px;object-fit:cover;border-radius:6px;border:1px solid var(--line)}
+.composer .imgbtn{flex:none;min-height:44px}
 </style>
 </head>
 <body>
@@ -562,107 +575,173 @@ const ADMIN_TABS = [['review', '確認して反映'], ['data', '承認済みの�
 const tabs = () => preview ? STAFF_TABS : [].concat(me ? STAFF_TABS : [], me && isOfficial ? [['|', '']] : [], isOfficial ? ADMIN_TABS : []);
 const pendCount = () => entriesIn(null, null, 'pending').length;
 S.questions = [];
-const qOpen = () => (S.questions || []).filter(q => q.state === 'open').length;
-const qUnread = () => (S.questions || []).filter(q => q.uid === myUid() && q.state === 'answered' && !q.read).length;
+/* 返事は replies に1通ずつ入る（以前の形式は answer の1件） */
+const repliesOf = (q) => q.replies && q.replies.length ? q.replies : q.answer || q.answerImg ? [{ text: q.answer || '', img: q.answerImg || '', at: (q.answeredAt && q.answeredAt.seconds) || ((q.createdAt && q.createdAt.seconds) || 0) + 0.5 }] : [];
+const newFromStaff = (uid) => (S.questions || []).filter(q => (!uid || q.uid === uid) && q.state === 'open' && !q.seen).length;
+const newForStaff = () => (S.questions || []).filter(q => q.uid === myUid() && q.read === false).reduce((a, q) => a + repliesOf(q).filter(r => !r.read).length, 0);
 const qRef = (q) => q.book && SETS[q.book] ? SETS[q.book].label.replace('（例文）', '') + ' ' + q.n + '番' : '';
 let prevOn = false, justSaved = '', unsubQ = null, chatOpen = false, chatBox = null, chatKey = '', fab = null, qaUid = '', qaRefresh = null;
 const secs = (t) => (t && t.seconds) || 0;
 const msgTime = (s) => { if (!s) return ''; const t = new Date(s * 1000); return (t.getMonth() + 1) + '/' + t.getDate() + ' ' + pad(t.getHours()) + ':' + pad(t.getMinutes()); };
 /* 1件の記録＝スタッフの発言（text）＋開発者の返事（answer）。これを吹き出しの列に並べ直す */
 const msgsOf = (uid) => S.questions.filter(q => q.uid === uid).flatMap(q => {
-  const out = []; if (q.text) out.push({ q, dev: false, text: q.text, at: secs(q.createdAt) });
-  if (q.answer) out.push({ q, dev: true, text: q.answer, at: secs(q.answeredAt) || secs(q.createdAt) + 0.5 });
+  const out = []; if (q.text) out.push({ q, dev: false, text: q.img && q.text === IMG_TEXT ? '' : q.text, img: q.img, at: secs(q.createdAt) });
+  repliesOf(q).forEach((r, i) => out.push({ q, r, i, dev: true, text: r.text, img: r.img, at: r.at }));
   return out; }).sort((a, z) => a.at - z.at);
 const isDevView = () => isOfficial && !preview;
+const IMG_TEXT = '（画像）';
+const okImg = (u) => typeof u === 'string' && u.startsWith('data:image/jpeg;base64,');
+const cnt = (n, label) => h('span', { class: 'cnt', 'aria-label': (label || '新着') + n + '件', text: n > 99 ? '99+' : String(n) });
+/* 画像は縮めて、メッセージと一緒に保存する（1件の記録は約1MBまで） */
+function shrinkImage(file) {
+  return new Promise((ok, ng) => {
+    if (!file || !/^image\//.test(file.type)) return ng(new Error('画像ファイルを選んでください'));
+    const url = URL.createObjectURL(file), im = new Image();
+    im.onerror = () => { URL.revokeObjectURL(url); ng(new Error('この画像は読み込めませんでした')); };
+    im.onload = () => {
+      URL.revokeObjectURL(url);
+      for (const [max, ql] of [[1400, .82], [1100, .75], [900, .65], [700, .55], [500, .5]]) {
+        const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
+        const g = c.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height);
+        const out = c.toDataURL('image/jpeg', ql); if (out.length <= 220000) return ok(out);
+      }
+      ng(new Error('画像が大きすぎます'));
+    };
+    im.src = url;
+  });
+}
+function zoom(src) { const z = h('button', { class: 'zoom', type: 'button', 'aria-label': '画像を閉じる', onclick: () => z.remove(), onkeydown: (e) => { if (e.key === 'Escape') { e.stopPropagation(); z.remove(); } } }, h('img', { src, alt: '送られた画像' })); document.body.append(z); z.focus(); }
 
 function paintMsgs(box, uid, asDev) {
-  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 60 || box.dataset.uid !== uid; box.dataset.uid = uid;
-  const list = msgsOf(uid);
+  const near = box.scrollHeight - box.scrollTop - box.clientHeight < 80 || box.dataset.uid !== uid; box.dataset.uid = uid;
+  const list = msgsOf(uid), toEnd = () => { if (near) box.scrollTop = box.scrollHeight; };
   box.replaceChildren(...(list.length ? list.map(m => {
     const mine = m.dev === asDev, acts = [];
-    if (!preview && asDev && m.dev) acts.push(h('button', { class: 'lnk', type: 'button', onclick: () => editReply(m.q) }, '直す'));
+    const seen = m.dev ? !!(m.r.read || m.q.read === true) : !!(m.q.seen || m.q.state === 'answered');
+    if (!preview && asDev && m.dev && m.text) acts.push(h('button', { class: 'lnk', type: 'button', onclick: () => editReply(m.q, m.i) }, '直す'));
     if (!preview && !m.dev) acts.push(h('button', { class: 'lnk', type: 'button', onclick: () => delMsg(m.q) }, '消す'));
-    return h('div', { class: 'msg' + (mine ? ' me' : '') }, h('div', { class: 'bubble', text: m.text }),
-      h('div', { class: 'meta' }, h('span', { text: (mine ? '' : (m.dev ? '開発者　' : (m.q.name || 'スタッフ') + '　')) + msgTime(m.at) + (!m.dev && qRef(m.q) ? '　' + qRef(m.q) : '') }), ...acts));
+    return h('div', { class: 'msg' + (mine ? ' me' : '') },
+      h('div', { class: 'bubble' }, m.text ? h('div', { text: m.text }) : null,
+        okImg(m.img) ? h('button', { class: 'pic', type: 'button', 'aria-label': '画像を大きく表示', onclick: () => zoom(m.img) }, h('img', { src: m.img, alt: '送られた画像', onload: toEnd })) : null),
+      h('div', { class: 'meta' }, mine && seen ? h('span', { class: 'read', text: '既読' }) : null,
+        h('span', { text: (mine ? '' : (m.dev ? '開発者　' : (m.q.name || 'スタッフ') + '　')) + msgTime(m.at) + (!m.dev && qRef(m.q) ? '　' + qRef(m.q) : '') }), ...acts));
   }) : [empty(asDev ? 'まだメッセージはありません。' : '分からないことや困っていることを、気軽に送ってください。')]));
-  if (near) box.scrollTop = box.scrollHeight;
+  toEnd();
 }
-async function delMsg(q) { if (!confirm(q.answer ? 'このメッセージと、その返事を消します。' : 'このメッセージを消します。')) return; try { await F.deleteDoc(F.doc(db, 'staff_questions', q.id)); S.questions = S.questions.filter(x => x.id !== q.id); chatSync(); } catch (e) { toast(msgOf(e)); } }
-async function editReply(q) { const a = prompt('返事を直す', q.answer || ''); if (a === null || !a.trim()) return; try { await F.updateDoc(F.doc(db, 'staff_questions', q.id), { answer: a.trim(), read: false }); q.answer = a.trim(); q.read = false; chatSync(); } catch (e) { toast(msgOf(e)); } }
-async function sendQuestion(text, ref) {
-  const uid = myUid(), d = { uid, name: String((me && me.name) || '').slice(0, 40), text, state: 'open', createdAt: F.serverTimestamp(), ...(ref || {}) };
+async function delMsg(q) { if (!confirm(repliesOf(q).length ? 'このメッセージと、その返事を消します。' : 'このメッセージを消します。')) return; try { await F.deleteDoc(F.doc(db, 'staff_questions', q.id)); S.questions = S.questions.filter(x => x.id !== q.id); chatSync(); } catch (e) { toast(msgOf(e)); } }
+async function editReply(q, i) {
+  const list = repliesOf(q).map(r => ({ ...r })); const a = prompt('返事を直す', list[i].text); if (a === null || !a.trim()) return;
+  list[i].text = a.trim().slice(0, 500); list[i].read = false;
+  try { const d = { replies: list, answer: list[list.length - 1].text, read: false }; await F.updateDoc(F.doc(db, 'staff_questions', q.id), d); Object.assign(q, d); chatSync(); } catch (e) { toast(msgOf(e)); }
+}
+async function sendQuestion(text, img, ref) {
+  const uid = myUid(), d = { uid, name: String((me && me.name) || '').slice(0, 40), text: text || IMG_TEXT, state: 'open', createdAt: F.serverTimestamp(), ...(img ? { img } : {}), ...(ref || {}) };
   const r = await F.addDoc(F.collection(db, 'staff_questions'), d);
   if (!S.questions.some(q => q.id === r.id)) S.questions.push({ ...d, id: r.id, createdAt: { seconds: Math.floor(Date.now() / 1000) } });
 }
-async function sendReply(uid, text) {
+const sizeOf = (q) => (q.img || '').length + JSON.stringify(q.replies || []).length + (q.text || '').length;
+async function sendReply(uid, text, img) {
   const all = S.questions.filter(q => q.uid === uid).sort((a, z) => secs(a.createdAt) - secs(z.createdAt)), open = all.filter(q => q.state === 'open');
-  const target = open.length ? open[open.length - 1] : all[all.length - 1]; if (!target) throw new Error('no thread');
-  const answer = target.answer ? target.answer + '\n' + text : text, now = { seconds: Math.floor(Date.now() / 1000) };
-  await F.updateDoc(F.doc(db, 'staff_questions', target.id), { answer, state: 'answered', answeredAt: F.serverTimestamp(), read: false });
-  Object.assign(target, { answer, state: 'answered', answeredAt: now, read: false });
-  for (const q of open.filter(x => x !== target)) { try { await F.updateDoc(F.doc(db, 'staff_questions', q.id), { state: 'answered', answeredAt: F.serverTimestamp(), read: true }); Object.assign(q, { state: 'answered', read: true }); } catch (e) {} }
+  const newest = open.length ? open[open.length - 1] : all[all.length - 1], need = (img || '').length + text.length;
+  const target = [newest, ...all.slice().reverse()].find(q => q && sizeOf(q) + need < 800000);
+  if (!target) throw new Error('この相手には、これ以上画像を送れません。古いメッセージを消してください');
+  const old = repliesOf(target).map(r => ({ ...r, read: !!(r.read || target.read === true) }));
+  const d = { replies: [...old, { text, ...(img ? { img } : {}), at: Math.floor(Date.now() / 1000) }], answer: text || IMG_TEXT, state: 'answered', read: false, seen: true };
+  await F.updateDoc(F.doc(db, 'staff_questions', target.id), { ...d, answeredAt: F.serverTimestamp() });
+  Object.assign(target, d);
+  for (const q of open.filter(x => x !== target)) { try { const u = { state: 'answered', read: true, seen: true }; await F.updateDoc(F.doc(db, 'staff_questions', q.id), u); Object.assign(q, u); } catch (e) {} }
 }
 function composer(onSend, extra) {
+  let img = '', busy = false;
   const ta = h('textarea', { rows: '1', maxlength: '500', placeholder: 'メッセージを入力', 'aria-label': 'メッセージ' });
   const btn = h('button', { class: 'btn btn-primary btn-sm', type: 'button' }, '送信');
-  const send = async () => { if (noWrite() || btn.disabled) return; const text = ta.value.trim(); if (!text) return; btn.disabled = true; try { await onSend(text); ta.value = ''; chatSync(); } catch (e) { toast(msgOf(e)); } btn.disabled = false; ta.focus(); };
+  const thumb = h('div', { class: 'thumb', hidden: true });
+  const clear = () => { img = ''; thumb.hidden = true; thumb.replaceChildren(); };
+  const take = async (f) => { try { const u = await shrinkImage(f); img = u; thumb.replaceChildren(h('img', { src: u, alt: '送る画像' }), h('button', { class: 'lnk', type: 'button', onclick: clear }, '取り消す')); thumb.hidden = false; } catch (e) { toast(e.message); } };
+  const file = h('input', { type: 'file', accept: 'image/*', hidden: true, onchange: () => { if (file.files[0]) take(file.files[0]); file.value = ''; } });
+  const pickBtn = h('button', { class: 'btn btn-ghost btn-sm imgbtn', type: 'button', onclick: () => file.click() }, '画像');
+  ta.addEventListener('paste', (ev) => { const f = [...(ev.clipboardData ? ev.clipboardData.files : [])].find(x => x.type.startsWith('image/')); if (f) { ev.preventDefault(); take(f); } });
+  const send = async () => {
+    if (noWrite() || busy) return; const text = ta.value.trim(), pic = img; if (!text && !pic) return; busy = true; btn.disabled = true;
+    try { await onSend(text, pic); ta.value = ''; clear(); chatSync(); }
+    catch (e) { toast(pic && e && e.code === 'permission-denied' ? '画像を送れませんでした。Firestoreのルールで、画像の保存が許可されていません。' : e && !e.code && e.message ? e.message : msgOf(e)); }
+    busy = false; btn.disabled = false; ta.focus();
+  };
   btn.addEventListener('click', send);
   ta.addEventListener('keydown', (ev) => { if (ev.key === 'Enter' && !ev.shiftKey && !ev.isComposing && ev.keyCode !== 229 && matchMedia('(pointer:fine)').matches) { ev.preventDefault(); send(); } });
-  return h('div', { class: 'composer' }, extra || null, h('div', { class: 'line' }, ta, btn));
+  const el = h('div', { class: 'composer' }, extra || null, thumb, h('div', { class: 'line' }, pickBtn, ta, btn), file);
+  el.reset = () => { ta.value = ''; clear(); };
+  return el;
 }
 function buildChat() {
   const msgs = h('div', { class: 'msgs', 'aria-live': 'polite' });
   const withNo = h('input', { type: 'checkbox', checked: true }), refTxt = h('span'), refRow = h('label', { class: 'mini', style: 'display:flex;gap:8px;align-items:center' }, withNo, refTxt);
   const ref = () => tab === 'entry' && cur.book ? { book: cur.book, n: cur.n } : null;
-  const comp = preview ? h('div', { class: 'composer mini', text: 'プレビュー中は、送れません。' }) : composer(async (text) => { await sendQuestion(text, withNo.checked ? ref() : null); }, refRow);
+  const comp = preview ? h('div', { class: 'composer mini', text: 'プレビュー中は、送れません。' }) : composer(async (text, img) => { await sendQuestion(text, img, withNo.checked ? ref() : null); }, refRow);
   const el = h('section', { class: 'chatwin', role: 'dialog', 'aria-label': '開発者とのチャット' },
     h('div', { class: 'chathead' }, h('span', { text: '開発者とのチャット' }), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { chatOpen = false; chatSync(); } }, '閉じる')), msgs, comp);
   el.addEventListener('keydown', (ev) => { if (ev.key === 'Escape') { chatOpen = false; chatSync(); } });
   el.refresh = () => { const r = ref(); refRow.style.display = r ? 'flex' : 'none'; refTxt.textContent = r ? qRef(r) + ' について送る' : ''; paintMsgs(msgs, myUid(), false); };
   return el;
 }
-function markRead() { if (preview) return; S.questions.filter(q => q.uid === myUid() && q.state === 'answered' && !q.read).forEach(q => { q.read = true; F.updateDoc(F.doc(db, 'staff_questions', q.id), { read: true }).catch(() => { q.read = false; }); }); }
-function chatClose() { if (unsubQ) unsubQ(); unsubQ = null; chatOpen = false; if (chatBox) chatBox.remove(); chatBox = null; if (fab) fab.remove(); fab = null; qaRefresh = null; }
+/* 画面を開いて見ているときだけ、既読にする */
+function markRead() {
+  if (preview || document.hidden) return;
+  S.questions.filter(q => q.uid === myUid() && q.read === false && repliesOf(q).length).forEach(q => { q.read = true; F.updateDoc(F.doc(db, 'staff_questions', q.id), { read: true }).catch(() => { q.read = false; }); });
+}
+function markSeen(uid) {
+  if (!isDevView() || document.hidden) return;
+  S.questions.filter(q => q.uid === uid && q.state === 'open' && !q.seen).forEach(q => { q.seen = true; F.updateDoc(F.doc(db, 'staff_questions', q.id), { seen: true }).catch(() => {}); });
+}
+function chatClose() { if (unsubQ) unsubQ(); unsubQ = null; chatOpen = false; qaUid = ''; if (chatBox) chatBox.remove(); chatBox = null; if (fab) fab.remove(); fab = null; qaRefresh = null; }
 /* 右下のチャットマークと、開いている画面をまとめて更新する */
 function chatSync() {
   const dev = isDevView();
   if (!fab) {
     fab = h('button', { class: 'fab', type: 'button', onclick: () => { if (isDevView()) { tab = 'qa'; draw(); window.scrollTo(0, 0); } else { chatOpen = true; chatSync(); const t = chatBox.querySelector('textarea'); if (t) t.focus(); } } });
-    fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.800A8.4 8.4 0 1 1 21 11.500z"/><path d="M8.5 11.500h.01M12.5 11.500h.01M16.5 11.500h.01"/></svg><span class="badge" hidden></span>';
+    fab.innerHTML = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.8A8.4 8.4 0 1 1 21 11.5z"/><path d="M8.5 11.5h.01M12.5 11.5h.01M16.5 11.5h.01"/></svg><span class="badge" hidden></span>';
     document.body.append(fab);
   }
   const key = (dev ? 'dev' : myUid()) + (preview ? ':p' : '');
   if (key !== chatKey) { if (chatBox) chatBox.remove(); chatBox = null; chatOpen = false; chatKey = key; }
   if (chatOpen && !dev) { if (!chatBox) { chatBox = buildChat(); document.body.append(chatBox); } chatBox.refresh(); markRead(); }
   else if (chatBox) { chatBox.remove(); chatBox = null; }
-  const n = dev ? qOpen() : qUnread(), badge = fab.querySelector('.badge');
-  badge.hidden = !n; badge.textContent = String(n); fab.setAttribute('aria-label', (dev ? 'スタッフとのチャット' : '開発者とチャット') + (n ? '（新着' + n + '件）' : ''));
-  fab.hidden = chatOpen || (dev && tab === 'qa');
-  const qt = view.querySelector('.tabs [data-k=qa]'); if (qt) qt.textContent = 'チャット' + (qOpen() ? '（' + qOpen() + '）' : '');
   if (tab === 'qa' && qaRefresh) qaRefresh();
+  const n = dev ? newFromStaff() : newForStaff(), badge = fab.querySelector('.badge');
+  badge.hidden = !n; badge.textContent = n > 99 ? '99+' : String(n); fab.setAttribute('aria-label', (dev ? 'スタッフとのチャット' : '開発者とチャット') + (n ? '（新着' + n + '件）' : ''));
+  fab.hidden = chatOpen || (dev && tab === 'qa');
+  const qt = view.querySelector('.tabs [data-k=qa]'); if (qt) qt.replaceChildren('チャット', ...(newFromStaff() ? [cnt(newFromStaff())] : []));
 }
+let seenHook = false;
 function watchChat() {
+  if (!seenHook) { seenHook = true; document.addEventListener('visibilitychange', () => { if (!document.hidden && fab) chatSync(); }); }
   if (unsubQ) unsubQ();
   const ref = isOfficial ? F.query(F.collection(db, 'staff_questions'), F.limit(500)) : F.query(F.collection(db, 'staff_questions'), F.where('uid', '==', user.uid));
   unsubQ = F.onSnapshot(ref, (s) => { S.questions = s.docs.map(d => ({ id: d.id, ...d.data({ serverTimestamps: 'estimate' }) })); chatSync(); }, (e) => console.warn('chat watch failed', e));
 }
-/* 開発者：スタッフごとのチャット */
+/* 開発者：相手ごとに分けたチャット。左の一覧から選ぶ */
 function pQA(b) {
   const threads = h('div', { class: 'threads' }), msgs = h('div', { class: 'msgs' }), title = h('span');
-  const comp = composer(async (text) => { await sendReply(qaUid, text); });
-  const main = h('div', { class: 'chatmain' }, h('div', { class: 'chathead' }, title), msgs, comp), none = empty('スタッフからのメッセージは、まだありません。');
-  const wrap = h('div', { class: 'chatpage' }, threads, main);
+  const comp = composer(async (text, img) => { await sendReply(qaUid, text, img); });
+  const open = (id) => { if (id !== qaUid) comp.reset(); qaUid = id; chatSync(); };
+  const back = h('button', { class: 'btn btn-ghost btn-sm back', type: 'button', onclick: () => open('') }, '← 一覧');
+  const main = h('div', { class: 'chatmain' }, h('div', { class: 'chathead' }, title, back), msgs, comp), pickMsg = h('div', { class: 'empty pickmsg', text: '一覧から、相手を選んでください。' });
+  const none = empty('スタッフからのメッセージは、まだありません。');
+  const wrap = h('div', { class: 'chatpage' }, threads, main, pickMsg);
   qaRefresh = () => {
-    const ids = [...new Set(S.questions.map(q => q.uid))], last = (id) => { const m = msgsOf(id); return m[m.length - 1] || { text: '', at: 0 }; }, waiting = (id) => S.questions.filter(q => q.uid === id && q.state === 'open').length;
-    ids.sort((a, z) => (waiting(z) ? 1 : 0) - (waiting(a) ? 1 : 0) || last(z).at - last(a).at);
-    if (!ids.includes(qaUid)) qaUid = ids[0] || '';
-    none.hidden = !!ids.length; wrap.hidden = !ids.length; if (!ids.length) return;
+    const ids = [...new Set(S.questions.map(q => q.uid))], last = (id) => { const m = msgsOf(id); return m[m.length - 1] || { text: '', at: 0 }; };
+    ids.sort((a, z) => last(z).at - last(a).at);
+    if (!ids.includes(qaUid)) qaUid = '';
+    none.hidden = !!ids.length; wrap.hidden = !ids.length; wrap.classList.toggle('opened', !!qaUid);
     const nameOf = (id) => (S.staff.find(x => x.id === id) || S.questions.find(q => q.uid === id) || {}).name || 'スタッフ';
-    threads.replaceChildren(...ids.map(id => h('button', { type: 'button', 'aria-pressed': String(id === qaUid), onclick: () => { if (id !== qaUid) comp.querySelector('textarea').value = ''; qaUid = id; qaRefresh(); } },
-      h('b', { text: nameOf(id) }), waiting(id) ? h('span', { class: 'st st-pending', style: 'margin-left:8px', text: '未返信 ' + waiting(id) }) : null, h('small', { text: last(id).text }))));
-    title.textContent = nameOf(qaUid) + ' さん'; paintMsgs(msgs, qaUid, true);
+    main.hidden = !qaUid; pickMsg.hidden = !!qaUid;
+    if (qaUid) { title.textContent = nameOf(qaUid) + ' さん'; markSeen(qaUid); paintMsgs(msgs, qaUid, true); }
+    threads.replaceChildren(...ids.map(id => { const m = last(id), n = newFromStaff(id);
+      return h('button', { type: 'button', 'aria-pressed': String(id === qaUid), onclick: () => open(id) },
+        h('span', { class: 'th1' }, h('b', { text: nameOf(id) }), h('span', { class: 'mini', text: msgTime(m.at) })),
+        h('span', { class: 'th2' }, h('small', { text: (m.dev ? 'あなた：' : '') + (m.text || IMG_TEXT) }), n ? cnt(n) : null)); }));
   };
-  b.append(wrap, none); setTimeout(() => qaRefresh && qaRefresh(), 0);
+  b.append(wrap, none); setTimeout(() => qaRefresh && chatSync(), 0);
 }
 
 /* ---------- タイピング時間（キーを打っている間だけ集計） ---------- */
@@ -698,7 +777,7 @@ function startTracking() {
 
 /* ---------- 画面 ---------- */
 function draw() {
-  const bar_ = h('div', { class: 'tabs', role: 'tablist' }, tabs().map(([k, l]) => k === '|' ? h('span', { class: 'sepv' }) : h('button', { role: 'tab', 'data-k': k, 'aria-selected': String(tab === k), onclick: async () => { await flush(); tab = k; draw(); } }, l + (k === 'review' && pendCount() ? '（' + pendCount() + '）' : '') + (k === 'qa' && qOpen() ? '（' + qOpen() + '）' : ''))));
+  const bar_ = h('div', { class: 'tabs', role: 'tablist' }, tabs().map(([k, l]) => k === '|' ? h('span', { class: 'sepv' }) : h('button', { role: 'tab', 'data-k': k, 'aria-selected': String(tab === k), onclick: async () => { await flush(); tab = k; draw(); } }, l + (k === 'review' && pendCount() ? '（' + pendCount() + '）' : ''))));
   const body = h('div', { class: 'panel' });
   qaRefresh = null;
   ({ home: pHome, entry: pEntry, qa: pQA, pay: pPay, review: pReview, data: pData, people: pPeople, progress: pProgress, time: pTime, payroll: pPayroll })[tab](body);
@@ -1093,7 +1172,7 @@ function pEntry(b) {
           restored ? h('div', { class: 'notice notice-info', style: 'display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap' }, h('span', { text: '書きかけの内容を、元に戻しました。' }), h('button', { class: 'btn btn-ghost btn-sm', type: 'button', onclick: () => { try { localStorage.removeItem(dkey); } catch (e) {} draw(); } }, '破棄する')) : null,
           h('div', { class: 'entry stack' }, ...form),
           h('div', { class: 'sticky-sub' }, err, h('div', { class: 'subrow' }, btn, nextBtn), h('p', { class: 'mini hint', text: 'Enterで次の欄へ。最後の欄でEnter（またはCtrl／⌘+Enter）で保存、もう一度Enterで次の未入力へ進みます。書きかけは自動で残ります。' }))),
-        h('div', { class: 'notice notice-warn', text: '市販の本の例文は、そのまま写さないでください。自分で作った文を入力してください。入力は「承認待ち」になり、開発者がOKを押すと、アプリに反映されます。' })),
+        h('div', { class: 'notice notice-warn', text: '入力は「承認待ち」になり、開発者がOKを押すと、アプリに反映されます。' })),
       h('div', { class: 'stack prevcol' }, h('div', { class: 'prevcard phone' }, h('div', { class: 'screen' }, h('div', { class: 'notch' }), h('div', { class: 'appbar', text: '学習ProMaster' }), h('div', { class: 'scr-body' }, previewBox))))));
   const saved = justSaved === eid(cur.book, cur.n); justSaved = '';
   setTimeout(() => {
