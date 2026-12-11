@@ -1152,7 +1152,9 @@ function pEntry(b) {
       else { const base = { uid, book: cur.book, n: cur.n, ...d }; Object.keys(base).forEach(k => { if (base[k] === '' || base[k] == null || (Array.isArray(base[k]) && !base[k].length)) delete base[k]; }); base.state = 'pending'; base.createdAt = F.serverTimestamp(); await F.setDoc(F.doc(db, 'staff_entries', id), base); S.entries[id] = { id, ...base, _t: today() }; }
       clearTimeout(saveT); try { localStorage.removeItem(dkey); } catch (e) {} await flush(); toast('保存しました（承認待ち）');
       justSaved = eid(cur.book, cur.n); draw();
-    } catch (e) { saving = false; syncBtn(); fail(msgOf(e)); }
+    } catch (e) { saving = false; syncBtn(); console.error('save failed', e);
+      const code = (e && (e.code || e.message)) || '不明';
+      fail(code === 'permission-denied' ? '保存できませんでした。Firestoreのルールで拒否されています（' + SETS[cur.book].label.replace('（例文）', '') + '・permission-denied）' : msgOf(e) + '（原因：' + String(code).slice(0, 160) + '）'); }
   };
   doSubmit = () => { if (!nextBtn.hidden) nextBtn.click(); else if (!locked && !saving) submit(); }; btn.addEventListener('click', submit);
   baseSnap = snap(); watch();
