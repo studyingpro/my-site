@@ -7970,13 +7970,20 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     try { window._pmIsMember = await window.AppFirebase.getMembership(); } catch (e) {}
                 }
                 u = window.currentAppUser; if (!u) return;
+                /* 一度「すべて入力済み」と確認できたアカウントは、あとのログインで登録画面を出さない */
+                const okKey = 'pm_reg_ok_' + u.uid; let regOk = false;
+                try { regOk = localStorage.getItem(okKey) === '1'; } catch (e) {}
                 const step = await swMissingStep(u);
-                if (!step) return;
+                if (!step) { try { localStorage.setItem(okKey, '1'); } catch (e) {} return; }
+                if (regOk && (step === 'nickname' || step === 'class')) return;
                 if (swWizardActive() && swCurrentStep && swCurrentStep !== 'method' && swCurrentStep !== 'login') return;
                 swResumeAt(step, u);
             })().finally(() => { _swEnfP = null; });
             return _swEnfP;
         }
+        /* ニックネーム・クラスが未設定のときは、設定するまで画面を閉じられない */
+        let swForced = false;
+        function swSetForced(on) { swForced = !!on; const m = document.getElementById('signup-wizard-modal'); if (m) m.classList.toggle('sw-forced', swForced); }
         function swResumeAt(step, u) {
             openSignupWizard(step);
             swState.email = u.email || ''; swState.emailVerified = !!u.emailVerified;
@@ -7995,6 +8002,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 if (n && !n.value && !isPlaceholderProfileName(cand)) n.value = cand;
             }
             swGoto(step, { noHistory: true });
+            swSetForced(step === 'nickname' || step === 'class');
         }
         function swWizardActive() { const w = document.getElementById('signup-wizard-modal'); return !!(w && !w.classList.contains('hidden')); }
         const PLACEHOLDER_PROFILE_NAMES = ['名無しさん', '名無し', 'ゲスト'];
@@ -8057,6 +8065,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             const modalEl = document.getElementById('signup-wizard-modal');
             if (modalEl) modalEl.scrollTop = 0;
             swRenderChrome(step);
+            if (swForced && step !== 'nickname' && step !== 'class') swSetForced(false);
             if (step === 'verify') swStartVerifyPolling(); else swStopVerifyPolling();
             if (step === 'welcome') swStartWelcomeEffect(); else swStopWelcomeEffect();
             if (typeof lucide !== 'undefined') lucide.createIcons();
@@ -8088,6 +8097,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             return !!swPrevStep(step);
         }
         async function swBack() {
+            if (swForced) return;
             const step = swCurrentStep;
             if (step === 'verify') {
                 if (!confirm('メールアドレスを入力し直しますか？\n（いまのアカウントからログアウトします。確認が済んでいないアカウントは、同じメールアドレスでログインすると続きから再開できます）')) return;
@@ -8133,6 +8143,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             swShowStep(typeof startStep === 'string' ? startStep : 'method');
         }
         function closeSignupWizard() {
+            if (swForced && window.currentAppUser) { showToast('ニックネームとクラスの設定が必要です。設定してから、使い始められます'); return; }
+            swSetForced(false);
             swStopVerifyPolling(); swStopWelcomeEffect();
             if (window._pmReloadAfterWizard) { window._pmReloadAfterWizard = false; pmReloadWithSkeleton(); return; }
             const modal = document.getElementById('signup-wizard-modal');
@@ -8529,6 +8541,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             swStopVerifyPolling(); swStopWelcomeEffect();
             pmLoginSurveyMark();
             if (window._pmReloadAfterWizard) { window._pmReloadAfterWizard = false; pmReloadWithSkeleton(); return; }
+            swSetForced(false);
             const modal = document.getElementById('signup-wizard-modal');
             if (modal) modal.classList.add('hidden');
             showToast('アカウントの登録が完了しました');
@@ -18106,6 +18119,7 @@ const KOBUN_TANGO = [];
             let key = null;
             if (screen === 'grades') key = 'grades';
             else if (screen === 'calendar') key = 'calendar';
+            else if (screen === 'seasonal') key = 'seasonal';
             else if (BOTTOM_TAB_STUDY_SCREENS.has(screen)) key = 'study';
             setBottomTabActive(key);
         }
@@ -26096,6 +26110,7 @@ async function devUsageLoadTrend(selected) {
     </script>
 
         <style>
+        #signup-wizard-modal.sw-forced #nw-close,#signup-wizard-modal.sw-forced #nw-back{visibility:hidden;pointer-events:none}
         .pm-tab-dot{position:absolute;top:-2px;right:-6px;width:9px;height:9px;border-radius:9999px;background:#f43f5e;border:1.5px solid #fff}
         .dark .pm-tab-dot{border-color:#0c1220}
         .pm-tab-dot.hidden{display:none}
