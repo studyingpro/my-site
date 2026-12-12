@@ -10732,8 +10732,8 @@ const dk = isDocked(d);
 
         let summerSetup = null, summerSetupSnap = '', _ssUid = 0, summerSetupReturn = 'chooser';
         const SS_DEFAULT_SUBJECTS = ['国語', '数学', '英語', '理科', '社会', 'その他'];
-        function _ssSnap(st) { return JSON.stringify([st.name, st.classIds, st.subjects, st.rows.map(r => [r.subject, r.title, r.content, r.dueDate, r.unverified])]); }
-        function _ssBlankRow(subject) { return { uid: ++_ssUid, orig: null, subject, title: '', content: '', dueDate: '', unverified: false }; }
+        function _ssSnap(st) { return JSON.stringify([st.name, st.subjects, st.rows.map(r => [r.subject, r.title, r.content, r.dueDate, r.unverified, r.classIds])]); }
+        function _ssBlankRow(subject) { return { uid: ++_ssUid, orig: null, subject, title: '', content: '', dueDate: '', unverified: false, classIds: [] }; }
         function _ssSortSubjects(st) { st.subjects.sort((a, b) => st.pool.indexOf(a) - st.pool.indexOf(b)); }
         function _ssRowFilled(r) { return !!((r.title || '').trim() || (r.content || '').trim()); }
         function openSummerSetup(opts) {
@@ -10743,14 +10743,12 @@ const dk = isDocked(d);
             if (!cmsSession) { showToast('先にGitHubへ接続してください'); openDevDashboard('github'); return; }
             cmsConfigData.summerTasks = cmsConfigData.summerTasks || [];
             const tasks = cmsConfigData.summerTasks;
-            const st = { name: cmsConfigData.summerTaskTitle || '', classIds: [], classTouched: false, pool: SS_DEFAULT_SUBJECTS.slice(), subjects: [], rows: [], extra: '', bulk: '' };
-            const sig = tasks.map(t => JSON.stringify((t.classIds || []).slice().sort()));
-            if (tasks.length && sig.every(x => x === sig[0])) st.classIds = (tasks[0].classIds || []).slice();
+            const st = { name: cmsConfigData.summerTaskTitle || '', pool: SS_DEFAULT_SUBJECTS.slice(), subjects: [], rows: [], extra: '', bulk: '' };
             tasks.forEach(t => {
                 const subject = String(t.subject || '').trim() || 'その他';
                 if (!st.pool.includes(subject)) st.pool.push(subject);
                 if (!st.subjects.includes(subject)) st.subjects.push(subject);
-                st.rows.push({ uid: ++_ssUid, orig: t, subject, title: t.title || '', content: t.content || '', dueDate: /^\d{4}-\d{2}-\d{2}$/.test(t.dueDate || '') ? t.dueDate : '', unverified: !!t.unverified });
+                st.rows.push({ uid: ++_ssUid, orig: t, subject, title: t.title || '', content: t.content || '', dueDate: /^\d{4}-\d{2}-\d{2}$/.test(t.dueDate || '') ? t.dueDate : '', unverified: !!t.unverified, classIds: Array.isArray(t.classIds) ? t.classIds.slice() : [] });
             });
             _ssSortSubjects(st);
             if (o.subject) {
@@ -10776,11 +10774,12 @@ const dk = isDocked(d);
         function summerSetExtra(v) { if (summerSetup) summerSetup.extra = v; }
         function summerSetBulk(v) { if (summerSetup) summerSetup.bulk = v; }
         function summerSetRow(uid, key, val) { const r = summerSetup && summerSetup.rows.find(x => x.uid === uid); if (r) r[key] = val; }
-        function summerSetToggleClass(id) {
-            const st = summerSetup; if (!st) return;
-            const i = st.classIds.indexOf(id);
-            if (i >= 0) st.classIds.splice(i, 1); else st.classIds.push(id);
-            st.classTouched = true; renderSummerSetup();
+        /* 課題1件ごとの対象クラス。key が '*' なら「全クラス」（選択をすべて外す） */
+        function summerSetRowClass(uid, key) {
+            const r = summerSetup && summerSetup.rows.find(x => x.uid === uid); if (!r) return;
+            if (key === '*') r.classIds = [];
+            else { const k = r.classIds.indexOf(key); if (k >= 0) r.classIds.splice(k, 1); else r.classIds.push(key); }
+            renderSummerSetup();
         }
         function summerSetToggleSubject(j) {
             const st = summerSetup; if (!st) return;
@@ -10832,9 +10831,9 @@ const dk = isDocked(d);
             const HINT = 'text-[10px] font-semibold text-slate-400 dark:text-slate-500';
             const chip = (on, label, fn) => `<button type="button" onclick="${fn}" aria-pressed="${on}" class="px-3 py-1.5 rounded-full text-xs font-black border ${on ? 'bg-amber-600 border-amber-600 text-white' : 'bg-white dark:bg-slate-900 border-slate-300 dark:border-slate-600 text-slate-600 dark:text-slate-300'}">${label}</button>`;
             const classes = cmsConfigData.classes || [];
-            const classChips = classes.length
-                ? classes.map(c => chip(st.classIds.includes(c.id), escapeHtml(c.name || c.id), `summerSetToggleClass(${schedIdArg(c.id)})`)).join('')
-                : `<p class="${HINT}">クラスが未登録のため、全員向けになります</p>`;
+            const rowChips = (r) => classes.length
+                ? chip(!r.classIds.length, '全クラス', `summerSetRowClass(${r.uid}, '*')`) + classes.map(c => chip(r.classIds.includes(c.id), escapeHtml(c.name || c.id), `summerSetRowClass(${r.uid}, ${schedIdArg(c.id)})`)).join('')
+                : '';
             const subjectChips = st.pool.map((s, j) => { const on = st.subjects.includes(s); return `<button type="button" onclick="summerSetToggleSubject(${j})" aria-pressed="${on}" style="--sc:${pmSubjectColor(s)}" class="pm-subj-chip px-3 py-1.5 rounded-full text-xs font-black border flex items-center gap-1.5 ${on ? '' : 'bg-white dark:bg-slate-900 text-slate-600 dark:text-slate-300'}"><span class="pm-subj-dot"></span>${escapeHtml(s)}</button>`; }).join('');
             const total = st.rows.filter(_ssRowFilled).length;
             const sections = st.subjects.map((s, i) => {
@@ -10849,6 +10848,7 @@ const dk = isDocked(d);
                         <span class="shrink-0 ${LBL}">期限</span>
                         <input type="date" value="${escapeHtml(r.dueDate)}" onchange="summerSetRow(${r.uid}, 'dueDate', this.value)" class="${INP}">
                     </div>
+                    ${classes.length ? `<div><p class="${LBL} mb-1">対象クラス（この課題を出すクラス）</p><div class="flex flex-wrap gap-1.5">${rowChips(r)}</div></div>` : ''}
                     <label class="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 dark:text-slate-400"><input type="checkbox" ${r.unverified ? 'checked' : ''} onchange="summerSetRow(${r.uid}, 'unverified', this.checked)">情報が不確か（生徒に注意マークを出す）</label>
                 </div>`).join('');
                 return `<div style="--sc:${pmSubjectColor(s)}" class="${CARD} pm-subj-card">
@@ -10861,9 +10861,7 @@ const dk = isDocked(d);
                 <div class="${CARD}">
                     <p class="${LBL}">① 長期課題の名前</p>
                     <input type="text" id="summer-setup-name" value="${escapeHtml(st.name)}" oninput="summerSetName(this.value)" placeholder="例：冬休みの課題" maxlength="30" class="${INP}">
-                    <p class="${HINT}">生徒の「期間限定」の見出しと、カレンダーでの分類名になります。</p>
-                    <p class="${LBL} pt-1">対象クラス（選ばなければ全クラス）</p>
-                    <div class="flex flex-wrap gap-1.5">${classChips}</div>
+                    <p class="${HINT}">生徒の「期間限定」の見出しと、カレンダーでの分類名になります。対象クラスは、③ の課題ごとに選べます。</p>
                 </div>
                 <div class="${CARD}">
                     <p class="${LBL}">② 課題のある教科</p>
@@ -10874,7 +10872,7 @@ const dk = isDocked(d);
                     </div>
                 </div>
                 <div class="space-y-3">
-                    <div class="flex items-baseline justify-between px-1"><p class="${LBL}">③ 教科ごとの課題（課題名・範囲・期限）</p><span class="${HINT}">全${total}件</span></div>
+                    <div class="flex items-baseline justify-between px-1"><p class="${LBL}">③ 教科ごとの課題（課題名・範囲・期限・対象クラス）</p><span class="${HINT}">全${total}件</span></div>
                     ${st.subjects.length ? `<div class="${CARD}">
                         <p class="${LBL}">期限をまとめて入れる</p>
                         <div class="flex gap-2"><input type="date" value="${escapeHtml(st.bulk)}" onchange="summerSetBulk(this.value)" class="${INP}"><button type="button" onclick="summerSetFillDue()" class="shrink-0 px-3 py-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-[11px] font-black text-slate-700 dark:text-slate-200">未入力に入れる</button></div>
@@ -10897,7 +10895,7 @@ const dk = isDocked(d);
             const nextId = () => { let id; do { id = Date.now() + (seq++); } while (used.has(String(id))); used.add(String(id)); return id; };
             const out = items.map(r => {
                 const o = r.orig || null;
-                const classIds = (o && !st.classTouched && Array.isArray(o.classIds)) ? o.classIds.slice() : st.classIds.slice();
+                const classIds = (r.classIds || []).filter(id => (cmsConfigData.classes || []).some(c => c.id === id) || (o && Array.isArray(o.classIds) && o.classIds.includes(id)));
                 const entry = Object.assign({}, o || {}, {
                     id: (o && o.id != null) ? o.id : nextId(),
                     subject: r.subject, title: String(r.title || '').trim(), content: String(r.content || '').trim(), dueDate: r.dueDate || '', classIds,
