@@ -17496,6 +17496,7 @@ const KOBUN_TANGO = [];
             const allBtns = btn.parentElement.querySelectorAll('button');
             allBtns.forEach(b => b.disabled = true);
             const isCorrect = selected === finalAnswer;
+            const NONE = 'この中にはない', real = finalAnswer === NONE ? '　本当の答えは「' + correct + '」' : '';
             const fbEl = document.getElementById('t19q-feedback2');
             const fbTextEl = document.getElementById('t19q-feedback-text2');
             if (isCorrect) {
@@ -17504,7 +17505,7 @@ const KOBUN_TANGO = [];
                 if (t19_weakSet[wordN] > 0) t19_weakSet[wordN] = Math.max(0, t19_weakSet[wordN] - 1);
                 btn.classList.add('bg-green-100','border-green-400','dark:bg-green-900/40','dark:border-green-600');
                 if (fbEl) fbEl.className = 'py-2 px-3 rounded-xl text-sm font-black bg-emerald-100 dark:bg-emerald-900/40 text-emerald-600 dark:text-emerald-400';
-                if (fbTextEl) fbTextEl.textContent = '◯ 正解';
+                if (fbTextEl) fbTextEl.textContent = '◯ 正解' + real;
             } else {
                 t19_weakSet[wordN] = (t19_weakSet[wordN] || 0) + 1;
                 btn.classList.add('bg-blue-100','border-blue-400','dark:bg-rose-900/40','dark:border-rose-600');
@@ -17514,13 +17515,13 @@ const KOBUN_TANGO = [];
                     }
                 });
                 if (fbEl) fbEl.className = 'py-2 px-3 rounded-xl text-sm font-black bg-rose-100 dark:bg-rose-900/40 text-rose-600 dark:text-rose-400';
-                if (fbTextEl) fbTextEl.textContent = '✕ 不正解…正解は「' + finalAnswer + '」';
+                if (fbTextEl) fbTextEl.textContent = '✕ 不正解…正解は「' + finalAnswer + '」' + real;
             }
             const scoreEl = document.getElementById('t19q-score2');
             if (scoreEl) scoreEl.textContent = '正解: ' + t19_quizScore;
             if (fbEl) fbEl.classList.remove('hidden');
             t19SaveData();
-            const delay = isCorrect ? 900 : 2600;
+            const delay = real ? 3200 : (isCorrect ? 900 : 2600);
             const timerBar = document.getElementById('t19q-feedback-timerbar2');
             if (timerBar) {
                 timerBar.style.transition = 'none';
