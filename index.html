@@ -8724,7 +8724,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 
         /*PM-SURVEY BEGIN*/
         const PM_SURVEY = { rate: 0.12, cooldownDays: 7, delayMs: 60000, maxSkips: 3 };
-        const PM_SURVEY_FEATURES = [['english', '英語'], ['japanese', '国語・古文'], ['math', '数学・公式集'], ['science', '理科'], ['social', '社会'], ['ronri', '論理・表現'], ['target', 'ターゲットモード'], ['grades', '成績管理'], ['calendar', 'カレンダー・予定'], ['timer', '学習タイマー'], ['mypage', 'マイページ（学習記録）'], ['ranking', 'ランキング'], ['seasonal', '期間限定'], ['scan', '写真のAI解析'], ['other', 'その他']];
+        const PM_SURVEY_FEATURES = [['kokugo_gen', '国語（原文・現代語訳）'], ['kokugo_words', '国語（単語帳）'], ['math_formula', '数学（公式集）'], ['eng_comm', '英語（英コミュ）'], ['eng_ronri', '英語（論表）'], ['eng_words', '英語（単語帳）'], ['sci_formula', '理科（公式集）'], ['soc_quiz', '社会（問題集）']];
         let pmSurveyStars = 0, pmSurveyFav = '', pmSurveyPreview = false, pmSurveyRolled = false;
         function pmSurveyWave() { const d = new Date(Date.now() + 9 * 3600000); return d.getUTCFullYear() + 'q' + (Math.floor(d.getUTCMonth() / 3) + 1); }
         function pmSurveyLs(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
@@ -22158,8 +22158,8 @@ async function devAutoEnter() {
             { key: 'ouen',        icon: 'heart-handshake',  label: '応援プロジェクト',    group: 'ユーザー・制限',   desc: '資金協力の申し込みの確認、協力者コードの発行、協力者ページの投稿は、専用の管理画面で行います。', short: '申し込み・協力者ページ' }
             ];
         const DEV_MERGES = [
-            { primary: 'usage',    tabs: [['usage', '利用状況'], ['accesslog', 'アクセスログ'], ['survey', 'アンケート']] },
-            { primary: 'feedback', tabs: [['feedback', 'フィードバック'], ['reports', '報告・訂正']] },
+            { primary: 'usage',    tabs: [['usage', '利用状況'], ['accesslog', 'アクセスログ']] },
+            { primary: 'feedback', tabs: [['feedback', 'フィードバック'], ['reports', '報告・訂正'], ['survey', 'アンケート']] },
             { primary: 'health',   tabs: [['health', '運営点検'], ['secmon', 'セキュリティ監視']] },
             { primary: 'protect',  tabs: [['protect', '公開の制限'], ['limit', '利用制限'], ['mode', 'モード管理']] }
         ];
