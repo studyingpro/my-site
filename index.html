@@ -568,6 +568,42 @@ html.dark .pm-sp-text{color:#ece6db;}
         .dev-panel .text-\[11px\] { font-size: 13px; }
         #dev-section-content-nav button { padding: .9rem !important; }
         #dev-section-content-nav svg { width: 1.35rem; height: 1.35rem; }
+
+        .pms-star { font-size: 2.4rem; line-height: 1; color: #cbd5e1; padding: .1rem .15rem; transition: transform .12s, color .12s; }
+        .pms-star.on { color: #f59e0b; } .pms-star:active { transform: scale(.88); }
+        .pms-chip { padding: .45rem .75rem; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1.5px solid #e2e8f0; color: #475569; background: #fff; min-height: 36px; }
+        html.dark .pms-chip { background: #111a2e; border-color: #27324a; color: #cbd5e1; }
+        .pms-chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .dev-stars i { font-style: normal; color: #475569; opacity: .35; font-size: 13px; } .dev-stars i.on { color: #f59e0b; opacity: 1; } .dev-stars i.half { color: #f59e0b; opacity: .6; } .dev-stars.sm i { font-size: 12px; }
+        .dev-wish { padding: .8rem .9rem; margin-bottom: .55rem; border: 1px solid var(--rule, #e2e8f0); border-radius: 10px; }
+        .dev-wish-top { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
+        .dev-wish p { margin-top: .45rem; font-size: 13px; line-height: 1.7; font-weight: 600; color: var(--ink, #1e293b); white-space: pre-wrap; overflow-wrap: anywhere; }
+        .dev-wish-del { width: 1.7rem; height: 1.7rem; border-radius: 999px; color: var(--sub, #94a3b8); font-size: 1.1rem; line-height: 1; } .dev-wish-del:hover { color: #e11d48; }
+        .dev-two { display: grid; grid-template-columns: 1fr; gap: 1.4rem; }
+        @media (min-width: 900px) { .dev-two { grid-template-columns: 1fr 1fr; } }
+        .dev-insights ul { margin-top: .9rem; display: flex; flex-direction: column; gap: .35rem; padding: .8rem 1rem .8rem 1.9rem; list-style: disc; border-radius: 10px; background: var(--acc-bg, #eff6ff); font-size: 12.5px; line-height: 1.7; color: var(--ink, #1e293b); font-weight: 600; }
+        .dev-delta { font-style: normal; font-size: 11px; font-weight: 800; color: #64748b; }
+        .dev-delta small { font-weight: 600; opacity: .8; }
+        .dev-delta.up { color: var(--ok, #059669); } .dev-delta.down { color: var(--bad, #e11d48); }
+        .dev-ut-bar { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-bottom: .8rem; }
+        .dev-chip { padding: .4rem .8rem; border-radius: 999px; font-size: 12px; font-weight: 700; border: 1px solid var(--rule, #cbd5e1); color: var(--sub, #64748b); }
+        .dev-chip.is-on { background: var(--acc, #0ea5e9); border-color: var(--acc, #0ea5e9); color: #fff; }
+        .dev-rank { display: inline-block; min-width: 1.4rem; margin-right: .35rem; font-style: normal; font-size: 10.5px; font-weight: 800; color: var(--sub, #94a3b8); text-align: right; }
+        .dev-donut { display: flex; flex-wrap: wrap; align-items: center; gap: 1.2rem; margin: .2rem 0 1rem; }
+        .dev-donut svg { width: 9.5rem; height: 9.5rem; flex: none; }
+        .dev-donut-n { font-size: 6.5px; font-weight: 800; fill: var(--ink, #0f172a); } .dev-donut-l { font-size: 3.2px; fill: var(--sub, #64748b); }
+        .dev-donut ul { flex: 1 1 11rem; display: grid; gap: .3rem; font-size: 12.5px; }
+        .dev-donut li { display: grid; grid-template-columns: .7rem 1fr auto; gap: .5rem; align-items: center; color: var(--ink, #334155); font-weight: 600; }
+        .dev-donut li i { width: .7rem; height: .7rem; border-radius: 3px; display: block; }
+        .dev-donut li b { font-weight: 800; }
+        .dev-log-note { margin-left: .6rem; font-size: 11.5px; font-weight: 600; color: var(--sub, #64748b); }
+        .dev-log-grid { display: grid; grid-template-columns: 1fr; gap: 1.2rem 1.6rem; margin-top: 1.1rem; }
+        @media (min-width: 900px) { .dev-log-grid { grid-template-columns: 1fr 1fr; } }
+        .dev-log-part h4 { font-size: 12.5px; font-weight: 800; margin-bottom: .4rem; color: var(--ink, #1e293b); }
+        .dev-log-row { border-radius: 10px; padding: .8rem .7rem; } .dev-log-row:hover { background: var(--paper, #f8fafc); }
+        .dev-log-time { font-size: .9rem; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+        .dev-log-badge.t-screen { background: #dbeafe; color: #1d4ed8; } .dev-log-badge.t-feature { background: #dcfce7; color: #15803d; } .dev-log-badge.t-session { background: #fef3c7; color: #b45309; }
+        html.dark .dev-log-badge.t-screen { background: #1e3a8a; color: #bfdbfe; } html.dark .dev-log-badge.t-feature { background: #14532d; color: #bbf7d0; } html.dark .dev-log-badge.t-session { background: #78350f; color: #fde68a; }
         .dev-usage-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; margin-bottom: .75rem; }
         .dev-usage-toolbar .dev-btn { margin-top: 0; }
         .dev-date-input { padding: .55rem .75rem; border-radius: .75rem; border: 1px solid #cbd5e1; background: #fff; color: #0f172a; font-size: .8125rem; font-weight: 800; }
@@ -2968,6 +3004,35 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         </div>
     </div>
 
+    <div id="pm-survey-modal" class="fixed inset-0 z-[10020] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-5 hidden" role="dialog" aria-modal="true" aria-label="アプリについてのアンケート">
+        <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-700 max-h-[90vh] overflow-y-auto">
+            <div id="pms-form">
+                <div class="flex items-center justify-between mb-1">
+                    <h2 class="text-sm font-black text-slate-800 dark:text-white">アプリについて教えてください</h2>
+                    <button type="button" onclick="pmSurveyClose(true)" aria-label="閉じる" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4 text-slate-400"></i></button>
+                </div>
+                <p id="pms-preview" class="hidden text-[10px] font-black text-amber-600 mb-1">テスト表示です（送信しても保存されません）</p>
+                <p class="text-[11px] font-semibold text-slate-400 mb-4">ときどき、無作為に選んだ方にお聞きしています。30秒ほどで終わります。</p>
+                <p class="text-xs font-black text-slate-700 dark:text-slate-200 mb-1">1. このアプリの評価</p>
+                <div id="pms-stars" class="flex justify-center gap-1"></div>
+                <p id="pms-star-text" class="text-center text-[11px] font-bold text-slate-400 mb-4">タップして選んでください</p>
+                <p class="text-xs font-black text-slate-700 dark:text-slate-200 mb-2">2. お気に入りの機能 <span class="text-[10px] font-bold text-slate-400">（ひとつ）</span></p>
+                <div id="pms-feats" class="flex flex-wrap gap-1.5 mb-4"></div>
+                <p class="text-xs font-black text-slate-700 dark:text-slate-200 mb-2">3. ほしい機能 <span class="text-[10px] font-bold text-slate-400">（任意）</span></p>
+                <textarea id="pms-wish" maxlength="300" rows="3" oninput="document.getElementById('pms-count').textContent = this.value.length + '/300'" placeholder="例：英単語のテスト結果をグラフで見たい" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-base font-semibold text-slate-800 dark:text-white focus:outline-none focus:border-blue-400 resize-none"></textarea>
+                <p id="pms-count" class="text-[10px] font-bold text-slate-400 text-right mt-1">0/300</p>
+                <p id="pms-error" class="hidden text-[11px] font-bold text-rose-500 mt-1"></p>
+                <button id="pms-send" type="button" onclick="pmSurveySend()" class="mt-2 w-full py-3 rounded-xl bg-blue-600 text-white text-xs font-black hover:opacity-90 transition-opacity">送信する</button>
+                <button type="button" onclick="pmSurveyClose(true)" class="mt-1 w-full py-2.5 rounded-xl text-xs font-black text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">あとで</button>
+                <p class="text-[10px] font-semibold text-slate-400 mt-2 leading-relaxed">名前やメールアドレスなどの個人情報は書かないでください。</p>
+            </div>
+            <div id="pms-done" class="hidden text-center py-6">
+                <p class="text-sm font-black text-slate-800 dark:text-white">ありがとうございました</p>
+                <p class="text-xs font-semibold text-slate-500 dark:text-slate-400 mt-1">いただいた内容は、これからの改善に使います。</p>
+            </div>
+        </div>
+    </div>
+
     <div id="class-picker-modal" class="fixed inset-0 z-[10008] bg-slate-900/70 backdrop-blur-sm flex items-center justify-center p-5 hidden">
         <div class="bg-white dark:bg-slate-900 rounded-3xl p-6 w-full max-w-sm border border-slate-200 dark:border-slate-700 max-h-[80vh] flex flex-col">
             <div class="flex items-center justify-between mb-4">
@@ -4777,7 +4842,11 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     <button type="button" onclick="devLogLoad()" class="dev-btn" aria-label="更新" title="最新の状態に更新"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
                 </div>
                 <div class="dev-usage-toolbar">
-                    <select id="dev-log-type" onchange="devLogLoad()" class="dev-date-input" aria-label="記録の種類">
+                    <div class="dev-seg" id="dev-log-seg" style="margin:0"><button type="button" data-t="" onclick="devLogSetType('')" class="is-on">すべて</button><button type="button" data-t="screen" onclick="devLogSetType('screen')">画面</button><button type="button" data-t="feature" onclick="devLogSetType('feature')">機能</button><button type="button" data-t="session" onclick="devLogSetType('session')">起動</button></div>
+                    <button type="button" onclick="devLogCsv()" class="dev-btn" style="margin-left:auto" title="表示中の記録をCSVで保存"><i data-lucide="download" class="w-4 h-4"></i><span>CSV</span></button>
+                </div>
+                <div class="dev-usage-toolbar">
+                    <select id="dev-log-type" style="display:none" onchange="devLogLoad()" class="dev-date-input" aria-label="記録の種類">
                         <option value="">すべての記録</option>
                         <option value="screen">画面を開いた</option>
                         <option value="feature">機能を使った</option>
@@ -4789,7 +4858,12 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 <p id="dev-log-status" class="dev-card-desc" style="margin-bottom:0"></p>
             </div>
 
+            <div class="dev-card" id="dev-log-usercard" style="display:none"><h3 class="dev-card-title"><i data-lucide="user-search" class="w-4 h-4"></i>このアカウントがよく使うもの</h3><p class="dev-card-desc">ユーザーIDで絞り込んだときに、その人の画面・機能・時間帯の傾向を出します（直近の記録から集計します）。</p><div id="dev-log-user"></div></div>
+
+            <div class="dev-card" id="dev-log-summary" style="display:none"></div>
+
             <div class="dev-card">
+                <h3 class="dev-card-title"><i data-lucide="list" class="w-4 h-4"></i>記録の一覧</h3>
                 <div id="dev-log-list"></div>
                 <button type="button" id="dev-log-more" onclick="devLogMore()" class="dev-btn" style="display:none;margin-top:.75rem"><span>もっと見る</span></button>
             </div>
@@ -5075,9 +5149,37 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     <button type="button" onclick="devUsageShift(1)" class="dev-btn" aria-label="次の日"><i data-lucide="chevron-right" class="w-4 h-4"></i></button>
                     <button type="button" onclick="devUsageToday()" class="dev-btn"><span>今日</span></button>
                     <button type="button" onclick="devUsageLoad()" class="dev-btn" aria-label="更新" title="最新の状態に更新"><i data-lucide="refresh-cw" class="w-4 h-4"></i></button>
+                    <span id="dev-usage-range" style="margin-left:auto"></span>
+                    <button type="button" onclick="devUsageCsv()" class="dev-btn" title="今の表をCSVで保存"><i data-lucide="download" class="w-4 h-4"></i><span>CSV</span></button>
                 </div>
                 <p id="dev-usage-status" class="dev-card-desc" style="margin-bottom:0"></p>
                 <div id="dev-usage-sums" class="dev-usage-sums"></div>
+                <div id="dev-usage-insights" class="dev-insights" style="display:none"></div>
+            </div>
+
+            <div class="dev-card">
+                <h3 class="dev-card-title"><i data-lucide="trending-up" class="w-4 h-4"></i>利用者数の推移</h3>
+                <p class="dev-card-desc">棒を押すと、その日の内訳を表示します。日・週・月で切り替えられます。</p>
+                <div id="dev-usage-trend"></div>
+            </div>
+
+            <div class="dev-card dev-two">
+                <div>
+                    <h3 class="dev-card-title"><i data-lucide="calendar-days" class="w-4 h-4"></i>曜日ごとの利用者数</h3>
+                    <p class="dev-card-desc">直近8週間の、1日あたりの平均人数です。</p>
+                    <div id="dev-usage-weekday"></div>
+                </div>
+                <div>
+                    <h3 class="dev-card-title"><i data-lucide="clock" class="w-4 h-4"></i>最後に使った時間帯</h3>
+                    <p class="dev-card-desc">1人につき、最後に記録された時刻（日本時間）の人数です。</p>
+                    <div id="dev-usage-hours"></div>
+                </div>
+            </div>
+
+            <div class="dev-card">
+                <h3 class="dev-card-title"><i data-lucide="layers" class="w-4 h-4"></i>どれくらい使っているか</h3>
+                <p class="dev-card-desc">1人が、画面を開いた回数と機能を使った回数を合わせて何回操作したか、の人数分布です。</p>
+                <div id="dev-usage-depth"></div>
             </div>
 
             <div class="dev-card">
@@ -5101,12 +5203,6 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             </div>
 
             <div class="dev-card">
-                <h3 class="dev-card-title"><i data-lucide="trending-up" class="w-4 h-4"></i>直近14日の利用者数</h3>
-                <p class="dev-card-desc">棒を押すと、その日の内訳を表示します。</p>
-                <div id="dev-usage-trend"></div>
-            </div>
-
-            <div class="dev-card">
                 <h3 class="dev-card-title"><i data-lucide="info" class="w-4 h-4"></i>このしくみについて</h3>
                 <ul class="dev-note-list">
                     <li>記録するのは、「どの画面を何回開いたか」「どの機能を何回使ったか」の回数だけです。名前・メール・入力した内容は記録しません。</li>
@@ -5114,6 +5210,42 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     <li>「人数」は、その日の匿名IDの数です。同じ人が1日に何回開いても1人と数えます。</li>
                     <li>開発者モード中の操作は数えません。通信できなかった分は記録が欠けることがあるので、目安の数字として見てください。</li>
                     <li>記録は、この機能を入れたあとの利用から始まります。画面・機能の追加は、ファイル末尾の「pmUsageTracker」の表に1行足すだけです。</li>
+                </ul>
+            </div>
+        </section>
+
+        <section data-dev-panel="survey" class="dev-panel hidden">
+            <div data-dev-panel-head></div>
+            <div class="dev-card">
+                <div class="dev-usage-toolbar">
+                    <button type="button" onclick="devSurveyInit(true)" class="dev-btn" title="最新の状態に更新"><i data-lucide="refresh-cw" class="w-4 h-4"></i><span>更新</span></button>
+                    <button type="button" onclick="pmSurveyOpen(true)" class="dev-btn" title="利用者に出る画面を確認（保存されません）"><i data-lucide="eye" class="w-4 h-4"></i><span>画面を確認</span></button>
+                    <button type="button" onclick="devSurveyCsv()" class="dev-btn" style="margin-left:auto"><i data-lucide="download" class="w-4 h-4"></i><span>CSV</span></button>
+                </div>
+                <p id="dev-survey-status" class="dev-card-desc" style="margin-bottom:0"></p>
+                <div id="dev-survey-sums" class="dev-usage-sums"></div>
+            </div>
+            <div class="dev-card dev-two">
+                <div><h3 class="dev-card-title"><i data-lucide="star" class="w-4 h-4"></i>評価の分布</h3><p class="dev-card-desc">星の数ごとの人数です。</p><div id="dev-survey-dist"></div></div>
+                <div><h3 class="dev-card-title"><i data-lucide="trending-up" class="w-4 h-4"></i>平均評価の推移</h3><p class="dev-card-desc">3か月（四半期）ごとの平均です。</p><div id="dev-survey-wave"></div></div>
+            </div>
+            <div class="dev-card">
+                <h3 class="dev-card-title"><i data-lucide="heart" class="w-4 h-4"></i>お気に入りの機能</h3>
+                <p class="dev-card-desc">「いちばん気に入っている機能」に選ばれた数です。平均★は、その機能を選んだ人の評価の平均です。</p>
+                <div id="dev-survey-fav"></div>
+            </div>
+            <div class="dev-card">
+                <h3 class="dev-card-title"><i data-lucide="lightbulb" class="w-4 h-4"></i>ほしい機能（任意の記入）</h3>
+                <p class="dev-card-desc">新しい順です。不要な回答は「×」で削除できます。</p>
+                <div id="dev-survey-wishes"></div>
+            </div>
+            <div class="dev-card">
+                <h3 class="dev-card-title"><i data-lucide="info" class="w-4 h-4"></i>このしくみについて</h3>
+                <ul class="dev-note-list">
+                    <li>ログインして使っている人のうち、アプリを開いたときに約12％の確率で選ばれ、1分ほどあとに出ます（開発者・学習タイマー中・登録の途中は出しません）。</li>
+                    <li>答えた人には、同じ3か月のあいだは出しません。「あとで」を押した人には、7日あけます（その3か月に3回まで）。</li>
+                    <li>この画面では、名前やアカウントは表示されません。回答は、評価・お気に入りの機能・ほしい機能の3つだけです。</li>
+                    <li>確率や間隔は、ファイル内の「PM_SURVEY」の数字で変えられます。選べる機能の一覧は「PM_SURVEY_FEATURES」です。</li>
                 </ul>
             </div>
         </section>
@@ -6212,8 +6344,9 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 <div class="flex items-center space-x-3"><i data-lucide="repeat" class="w-4 h-4 text-slate-400 shrink-0"></i>
 <select id="schedule-input-repeat" onchange="onScheduleRepeatChange()" class="flex-1 min-w-0 py-2 bg-transparent dark:bg-[#0c1220] border-0 border-b-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none"><option value="none">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週</option><option value="monthly">毎月</option></select>
 <input type="date" id="schedule-input-until" title="繰り返しの終わり（空なら2年先まで）" class="hidden w-32 py-2 bg-transparent border-0 border-b-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none"></div>
-<div class="flex items-center space-x-3"><i data-lucide="bell" class="w-4 h-4 text-slate-400 shrink-0"></i>
-<select id="schedule-input-notifymin" onchange="onScheduleNotifyChange()" class="flex-1 min-w-0 py-2 bg-transparent dark:bg-[#0c1220] border-0 border-b-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none"><option value="">通知しない</option><option value="0">予定の開始時刻</option><option value="5">5 分前</option><option value="10">10 分前</option><option value="15">15 分前</option><option value="30">30 分前</option><option value="60">1 時間前</option><option value="1440">1 日前</option><option value="custom">カスタム...</option></select><span id="schedule-notify-custom" class="hidden items-center gap-1 shrink-0"><input type="number" id="schedule-input-notifycustom" min="0" max="43200" inputmode="numeric" placeholder="45" class="w-20 text-right"><span class="text-xs font-bold text-slate-500">分前</span></span></div>
+<div class="flex items-start space-x-3"><i data-lucide="bell" class="w-4 h-4 text-slate-400 shrink-0 mt-3.5"></i>
+<div class="flex-1 min-w-0"><div id="schedule-notify-list" class="space-y-2"></div>
+<button type="button" id="schedule-notify-add" onclick="addScheduleNotifyRow()" class="mt-2 text-xs font-black text-rose-500 hover:underline min-h-[32px]">＋ 通知を追加</button></div></div>
 <p id="schedule-notify-hint" class="text-[10px] text-slate-400 pl-7 -mt-2">通知は、アプリを閉じていても届きます（初めてのときは、通知を許可してください）</p>
                 <div id="schedule-input-dev-section" class="hidden">
                     <label class="flex items-center space-x-3 cursor-pointer min-h-[44px]">
@@ -7191,6 +7324,18 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 try { await ensureUserDoc(resultUser); } catch (e) { console.warn('ユーザー情報の更新に失敗しました（ログインは完了しています）', e); }
                 return resultUser;
             },
+            async submitSurvey(d) {
+                const user = auth.currentUser;
+                if (!user) throw new Error('not logged in');
+                const id = user.uid + '_' + d.wave;
+                await setDoc(doc(db, 'survey_responses', id), { uid: user.uid, wave: d.wave, stars: d.stars, fav: d.fav || '', wish: d.wish || '', createdAt: serverTimestamp() });
+                return id;
+            },
+            async loadSurveys(max) {
+                const snap = await getDocs(query(collection(db, 'survey_responses'), orderBy('createdAt', 'desc'), limit(max || 500)));
+                return snap.docs.map(d => ({ id: d.id, ...d.data() }));
+            },
+            async deleteSurvey(id) { await deleteDoc(doc(db, 'survey_responses', id)); },
             async submitFeedback(d) {
                 const user = auth.currentUser;
                 if (!user) throw new Error('not logged in');
@@ -8577,6 +8722,90 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             setTimeout(() => { try { pmLoginSurveyMaybe(); } catch (e) {} }, 1500);
         }
 
+        /*PM-SURVEY BEGIN*/
+        const PM_SURVEY = { rate: 0.12, cooldownDays: 7, delayMs: 60000, maxSkips: 3 };
+        const PM_SURVEY_FEATURES = [['english', '英語'], ['japanese', '国語・古文'], ['math', '数学・公式集'], ['science', '理科'], ['social', '社会'], ['ronri', '論理・表現'], ['target', 'ターゲットモード'], ['grades', '成績管理'], ['calendar', 'カレンダー・予定'], ['timer', '学習タイマー'], ['mypage', 'マイページ（学習記録）'], ['ranking', 'ランキング'], ['seasonal', '期間限定'], ['scan', '写真のAI解析'], ['other', 'その他']];
+        let pmSurveyStars = 0, pmSurveyFav = '', pmSurveyPreview = false, pmSurveyRolled = false;
+        function pmSurveyWave() { const d = new Date(Date.now() + 9 * 3600000); return d.getUTCFullYear() + 'q' + (Math.floor(d.getUTCMonth() / 3) + 1); }
+        function pmSurveyLs(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+        function pmSurveyCanShow(u) {
+            if (!u || window.__PM_PANE) return false;
+            if (typeof isOfficialUser === 'function' && isOfficialUser()) return false;
+            if (typeof devUnlocked !== 'undefined' && devUnlocked) return false;
+            if (pmSurveyLs('pm_reg_ok_' + u.uid) !== '1') return false;
+            const wave = pmSurveyWave();
+            if (pmSurveyLs('pm_survey_done_' + u.uid + '_' + wave)) return false;
+            if (Number(pmSurveyLs('pm_survey_skips_' + u.uid + '_' + wave) || 0) >= PM_SURVEY.maxSkips) return false;
+            const last = Number(pmSurveyLs('pm_survey_last_' + u.uid) || 0);
+            if (last && Date.now() - last < PM_SURVEY.cooldownDays * 86400000) return false;
+            return true;
+        }
+        function pmSurveyBusy() {
+            if (typeof swWizardActive === 'function' && swWizardActive()) return true;
+            const ls = document.getElementById('login-survey-modal'); if (ls && !ls.classList.contains('hidden')) return true;
+            const m = document.getElementById('pm-survey-modal'); if (m && !m.classList.contains('hidden')) return true;
+            if (typeof timerRunning !== 'undefined' && timerRunning) return true;
+            return false;
+        }
+        function pmSurveyMaybe(tries) {
+            const u = window.currentAppUser;
+            if (!pmSurveyCanShow(u)) return;
+            if (pmSurveyBusy()) { if ((tries || 0) < 3) setTimeout(() => pmSurveyMaybe((tries || 0) + 1), PM_SURVEY.delayMs); return; }
+            pmSurveyOpen(false);
+        }
+        function pmSurveyOpen(preview) {
+            const m = document.getElementById('pm-survey-modal'); if (!m) return;
+            pmSurveyPreview = !!preview; pmSurveyStars = 0; pmSurveyFav = '';
+            const $ = id => document.getElementById(id);
+            $('pms-form').classList.remove('hidden'); $('pms-done').classList.add('hidden'); $('pms-error').classList.add('hidden');
+            $('pms-wish').value = ''; $('pms-count').textContent = '0/300';
+            $('pms-preview').classList.toggle('hidden', !preview);
+            $('pms-feats').innerHTML = PM_SURVEY_FEATURES.map(([k, l]) => `<button type="button" data-k="${k}" onclick="pmSurveyPickFav('${k}')" class="pms-chip">${l}</button>`).join('');
+            pmSurveyRenderStars();
+            m.classList.remove('hidden');
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        function pmSurveyRenderStars() {
+            const box = document.getElementById('pms-stars'); if (!box) return;
+            box.innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" onclick="pmSurveyPickStar(${n})" aria-label="星${n}つ" class="pms-star${n <= pmSurveyStars ? ' on' : ''}">★</button>`).join('');
+            const t = document.getElementById('pms-star-text'); if (t) t.textContent = ['', 'あまり良くない', 'ちょっと不満', 'ふつう', '良い', 'とても良い'][pmSurveyStars] || 'タップして選んでください';
+        }
+        function pmSurveyPickStar(n) { pmSurveyStars = n; pmSurveyRenderStars(); }
+        function pmSurveyPickFav(k) { pmSurveyFav = pmSurveyFav === k ? '' : k; document.querySelectorAll('#pms-feats .pms-chip').forEach(b => b.classList.toggle('on', b.dataset.k === pmSurveyFav)); }
+        function pmSurveyClose(skip) {
+            const m = document.getElementById('pm-survey-modal'); if (m) m.classList.add('hidden');
+            const u = window.currentAppUser;
+            if (skip && u && !pmSurveyPreview) { pmSurveyLs('pm_survey_last_' + u.uid, String(Date.now())); const k = 'pm_survey_skips_' + u.uid + '_' + pmSurveyWave(); pmSurveyLs(k, String(Number(pmSurveyLs(k) || 0) + 1)); }
+        }
+        async function pmSurveySend() {
+            const err = document.getElementById('pms-error'), btn = document.getElementById('pms-send');
+            const show = m => { err.textContent = m; err.classList.remove('hidden'); };
+            err.classList.add('hidden');
+            if (!pmSurveyStars) return show('星（評価）を選んでください');
+            const wish = (document.getElementById('pms-wish').value || '').trim().slice(0, 300);
+            const u = window.currentAppUser;
+            if (!pmSurveyPreview) {
+                if (!u) return show('ログインが切れています。ログインし直してください');
+                btn.disabled = true; btn.textContent = '送信中…';
+                try { await window.AppFirebase.submitSurvey({ wave: pmSurveyWave(), stars: pmSurveyStars, fav: pmSurveyFav, wish }); }
+                catch (e) {
+                    btn.disabled = false; btn.textContent = '送信する';
+                    if (e && e.code === 'permission-denied') { pmSurveyLs('pm_survey_done_' + u.uid + '_' + pmSurveyWave(), '1'); }
+                    return show(e && e.code === 'permission-denied' ? 'すでに回答済みか、送信が許可されていません' : '送信に失敗しました。時間をおいて、もう一度お試しください');
+                }
+                btn.disabled = false; btn.textContent = '送信する';
+                pmSurveyLs('pm_survey_done_' + u.uid + '_' + pmSurveyWave(), '1');
+                pmSurveyLs('pm_survey_last_' + u.uid, String(Date.now()));
+            }
+            document.getElementById('pms-form').classList.add('hidden'); document.getElementById('pms-done').classList.remove('hidden');
+            setTimeout(() => { const m = document.getElementById('pm-survey-modal'); if (m) m.classList.add('hidden'); }, 1700);
+        }
+        window.addEventListener('app-auth-changed', (e) => {
+            if (!(e && e.detail && e.detail.user) || pmSurveyRolled) return;
+            pmSurveyRolled = true;
+            if (Math.random() < PM_SURVEY.rate) setTimeout(() => { try { pmSurveyMaybe(0); } catch (er) {} }, PM_SURVEY.delayMs);
+        });
+        /*PM-SURVEY END*/
         function pmLoginSurveyKey(u) { return 'pm_login_survey_' + (u && u.uid); }
         function pmLoginSurveyDone(u) { try { return !!localStorage.getItem(pmLoginSurveyKey(u)); } catch (e) { return false; } }
         function pmLoginSurveySetDone(u) { try { localStorage.setItem(pmLoginSurveyKey(u), String(Date.now())); } catch (e) {} try { sessionStorage.removeItem('pm_login_survey_due'); } catch (e) {} }
@@ -12595,6 +12824,9 @@ const dk = isDocked(d);
                     classIds: scheduleClassIdsOf(s),
                     classId: s.classId || null,
                     notifyAt: s.notifyAt || null,
+                    notifyAts: s.notifyAts || null,
+                    notifyMin: s.notifyMin != null ? s.notifyMin : null,
+                    notifyMins: s.notifyMins || null,
                     time: s.time || null,
                     endTime: s.endTime || null,
                     color: s.color || null,
@@ -12809,15 +13041,16 @@ const dk = isDocked(d);
         function pmCollectPushItems() {
             const now = Date.now(), maxT = now + 60 * 86400000, out = [];
             getAllSchedules().forEach(sc => {
-                if (!sc.notifyAt) return;
-                const t = new Date(sc.notifyAt).getTime();
-                if (isNaN(t) || t < now - 60000 || t > maxT) return;
-                out.push({
-                    key: String(sc.id) + '|' + sc.notifyAt,
-                    sid: String(sc.id),
-                    at: new Date(t).toISOString(),
-                    title: sc.notifyTitle || ('学習ProMaster：' + scheduleTypeLabelJa(sc.type) + 'のお知らせ'),
-                    body: sc.notifyBody || `${sc.title}${sc.subject ? '（' + sc.subject + '）' : ''} - ${sc.date}${sc.time ? ' ' + sc.time : ''}`,
+                notifyAtsOf(sc).forEach(na => {
+                    const t = new Date(na).getTime();
+                    if (isNaN(t) || t < now - 60000 || t > maxT) return;
+                    out.push({
+                        key: String(sc.id) + '|' + na,
+                        sid: String(sc.id),
+                        at: new Date(t).toISOString(),
+                        title: sc.notifyTitle || ('学習ProMaster：' + scheduleTypeLabelJa(sc.type) + 'のお知らせ'),
+                        body: sc.notifyBody || `${sc.title}${sc.subject ? '（' + sc.subject + '）' : ''} - ${sc.date}${sc.time ? ' ' + sc.time : ''}`,
+                    });
                 });
             });
             try {
@@ -13053,19 +13286,20 @@ const dk = isDocked(d);
             const serverActive = !!window._pmServerPushActive;
             const now = Date.now();
             const fired = safeStorage.get('pm_notify_fired') || [];
-            const items = getAllSchedules().filter(sc => sc.notifyAt);
+            const items = [];
+            getAllSchedules().forEach(sc => notifyAtsOf(sc).forEach(na => items.push([sc, na])));
             let changed = false;
-            items.forEach(sc => {
-                const t = new Date(sc.notifyAt).getTime();
+            items.forEach(([sc, na]) => {
+                const t = new Date(na).getTime();
                 if (isNaN(t) || t > now) return;
-                const fk = String(sc.id) + '|' + sc.notifyAt;
+                const fk = String(sc.id) + '|' + na;
                 if (fired.includes(fk) || fired.includes(String(sc.id))) return;
                 if (now - t > 90 * 1000) { fired.push(fk); changed = true; return; }
                 if (!serverActive) {
                     const typeLabel = scheduleTypeLabelJa(sc.type);
                     pmShowLocalNotification(sc.notifyTitle || ('学習ProMaster：' + typeLabel + 'のお知らせ'), {
                         body: sc.notifyBody || `${sc.title}${sc.subject ? '（' + sc.subject + '）' : ''} - ${sc.date}${sc.time ? ' ' + sc.time : ''}`,
-                        tag: 'pm-schedule-' + sc.id,
+                        tag: 'pm-schedule-' + sc.id + '-' + t,
                     });
                 }
                 fired.push(fk);
@@ -13737,12 +13971,14 @@ const dk = isDocked(d);
             return id;
         }
         function _withNotify(o) {
-            if (o.notifyMin != null && o.notifyMin !== '') {
-                const t = new Date(`${o.date}T${o.time || '09:00'}:00+09:00`).getTime() - Number(o.notifyMin) * 60000;
-                if (!isNaN(t)) o.notifyAt = new Date(t).toISOString();
+            const mins = (Array.isArray(o.notifyMins) && o.notifyMins.length) ? o.notifyMins : ((o.notifyMin != null && o.notifyMin !== '') ? [o.notifyMin] : []);
+            if (mins.length) {
+                const ats = notifyAtsFor(o.date, o.time, mins);
+                if (ats.length) { o.notifyAts = ats; o.notifyAt = ats[0]; }
             }
             return o;
         }
+        function notifyAtsOf(sc) { return (Array.isArray(sc.notifyAts) && sc.notifyAts.length) ? sc.notifyAts : (sc.notifyAt ? [sc.notifyAt] : []); }
         function expandLocalSchedule(s) {
             if (!s || !s.repeat || s.repeat === 'none' || !/^\d{4}-\d{2}-\d{2}$/.test(s.date || '')) return [_withNotify({ ...s })];
             const limit = (s.repeatUntil && /^\d{4}-\d{2}-\d{2}$/.test(s.repeatUntil)) ? s.repeatUntil : _ymdAdd(s.date, 730);
@@ -13772,15 +14008,44 @@ const dk = isDocked(d);
         function toggleScheduleColorMenu(e) { if (e) e.stopPropagation(); const m = document.getElementById('schedule-color-menu'); if (m) m.classList.toggle('hidden'); }
         function closeScheduleColorMenu() { const m = document.getElementById('schedule-color-menu'); if (m) m.classList.add('hidden'); }
         document.addEventListener('click', (e) => { const dd = document.getElementById('schedule-color-dd'); if (dd && !dd.contains(e.target)) closeScheduleColorMenu(); });
-        function onScheduleNotifyChange() {
-            const sel = document.getElementById('schedule-input-notifymin'), c = document.getElementById('schedule-notify-custom');
-            if (sel && c) { const on = sel.value === 'custom'; c.classList.toggle('hidden', !on); c.classList.toggle('flex', on); }
+        const SCHEDULE_NOTIFY_PRESETS = [['0', '予定の開始時刻'], ['5', '5 分前'], ['10', '10 分前'], ['15', '15 分前'], ['30', '30 分前'], ['60', '1 時間前'], ['1440', '1 日前']];
+        let scheduleNotifyRows = [{ v: '', c: '' }];
+        function renderScheduleNotifyRows() {
+            const box = document.getElementById('schedule-notify-list'); if (!box) return;
+            box.innerHTML = scheduleNotifyRows.map((r, i) => {
+                const opts = (i === 0 ? '<option value="">通知しない</option>' : '') + SCHEDULE_NOTIFY_PRESETS.map(([v, l]) => `<option value="${v}" ${r.v === v ? 'selected' : ''}>${l}</option>`).join('') + `<option value="custom" ${r.v === 'custom' ? 'selected' : ''}>カスタム...</option>`;
+                const del = (scheduleNotifyRows.length > 1 || r.v !== '') ? `<button type="button" onclick="removeScheduleNotifyRow(${i})" aria-label="この通知を削除" class="shrink-0 w-9 h-9 flex items-center justify-center rounded-full text-slate-400 hover:text-rose-500 hover:bg-slate-100 dark:hover:bg-slate-800 text-lg leading-none">×</button>` : '';
+                const cu = r.v === 'custom' ? `<span class="flex items-center gap-1 shrink-0"><input type="number" min="0" max="43200" inputmode="numeric" placeholder="45" value="${r.c}" oninput="scheduleNotifyRows[${i}].c=this.value" class="w-20 text-right"><span class="text-xs font-bold text-slate-500">分前</span></span>` : '';
+                return `<div class="flex items-center gap-2"><select onchange="scheduleNotifyRows[${i}].v=this.value; renderScheduleNotifyRows();" class="flex-1 min-w-0 text-sm font-bold text-slate-900 dark:text-white dark:bg-[#0c1220]">${opts}</select>${cu}${del}</div>`;
+            }).join('');
+            const add = document.getElementById('schedule-notify-add');
+            if (add) add.classList.toggle('hidden', scheduleNotifyRows.length >= 8 || (scheduleNotifyRows.length === 1 && scheduleNotifyRows[0].v === ''));
         }
-        function getScheduleNotifyMin() {
-            const sel = document.getElementById('schedule-input-notifymin'); if (!sel) return '';
-            if (sel.value !== 'custom') return sel.value;
-            const n = parseInt(document.getElementById('schedule-input-notifycustom').value, 10);
-            return (isNaN(n) || n < 0) ? '' : String(Math.min(n, 43200));
+        function addScheduleNotifyRow() { if (scheduleNotifyRows.length < 8) { scheduleNotifyRows.push({ v: '30', c: '' }); renderScheduleNotifyRows(); } }
+        function removeScheduleNotifyRow(i) {
+            scheduleNotifyRows.splice(i, 1);
+            if (!scheduleNotifyRows.length) scheduleNotifyRows = [{ v: '', c: '' }];
+            if (scheduleNotifyRows.length > 1 && scheduleNotifyRows[0].v === '') scheduleNotifyRows.shift();
+            renderScheduleNotifyRows();
+        }
+        function getScheduleNotifyList() {
+            const out = [];
+            scheduleNotifyRows.forEach(r => {
+                let n = null;
+                if (r.v === 'custom') { n = parseInt(r.c, 10); if (isNaN(n) || n < 0) n = null; else n = Math.min(n, 43200); }
+                else if (r.v !== '') n = Number(r.v);
+                if (n != null && !out.includes(n)) out.push(n);
+            });
+            return out;
+        }
+        function notifyAtsFor(date, time, mins) {
+            return (mins || []).map(m => new Date(`${date}T${time || '09:00'}:00+09:00`).getTime() - Number(m) * 60000).filter(t => !isNaN(t)).map(t => new Date(t).toISOString());
+        }
+        function notifyListOf(o) {
+            if (Array.isArray(o.notifyMins) && o.notifyMins.length) return o.notifyMins.map(Number);
+            if (o.notifyMin != null && o.notifyMin !== '') return [Number(o.notifyMin)];
+            if (o.notifyAt && o.date) { const d = Math.round((new Date(`${o.date}T${o.time || '09:00'}:00+09:00`).getTime() - new Date(o.notifyAt).getTime()) / 60000); if (d >= 0 && d <= 43200) return [d]; }
+            return [];
         }
         function onScheduleRepeatChange() {
             const u = document.getElementById('schedule-input-until'), r = document.getElementById('schedule-input-repeat');
@@ -13792,21 +14057,18 @@ const dk = isDocked(d);
             $('schedule-input-endtime').value = (src && src.endTime) || '';
             $('schedule-input-repeat').value = (src && src.repeat) || 'none';
             $('schedule-input-until').value = (src && src.repeatUntil) || '';
-            let nmv = (src && src.notifyMin != null) ? String(src.notifyMin) : '';
-            if (nmv === '' && src && src.notifyAt && src.date) { const d = Math.round((new Date(`${src.date}T${src.time || '09:00'}:00+09:00`).getTime() - new Date(src.notifyAt).getTime()) / 60000); if (d >= 0 && d <= 43200) nmv = String(d); }
-            const cu = $('schedule-input-notifycustom'); if (cu) cu.value = '';
-            if (nmv !== '' && !['0', '5', '10', '15', '30', '60', '1440'].includes(nmv)) { if (cu) cu.value = nmv; nmv = 'custom'; }
-            $('schedule-input-notifymin').value = nmv;
-            onScheduleNotifyChange();
+            const list = src ? notifyListOf(src) : [];
+            scheduleNotifyRows = list.length ? list.map(n => SCHEDULE_NOTIFY_PRESETS.some(p => p[0] === String(n)) ? { v: String(n), c: '' } : { v: 'custom', c: String(n) }) : [{ v: '', c: '' }];
+            renderScheduleNotifyRows();
             scheduleSelectedColor = src ? (src.color || SCHEDULE_COLORS[6]) : null;
             onScheduleRepeatChange(); selectScheduleType(scheduleSelectedType); renderScheduleColorSwatches();
             const dup = $('schedule-dup-btn'); if (dup) dup.classList.toggle('hidden', !src || document.getElementById('schedule-input-is-remote').value === '1');
         }
         function readScheduleExtraFields() {
             const v = (id) => document.getElementById(id).value;
-            const nm = getScheduleNotifyMin(), rep = v('schedule-input-repeat') || 'none';
+            const nl = getScheduleNotifyList(), rep = v('schedule-input-repeat') || 'none';
             return { time: v('schedule-input-time') || null, endTime: v('schedule-input-endtime') || null, repeat: rep,
-                repeatUntil: rep === 'none' ? null : (v('schedule-input-until') || null), notifyMin: nm === '' ? null : Number(nm), color: scheduleSelectedColor };
+                repeatUntil: rep === 'none' ? null : (v('schedule-input-until') || null), notifyMin: nl.length ? nl[0] : null, notifyMins: nl.length ? nl : null, color: scheduleSelectedColor };
         }
         function ensureNotifyPermissionForSchedule() {
             if (!('Notification' in window)) { showToast('この端末は通知に対応していません'); return; }
@@ -13963,7 +14225,7 @@ const dk = isDocked(d);
                 grid.innerHTML = cells.map((c, ci) => {
                     const lineCls = 'border-t ' + (ci % 7 ? 'border-l ' : '') + 'border-slate-200 dark:border-slate-800';
                     if (!c.inMonth) {
-                        return `<div class="p-1 text-[10px] text-slate-300 dark:text-slate-600 ${lineCls}" style="min-height:64px;">${c.day}</div>`;
+                        return `<div class="p-1 text-[10px] text-slate-300 dark:text-slate-600 ${lineCls}" style="height:84px;overflow:hidden;">${c.day}</div>`;
                     }
                     const dayItems = all.filter(s => s.date === c.dateStr);
                     const isToday = c.dateStr === todayStr;
@@ -13977,11 +14239,11 @@ const dk = isDocked(d);
                         const openAttr = `openScheduleViewModal(${schedIdArg(s.id)})`;
                         return `<button type="button" onclick="event.stopPropagation(); calSelectDate('${c.dateStr}'); ${openAttr}" class="block w-full truncate text-left text-[8px] sm:text-[9px] font-bold rounded px-1 py-0.5 mt-0.5 transition-all duration-150 hover:brightness-110 hover:z-10 relative cursor-pointer" style="background:${bg};color:${textColor};${edge}">${s.time ? escapeHtml(s.time) + ' ' : ''}${escapeHtml(s.title)}</button>`;
                     }).join('');
-                    return `<div data-date="${c.dateStr}" onclick="calCellClick('${c.dateStr}')" style="min-height:${calView === 'month' ? 64 : 160}px;cursor:pointer;"
-                        class="relative p-1 pb-6 flex flex-col items-center justify-start transition-colors ${lineCls} ${isSelected ? 'cal-cell-sel' : ''}">
+                    return `<div data-date="${c.dateStr}" onclick="calCellClick('${c.dateStr}')" style="${calView === 'month' ? 'height:84px;overflow:hidden;' : 'min-height:160px;'}cursor:pointer;"
+                        class="relative p-1 flex flex-col items-center justify-start transition-colors ${lineCls} ${isSelected ? 'cal-cell-sel' : ''}">
                         <span class="text-[11px] font-black ${isToday ? 'inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-500 text-white' : (ci % 7 === 0 ? 'cal-sun' : ci % 7 === 6 ? 'cal-sat' : 'text-slate-600 dark:text-slate-300')}">${c.day}</span>
                         <div class="w-full">${chips}</div>
-                        ${dayItems.length > maxChips ? `<button type="button" onclick="event.stopPropagation(); calSelectDateAndScroll('${c.dateStr}')" class="text-[8px] font-bold text-slate-400 hover:text-rose-500 mt-0.5 underline decoration-dotted transition-colors">+${dayItems.length - maxChips}件</button>` : ''}
+                        ${dayItems.length > maxChips ? `<button type="button" onclick="event.stopPropagation(); calSelectDateAndScroll('${c.dateStr}')" class="self-start leading-none text-[8px] font-bold text-slate-400 hover:text-rose-500 mt-1 transition-colors">他${dayItems.length - maxChips}件</button>` : ''}
                         <button type="button" aria-label="${Number(c.dateStr.slice(5, 7))}月${c.day}日に予定を追加" onclick="event.stopPropagation(); calSelectDate('${c.dateStr}'); openScheduleInputModal(null, '${c.dateStr}')" class="absolute flex items-center justify-center rounded-full text-white active:scale-90 transition-transform" style="right:3px;bottom:3px;width:16px;height:16px;padding:0;background:#dc8a89;box-shadow:0 1px 2px rgba(120,30,30,.2);"><svg width="8" height="8" viewBox="0 0 10 10" aria-hidden="true" style="display:block"><path d="M5 1v8M1 5h8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
                     </div>`;
                 }).join('');
@@ -14334,10 +14596,9 @@ const dk = isDocked(d);
                     return;
                 }
                 const classIds = Array.from(document.querySelectorAll('.schedule-input-class-check:checked')).map(el => el.value);
-                const nmRaw = getScheduleNotifyMin();
+                const nmList = getScheduleNotifyList();
                 const timeRaw = document.getElementById('schedule-input-time').value || '09:00';
-                let notifyAtIso = null;
-                if (nmRaw !== '') { const t0 = new Date(`${date}T${timeRaw}:00+09:00`).getTime() - Number(nmRaw) * 60000; if (!isNaN(t0)) notifyAtIso = new Date(t0).toISOString(); }
+                const notifyAtList = notifyAtsFor(date, timeRaw, nmList);
                 const entry = {
                     id: (wasRemote && editIdRaw) ? (isNaN(editIdRaw) ? editIdRaw : Number(editIdRaw)) : Date.now(),
                     type: scheduleSelectedType,
@@ -14346,8 +14607,10 @@ const dk = isDocked(d);
                     date,
                     memo: memo || null,
                     classIds,
-                    notifyAt: notifyAtIso,
-                    notifyMin: nmRaw === '' ? null : Number(nmRaw),
+                    notifyAt: notifyAtList[0] || null,
+                    notifyAts: notifyAtList.length ? notifyAtList : null,
+                    notifyMin: nmList.length ? nmList[0] : null,
+                    notifyMins: nmList.length ? nmList : null,
                     time: document.getElementById('schedule-input-time').value || null,
                     endTime: document.getElementById('schedule-input-time').value ? (document.getElementById('schedule-input-endtime').value || null) : null,
                     color: scheduleSelectedColor,
@@ -14389,7 +14652,7 @@ const dk = isDocked(d);
             renderScheduleSection();
             refreshCalendarIfVisible();
             showToast(editIdRaw ? '予定を更新しました' : '予定を記録しました');
-            if (entry.notifyMin != null) ensureNotifyPermissionForSchedule();
+            if (entry.notifyMin != null || (entry.notifyMins && entry.notifyMins.length)) ensureNotifyPermissionForSchedule();
         }
 
         function deleteScheduleEntry() {
@@ -21895,7 +22158,7 @@ async function devAutoEnter() {
             { key: 'ouen',        icon: 'heart-handshake',  label: '応援プロジェクト',    group: 'ユーザー・制限',   desc: '資金協力の申し込みの確認、協力者コードの発行、協力者ページの投稿は、専用の管理画面で行います。', short: '申し込み・協力者ページ' }
             ];
         const DEV_MERGES = [
-            { primary: 'usage',    tabs: [['usage', '利用状況'], ['accesslog', 'アクセスログ']] },
+            { primary: 'usage',    tabs: [['usage', '利用状況'], ['accesslog', 'アクセスログ'], ['survey', 'アンケート']] },
             { primary: 'feedback', tabs: [['feedback', 'フィードバック'], ['reports', '報告・訂正']] },
             { primary: 'health',   tabs: [['health', '運営点検'], ['secmon', 'セキュリティ監視']] },
             { primary: 'protect',  tabs: [['protect', '公開の制限'], ['limit', '利用制限'], ['mode', 'モード管理']] }
@@ -21954,6 +22217,7 @@ async function devAutoEnter() {
                 if (key === 'home') { devHubRefreshStatus(); devHubLoadToday(); }
                 else if (key === 'usage') devUsageInit();
                 else if (key === 'accesslog') devLogInit();
+                else if (key === 'survey') devSurveyInit(false);
                 else if (key === 'mode' && typeof cmsRenderModeList === 'function') cmsRenderModeList();
                 else if (key === 'terms' && typeof cmsTermsRefreshStatus === 'function') cmsTermsRefreshStatus();
                 else if (key === 'reports' && typeof cmsLoadReports === 'function') cmsLoadReports();
@@ -22102,36 +22366,148 @@ async function devAutoEnter() {
             });
             return out;
         }
-        function devUsageRowsHtml(kind, agg) {
+        /*DEV-USAGE-V2 BEGIN*/
+        let devUsageRange = 1, devUsageSort = 'people', devUsageHideZero = false, devUsageLast = null, devUsageCounts60 = null;
+        const devUsageDayCache = new Map();
+        const DEV_WD = ['日', '月', '火', '水', '木', '金', '土'];
+        const DEV_PALETTE = ['#38bdf8', '#34d399', '#fbbf24', '#f87171', '#a78bfa', '#fb923c', '#2dd4bf', '#94a3b8'];
+        function devUsageSetRange(n) { devUsageRange = n; devUsageLoad(devUsageDay); }
+        function devUsageSetSort(k) { devUsageSort = k; devUsageRenderAll(); }
+        function devUsageToggleZero() { devUsageHideZero = !devUsageHideZero; devUsageRenderAll(); }
+        function devSegHtml(items, cur, fn) { return '<div class="dev-seg" style="margin:0">' + items.map(([k, l]) => `<button type="button" class="${String(k) === String(cur) ? 'is-on' : ''}" onclick="${fn}(${typeof k === 'number' ? k : "'" + k + "'"})">${l}</button>`).join('') + '</div>'; }
+        function devBarsHtml(items, opts) {
+            opts = opts || {};
+            const max = Math.max(1, ...items.map(i => i.v)), top = items.reduce((m, i) => i.v > m.v ? i : m, items[0] || { v: 0 });
+            return '<div class="dev-trend" style="height:' + (opts.h || '8.5rem') + '">' + items.map(i => `<div class="dev-trend-col${(opts.hi !== false && i.v === top.v && i.v > 0) ? ' is-active' : ''}" title="${escapeHtmlText(i.t || (i.l + '：' + i.v))}"><span class="dev-trend-n">${i.show === false ? '&nbsp;' : (i.n != null ? i.n : i.v)}</span><span class="dev-trend-bar"><i style="height:${Math.round(i.v / max * 100)}%"></i></span><span class="dev-trend-d">${i.lab === '' ? '&nbsp;' : escapeHtmlText(String(i.lab != null ? i.lab : i.l))}</span></div>`).join('') + '</div>';
+        }
+        function devDonutHtml(items, total, centerLabel) {
+            if (!total) return '';
+            const R = 15.9155, C = 2 * Math.PI * R; let off = 0;
+            const top = items.slice(0, 6), rest = items.slice(6).reduce((a, b) => a + b.v, 0);
+            const segs = top.concat(rest > 0 ? [{ l: 'その他', v: rest }] : []);
+            const arcs = segs.map((s, i) => { const len = s.v / total * 100; const a = `<circle r="${R}" cx="21" cy="21" fill="none" stroke="${DEV_PALETTE[i % DEV_PALETTE.length]}" stroke-width="6" stroke-dasharray="${len} ${100 - len}" stroke-dashoffset="${-off}" transform="rotate(-90 21 21)"></circle>`; off += len; return a; }).join('');
+            const legend = segs.map((s, i) => `<li><i style="background:${DEV_PALETTE[i % DEV_PALETTE.length]}"></i><span>${escapeHtmlText(s.l)}</span><b>${Math.round(s.v / total * 100)}%</b></li>`).join('');
+            return `<div class="dev-donut"><svg viewBox="0 0 42 42" role="img" aria-label="割合"><circle r="${R}" cx="21" cy="21" fill="none" stroke="var(--rule,#e2e8f0)" stroke-width="6"></circle>${arcs}<text x="21" y="20" text-anchor="middle" class="dev-donut-n">${total.toLocaleString('ja-JP')}</text><text x="21" y="26" text-anchor="middle" class="dev-donut-l">${escapeHtmlText(centerLabel)}</text></svg><ul>${legend}</ul></div>`;
+        }
+        function devUsageRowsData(kind, agg) {
             const labels = (window.PM_USAGE_LABELS && window.PM_USAGE_LABELS[kind]) || {};
             const keys = Array.from(new Set([...Object.keys(labels), ...Object.keys(agg[kind])]));
-            const rows = keys.map(k => ({ label: labels[k] || k, people: (agg[kind][k] || {}).people || 0, count: (agg[kind][k] || {}).count || 0 }));
-            rows.sort((a, b) => b.people - a.people || b.count - a.count || a.label.localeCompare(b.label, 'ja'));
+            return keys.map(k => { const a = agg[kind][k] || {}; return { key: k, label: labels[k] || k, people: a.people || 0, count: a.count || 0 }; });
+        }
+        function devUsageRowsHtml(kind, agg) {
+            let rows = devUsageRowsData(kind, agg);
+            const totalCount = rows.reduce((a, r) => a + r.count, 0), zeros = rows.filter(r => !r.people).length;
+            if (devUsageHideZero) rows = rows.filter(r => r.people);
+            const by = devUsageSort;
+            rows.sort((a, b) => by === 'count' ? (b.count - a.count || b.people - a.people) : by === 'name' ? a.label.localeCompare(b.label, 'ja') : (b.people - a.people || b.count - a.count || a.label.localeCompare(b.label, 'ja')));
             const max = Math.max(1, ...rows.map(r => r.people));
-            return rows.map(r => `<div class="dev-usage-row${r.people ? '' : ' is-zero'}"><span class="dev-usage-name">${escapeHtmlText(r.label)}</span><span class="dev-usage-bar"><i style="width:${Math.round(r.people / max * 100)}%"></i></span><span class="dev-usage-num"><b>${r.people}</b>人<small> / ${r.count}回</small></span></div>`).join('');
+            const donut = devDonutHtml(rows.filter(r => r.count).slice().sort((a, b) => b.count - a.count).map(r => ({ l: r.label, v: r.count })), totalCount, '回');
+            const bar = '<div class="dev-ut-bar">' + devSegHtml([['people', '人数順'], ['count', '回数順'], ['name', '名前順']], by, 'devUsageSetSort') + `<button type="button" class="dev-chip${devUsageHideZero ? ' is-on' : ''}" onclick="devUsageToggleZero()">0回を隠す${zeros ? '（' + zeros + '）' : ''}</button></div>`;
+            const list = rows.length ? rows.map((r, i) => `<div class="dev-usage-row${r.people ? '' : ' is-zero'}"><span class="dev-usage-name"><em class="dev-rank">${i + 1}</em>${escapeHtmlText(r.label)}</span><span class="dev-usage-bar"><i style="width:${Math.round(r.people / max * 100)}%"></i></span><span class="dev-usage-num"><b>${r.people}</b>人<small> / ${r.count}回${r.people ? ' ・' + (r.count / r.people).toFixed(1) + '回/人' : ''}${totalCount && r.count ? ' ・' + Math.round(r.count / totalCount * 100) + '%' : ''}</small></span></div>`).join('') : '<p class="dev-card-desc" style="margin:0">記録がありません</p>';
+            return bar + donut + list;
+        }
+        function devUsageDocMs(d) { const t = d && d.t; return t && t.toMillis ? t.toMillis() : (t && t.seconds ? t.seconds * 1000 : (typeof t === 'number' ? t : 0)); }
+        function devUsageExtras(docs) {
+            const hours = new Array(24).fill(0), depthB = [0, 0, 0, 0, 0], per = [];
+            docs.forEach(d => {
+                const ms = devUsageDocMs(d); if (ms) hours[new Date(ms + 9 * 3600000).getUTCHours()]++;
+                let n = 0; ['screens', 'features'].forEach(k => { const m = (d && d[k]) || {}; Object.keys(m).forEach(x => { n += Number(m[x]) || 0; }); });
+                per.push(n); depthB[n < 5 ? 0 : n < 10 ? 1 : n < 20 ? 2 : n < 50 ? 3 : 4]++;
+            });
+            per.sort((a, b) => a - b);
+            return { hours, depthB, median: per.length ? per[Math.floor(per.length / 2)] : 0, max: per.length ? per[per.length - 1] : 0 };
+        }
+        async function devUsageFetch(day) {
+            if (devUsageRange <= 1) { const r = await window.AppFirebase.loadUsageDay(day); return { docs: r.docs, truncated: r.truncated }; }
+            const today = devUsageJstToday(), days = []; for (let i = devUsageRange - 1; i >= 0; i--) days.push(devUsageAddDays(day, -i));
+            const parts = await Promise.all(days.map(async d => {
+                if (d !== today && devUsageDayCache.has(d)) return devUsageDayCache.get(d);
+                const r = await window.AppFirebase.loadUsageDay(d, 1000);
+                if (d !== today) devUsageDayCache.set(d, r);
+                return r;
+            }));
+            return { docs: [].concat(...parts.map(p => p.docs)), truncated: parts.some(p => p.truncated) };
+        }
+        function devUsageEnsureCounts() {
+            const today = devUsageJstToday();
+            if (devUsageCounts60 && devUsageCounts60.day === today && Date.now() - devUsageCounts60.at < 60000) return Promise.resolve(devUsageCounts60);
+            const days = []; for (let i = 59; i >= 0; i--) days.push(devUsageAddDays(today, -i));
+            return window.AppFirebase.loadUsageCounts(days).then(c => (devUsageCounts60 = { day: today, at: Date.now(), days, counts: c }));
+        }
+        function devDeltaHtml(cur, prev, label) {
+            if (prev == null) return '';
+            if (!prev) return cur ? `<em class="dev-delta up">${label}なし → ${cur}</em>` : '';
+            const p = Math.round((cur - prev) / prev * 100);
+            return `<em class="dev-delta ${p > 0 ? 'up' : p < 0 ? 'down' : ''}">${p > 0 ? '▲' : p < 0 ? '▼' : '＝'} ${Math.abs(p)}%<small> ${label}</small></em>`;
         }
         function devUsageRender(day, docs, truncated) {
-            const agg = devUsageAggregate(docs);
+            devUsageLast = { day, docs, truncated, agg: devUsageAggregate(docs), ex: devUsageExtras(docs), range: devUsageRange };
+            devUsageRenderAll();
+            devUsageEnsureCounts().then(() => { if (devUsageLast && devUsageLast.day === day) devUsageRenderAll(); }).catch(() => {});
+        }
+        function devUsageRenderAll() {
+            const L = devUsageLast; if (!L) return;
+            const { day, docs, truncated, agg, ex, range } = L;
             const set = (id, html) => { const el = document.getElementById(id); if (el) el.innerHTML = html; };
             const isToday = day === devUsageJstToday();
+            const from = devUsageAddDays(day, -(range - 1));
+            const span = range > 1 ? from.slice(5).replace('-', '/') + ' 〜 ' + day.slice(5).replace('-', '/') : day;
+            set('dev-usage-range', devSegHtml([[1, '1日'], [7, '7日'], [30, '30日']], range, 'devUsageSetRange'));
             const status = document.getElementById('dev-usage-status');
             if (status) {
-                status.className = 'dev-card-desc';
+                status.className = 'dev-card-desc'; status.style.color = '';
                 status.textContent = agg.users === 0
-                    ? (isToday ? '今日はまだ記録がありません。' : 'この日の記録はありません。') + '（記録は、この機能を入れたあとの利用から始まります）'
-                    : (truncated ? '記録が多いため、先頭の ' + docs.length + ' 人分で集計しています。' : (isToday ? '今日の記録です（アプリを閉じた時や、約1分ごとに反映されます）。' : day + ' の記録です。'));
+                    ? (isToday && range === 1 ? '今日はまだ記録がありません。' : 'この期間の記録はありません。') + '（記録は、この機能を入れたあとの利用から始まります）'
+                    : (truncated ? '記録が多いため、一部（' + docs.length + ' 人分）で集計しています。' : (range > 1 ? span + ' の合計です（人数は、毎日の人数を足した延べ人数です）。' : (isToday ? '今日の記録です（アプリを閉じた時や、約1分ごとに反映されます）。' : day + ' の記録です。')));
             }
+            let cnt = null, prevUsers = null, curUsers = agg.users;
+            if (devUsageCounts60) {
+                cnt = devUsageCounts60; const idx = cnt.days.indexOf(day);
+                if (idx >= 0 && idx - 2 * range + 1 >= 0) { prevUsers = 0; for (let i = idx - 2 * range + 1; i <= idx - range; i++) prevUsers += cnt.counts[i]; }
+            }
+            const u = (n, w) => n.toLocaleString('ja-JP') + '<small style="display:inline;font-size:.8rem"> ' + w + '</small>';
             const sum = (label, value, sub) => `<div class="dev-usage-sum"><small>${label}</small><b>${value}</b><span>${sub || '&nbsp;'}</span></div>`;
+            const lbl = range === 1 ? '前日比' : '前の' + range + '日比';
             set('dev-usage-sums',
-                sum('利用者数', agg.users.toLocaleString('ja-JP') + '<small style="display:inline;font-size:.8rem"> 人</small>', '登録アカウント') +
-                sum('ページ閲覧', agg.totalViews.toLocaleString('ja-JP') + '<small style="display:inline;font-size:.8rem"> 回</small>', agg.users ? '1人あたり ' + (agg.totalViews / agg.users).toFixed(1) + ' 回' : '') +
-                sum('機能の利用', agg.totalUses.toLocaleString('ja-JP') + '<small style="display:inline;font-size:.8rem"> 回</small>', agg.users ? '1人あたり ' + (agg.totalUses / agg.users).toFixed(1) + ' 回' : '') +
-                sum('日付', day.slice(5).replace('-', '/'), isToday ? '今日' : '')
-            );
+                sum(range > 1 ? '延べ利用者数' : '利用者数', u(agg.users, '人'), devDeltaHtml(curUsers, prevUsers, lbl) || '登録アカウント') +
+                sum('ページ閲覧', u(agg.totalViews, '回'), agg.users ? '1人あたり ' + (agg.totalViews / agg.users).toFixed(1) + ' 回' : '') +
+                sum('機能の利用', u(agg.totalUses, '回'), agg.users ? '1人あたり ' + (agg.totalUses / agg.users).toFixed(1) + ' 回' : '') +
+                sum('1人の操作回数', agg.users ? u(ex.median, '回') : '-', agg.users ? '中央値（最多 ' + ex.max + ' 回）' : ''));
+            const sc = devUsageRowsData('screens', agg).filter(r => r.people).sort((a, b) => b.people - a.people || b.count - a.count);
+            const ft = devUsageRowsData('features', agg).filter(r => r.people).sort((a, b) => b.people - a.people || b.count - a.count);
+            const notes = [];
+            if (sc[0]) notes.push('いちばん開かれたページは「' + sc[0].label + '」（' + sc[0].people + '人・' + sc[0].count + '回）');
+            if (ft[0]) notes.push('いちばん使われた機能は「' + ft[0].label + '」（' + ft[0].people + '人・' + ft[0].count + '回）');
+            const unusedS = devUsageRowsData('screens', agg).filter(r => !r.people).length, unusedF = devUsageRowsData('features', agg).filter(r => !r.people).length;
+            if (agg.users && (unusedS || unusedF)) notes.push('この期間に一度も使われなかったもの：ページ ' + unusedS + ' 件・機能 ' + unusedF + ' 件');
+            if (agg.users && ex.hours.some(n => n)) { const h = ex.hours.indexOf(Math.max(...ex.hours)); notes.push('最後に使われた時間帯は ' + h + ':00〜' + (h + 1) + ':00 が最も多い（' + ex.hours[h] + '人）'); }
+            if (cnt) {
+                const wd = new Array(7).fill(0), wn = new Array(7).fill(0);
+                cnt.days.forEach((d, i) => { if (d === devUsageJstToday()) return; const w = new Date(d + 'T00:00:00Z').getUTCDay(); wd[w] += cnt.counts[i]; wn[w]++; });
+                const avg = wd.map((s, w) => wn[w] ? s / wn[w] : 0), best = avg.indexOf(Math.max(...avg));
+                if (Math.max(...avg) > 0) notes.push('直近8週間で最も人が多い曜日は「' + DEV_WD[best] + '曜日」（1日平均 ' + avg[best].toFixed(1) + '人）');
+                set('dev-usage-weekday', devBarsHtml([1, 2, 3, 4, 5, 6, 0].map(w => ({ l: DEV_WD[w], lab: DEV_WD[w], v: Math.round(avg[w] * 10) / 10, n: (Math.round(avg[w] * 10) / 10), t: DEV_WD[w] + '曜日：1日平均 ' + avg[w].toFixed(1) + '人' })), { h: '7.5rem' }));
+            } else set('dev-usage-weekday', '<p class="dev-card-desc" style="margin:0">読み込み中…</p>');
+            set('dev-usage-insights', notes.length ? '<ul>' + notes.map(n => '<li>' + escapeHtmlText(n) + '</li>').join('') + '</ul>' : '');
+            const insEl = document.getElementById('dev-usage-insights'); if (insEl) insEl.style.display = notes.length ? '' : 'none';
+            set('dev-usage-hours', agg.users ? devBarsHtml(ex.hours.map((v, h) => ({ l: h + '時', lab: h % 3 === 0 ? String(h) : '', v, show: v > 0, t: h + ':00〜' + (h + 1) + ':00：' + v + '人' })), { h: '7.5rem' }) : '<p class="dev-card-desc" style="margin:0">記録がありません</p>');
+            const dl = ['1〜4回', '5〜9回', '10〜19回', '20〜49回', '50回以上'];
+            set('dev-usage-depth', agg.users ? devBarsHtml(ex.depthB.map((v, i) => ({ l: dl[i], lab: dl[i], v, t: dl[i] + '：' + v + '人' })), { h: '7.5rem', hi: false }) : '<p class="dev-card-desc" style="margin:0">記録がありません</p>');
             set('dev-usage-screens', devUsageRowsHtml('screens', agg));
             set('dev-usage-features', devUsageRowsHtml('features', agg));
             if (typeof pmCountUpIn === 'function') pmCountUpIn('#dev-usage-sums .dev-usage-sum:not(:last-child) b, #dev-usage-screens .dev-usage-num b, #dev-usage-features .dev-usage-num b');
         }
+        function devUsageCsv() {
+            const L = devUsageLast; if (!L) { showToast('先にデータを読み込んでください'); return; }
+            const q = (s) => '"' + String(s).replace(/"/g, '""') + '"';
+            const lines = [['種類', '名前', '人数', '回数'].join(',')];
+            [['ページ', 'screens'], ['機能', 'features']].forEach(([n, k]) => devUsageRowsData(k, L.agg).sort((a, b) => b.people - a.people).forEach(r => lines.push([q(n), q(r.label), r.people, r.count].join(','))));
+            const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+            a.download = 'usage_' + (L.range > 1 ? devUsageAddDays(L.day, -(L.range - 1)) + '_' : '') + L.day + '.csv';
+            document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        }
+        /*DEV-USAGE-V2 END*/
         function devUsageError(e) {
             const denied = !!(e && e.code === 'permission-denied');
             const status = document.getElementById('dev-usage-status');
@@ -22142,7 +22518,7 @@ async function devAutoEnter() {
                     ? '読み取りが許可されていません。firestore.rules の usage_visits のルールを確認して「公開」してください（開発者のアカウントでログインしている必要があります）。'
                     : '取得に失敗しました（' + ((e && (e.code || e.message)) || '不明') + '）。';
             }
-            ['dev-usage-sums', 'dev-usage-screens', 'dev-usage-features', 'dev-usage-trend'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
+            ['dev-usage-sums', 'dev-usage-insights', 'dev-usage-weekday', 'dev-usage-hours', 'dev-usage-depth', 'dev-usage-screens', 'dev-usage-features', 'dev-usage-trend'].forEach(id => { const el = document.getElementById(id); if (el) el.innerHTML = ''; });
         }
         async function devUsageLoad(day) {
             const inp = document.getElementById('dev-usage-date');
@@ -22155,7 +22531,7 @@ async function devAutoEnter() {
             if (status) { status.className = 'dev-card-desc'; status.style.color = ''; status.textContent = '読み込み中…'; }
             const seq = ++devUsageSeq;
             try {
-                const res = await window.AppFirebase.loadUsageDay(day);
+                const res = await devUsageFetch(day);
                 if (seq !== devUsageSeq) return;
                 devUsageRender(day, res.docs, res.truncated);
                 devUsageLoadTrend(day);
@@ -22196,9 +22572,186 @@ async function devAutoEnter() {
             }
         }
         
+        /*DEV-SURVEY BEGIN*/
+        let devSurveyRows = [], devSurveyFilter = 'all', devSurveyLoaded = false;
+        function devSurveyFeatLabel(k) { const f = PM_SURVEY_FEATURES.find(x => x[0] === k); return f ? f[1] : (k || ''); }
+        function devSurveySetFilter(f) { devSurveyFilter = f; devSurveyRender(); }
+        async function devSurveyInit(force) {
+            const st = document.getElementById('dev-survey-status'); if (!st) return;
+            if (devSurveyLoaded && !force) { devSurveyRender(); return; }
+            st.style.color = ''; st.textContent = '読み込み中…';
+            try {
+                devSurveyRows = await window.AppFirebase.loadSurveys(500); devSurveyLoaded = true; devSurveyRender();
+            } catch (e) {
+                const denied = !!(e && e.code === 'permission-denied');
+                st.style.color = '#e11d48';
+                st.textContent = denied ? '読み取りが許可されていません。firestore.rules に survey_responses のルールを追加して「公開」してください。' : '取得に失敗しました（' + ((e && (e.code || e.message)) || '不明') + '）。';
+            }
+        }
+        function devSurveyDate(r) { const t = r.createdAt; const ms = t && t.toMillis ? t.toMillis() : 0; return ms ? new Date(ms + 9 * 3600000).toISOString().slice(0, 16).replace('T', ' ') : ''; }
+        function devSurveyRender() {
+            const rows = devSurveyRows, set = (id, h) => { const el = document.getElementById(id); if (el) el.innerHTML = h; };
+            const st = document.getElementById('dev-survey-status'); if (st) { st.style.color = ''; st.textContent = rows.length ? (rows.length >= 500 ? '新しい順に500件を集計しています。' : '全 ' + rows.length + ' 件を集計しています。') : 'まだ回答がありません。アプリを開いた人のうち、ときどき無作為に選ばれた人に表示されます。'; }
+            const n = rows.length, avg = n ? rows.reduce((a, r) => a + r.stars, 0) / n : 0;
+            const dist = [5, 4, 3, 2, 1].map(s => rows.filter(r => r.stars === s).length);
+            const sat = n ? Math.round((dist[0] + dist[1]) / n * 100) : 0, wishN = rows.filter(r => r.wish).length;
+            const sum = (l, v, s) => `<div class="dev-usage-sum"><small>${l}</small><b>${v}</b><span>${s || '&nbsp;'}</span></div>`;
+            const starStr = v => '<span class="dev-stars">' + [1, 2, 3, 4, 5].map(i => `<i class="${v >= i - 0.25 ? 'on' : v >= i - 0.75 ? 'half' : ''}">★</i>`).join('') + '</span>';
+            set('dev-survey-sums', sum('平均評価', n ? avg.toFixed(2) + '<small style="display:inline;font-size:.8rem"> / 5</small>' : '-', n ? starStr(avg) : '') + sum('回答数', n.toLocaleString('ja-JP') + '<small style="display:inline;font-size:.8rem"> 件</small>', '') + sum('満足（★4以上）', n ? sat + '<small style="display:inline;font-size:.8rem"> %</small>' : '-', n ? (dist[0] + dist[1]) + ' 件' : '') + sum('ほしい機能の記入', wishN + '<small style="display:inline;font-size:.8rem"> 件</small>', n ? Math.round(wishN / n * 100) + '% の人が記入' : ''));
+            const maxD = Math.max(1, ...dist);
+            set('dev-survey-dist', n ? [5, 4, 3, 2, 1].map((s, i) => `<div class="dev-usage-row"><span class="dev-usage-name">${'★'.repeat(s)}<span style="opacity:.25">${'★'.repeat(5 - s)}</span></span><span class="dev-usage-bar"><i style="width:${Math.round(dist[i] / maxD * 100)}%"></i></span><span class="dev-usage-num"><b>${dist[i]}</b>件<small> ・${Math.round(dist[i] / n * 100)}%</small></span></div>`).join('') : '<p class="dev-card-desc" style="margin:0">回答がありません</p>');
+            const byWave = {}; rows.forEach(r => { const w = r.wave || '-'; (byWave[w] || (byWave[w] = { n: 0, s: 0 })); byWave[w].n++; byWave[w].s += r.stars; });
+            const waves = Object.keys(byWave).sort().reverse().slice(0, 8).reverse();
+            set('dev-survey-wave', waves.length ? devBarsHtml(waves.map(w => ({ l: w.replace('q', ' 第') + '四半期', lab: w.replace('q', '/Q'), v: Math.round(byWave[w].s / byWave[w].n * 100) / 100, n: (byWave[w].s / byWave[w].n).toFixed(1), t: w + '：平均 ' + (byWave[w].s / byWave[w].n).toFixed(2) + '（' + byWave[w].n + '件）' })), { h: '7.5rem', hi: false }) : '<p class="dev-card-desc" style="margin:0">回答がありません</p>');
+            const fav = {}; rows.forEach(r => { if (r.fav) (fav[r.fav] || (fav[r.fav] = { n: 0, s: 0 })); if (r.fav) { fav[r.fav].n++; fav[r.fav].s += r.stars; } });
+            const favRows = Object.keys(fav).map(k => ({ k, l: devSurveyFeatLabel(k), n: fav[k].n, avg: fav[k].s / fav[k].n })).sort((a, b) => b.n - a.n);
+            const favTotal = favRows.reduce((a, r) => a + r.n, 0), maxF = Math.max(1, ...favRows.map(r => r.n));
+            set('dev-survey-fav', favRows.length ? devDonutHtml(favRows.map(r => ({ l: r.l, v: r.n })), favTotal, '件') + favRows.map((r, i) => `<div class="dev-usage-row"><span class="dev-usage-name"><em class="dev-rank">${i + 1}</em>${escapeHtmlText(r.l)}</span><span class="dev-usage-bar"><i style="width:${Math.round(r.n / maxF * 100)}%"></i></span><span class="dev-usage-num"><b>${r.n}</b>人<small> ・${Math.round(r.n / favTotal * 100)}% ・平均★${r.avg.toFixed(1)}</small></span></div>`).join('') : '<p class="dev-card-desc" style="margin:0">回答がありません</p>');
+            let list = rows.filter(r => r.wish);
+            if (devSurveyFilter === 'low') list = list.filter(r => r.stars <= 2);
+            const seg = devSegHtml([['all', 'すべて'], ['low', '★2以下']], devSurveyFilter, 'devSurveySetFilter');
+            set('dev-survey-wishes', '<div class="dev-ut-bar">' + seg + '<span class="dev-log-note" style="margin:0">' + list.length + ' 件</span></div>' + (list.length ? list.slice(0, 100).map(r => `<div class="dev-wish"><div class="dev-wish-top"><span class="dev-stars sm">${[1, 2, 3, 4, 5].map(i => `<i class="${r.stars >= i ? 'on' : ''}">★</i>`).join('')}</span>${r.fav ? `<span class="dev-log-badge t-feature">${escapeHtmlText(devSurveyFeatLabel(r.fav))}</span>` : ''}<span class="dev-log-time" style="margin-left:auto;font-size:.75rem">${devSurveyDate(r)}</span><button type="button" class="dev-wish-del" onclick="devSurveyDelete('${escapeHtmlText(r.id)}')" aria-label="削除" title="この回答を削除">×</button></div><p>${escapeHtmlText(r.wish)}</p></div>`).join('') : '<p class="dev-card-desc" style="margin:0">この条件の記入はありません</p>'));
+        }
+        async function devSurveyDelete(id) {
+            if (!confirm('この回答を削除しますか？')) return;
+            try { await window.AppFirebase.deleteSurvey(id); devSurveyRows = devSurveyRows.filter(r => r.id !== id); devSurveyRender(); showToast('削除しました'); }
+            catch (e) { showToast('削除できませんでした（' + ((e && e.code) || '不明') + '）'); }
+        }
+        function devSurveyCsv() {
+            if (!devSurveyRows.length) { showToast('出力できる回答がありません'); return; }
+            const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+            const lines = [['日時(JST)', '期間', '評価', 'お気に入りの機能', 'ほしい機能'].join(',')].concat(devSurveyRows.map(r => [devSurveyDate(r), r.wave, r.stars, devSurveyFeatLabel(r.fav), r.wish].map(q).join(',')));
+            const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'survey.csv';
+            document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        }
+        /*DEV-SURVEY END*/
         let devLogDay = '', devLogNext = null, devLogSeq = 0, devLogShown = 0, devLogAllRows = [], _devLogProfErr = false;
         const _devLogProfiles = new Map(), _devLogPending = new Set();
         function devLogBase() { try { return (typeof PM_REPORT_URL !== 'undefined' ? PM_REPORT_URL : '').replace(/\/report$/, ''); } catch (e) { return ''; } }
+        /*DEV-LOG-V2 BEGIN*/
+        function devLogSetType(t) { const s = document.getElementById('dev-log-type'); if (s) s.value = t; devLogLoad(); }
+        function devLogSyncSeg() {
+            const t = (document.getElementById('dev-log-type') || {}).value || '';
+            document.querySelectorAll('#dev-log-seg button').forEach(b => b.classList.toggle('is-on', (b.dataset.t || '') === t));
+        }
+        function devLogTop(rows, fn, n) {
+            const m = new Map(); rows.forEach(r => { const k = fn(r); if (k) m.set(k, (m.get(k) || 0) + 1); });
+            return [...m.entries()].sort((a, b) => b[1] - a[1]).slice(0, n);
+        }
+        function devLogBarList(items, total, onclick) {
+            if (!items.length) return '<p class="dev-card-desc" style="margin:0">情報なし</p>';
+            const max = Math.max(1, ...items.map(i => i[1]));
+            return items.map(([k, n, label]) => `<div class="dev-usage-row"><span class="dev-usage-name">${onclick ? `<button type="button" class="dev-log-link" data-q="${escapeHtmlText(k)}" onclick="devLogFilter(this.dataset.q)">${escapeHtmlText(label || k)}</button>` : escapeHtmlText(label || k)}</span><span class="dev-usage-bar"><i style="width:${Math.round(n / max * 100)}%"></i></span><span class="dev-usage-num"><b>${n}</b>件<small> ・${Math.round(n / total * 100)}%</small></span></div>`).join('');
+        }
+        function devLogSummaryRender() {
+            const el = document.getElementById('dev-log-summary'); if (!el) return;
+            const rows = devLogAllRows;
+            if (!rows.length) { el.style.display = 'none'; el.innerHTML = ''; return; }
+            el.style.display = '';
+            const n = rows.length, users = new Set(rows.filter(r => r.uid).map(r => r.uid)).size, ips = new Set(rows.filter(r => r.ip).map(r => r.ip)).size;
+            const cType = t => rows.filter(r => (r.type || 'session') === t).length;
+            const hours = new Array(24).fill(0); rows.forEach(r => { if (r.ts) hours[new Date(r.ts + 9 * 3600000).getUTCHours()]++; });
+            const lab = window.PM_USAGE_LABELS || { screens: {}, features: {} };
+            const topU = devLogTop(rows, r => r.uid, 5).map(([k, c]) => { const p = _devLogProfiles.get(k); return [k, c, (p && p.nickname) ? p.nickname : 'ID ' + String(k).slice(0, 8) + '…']; });
+            const topScreen = devLogTop(rows.filter(r => r.type === 'screen'), r => r.key, 5).map(([k, c]) => [k, c, (lab.screens && lab.screens[k]) || k]);
+            const sum = (l, v, s) => `<div class="dev-usage-sum"><small>${l}</small><b>${v}</b><span>${s || '&nbsp;'}</span></div>`;
+            const part = (title, body) => `<div class="dev-log-part"><h4>${title}</h4>${body}</div>`;
+            el.innerHTML = '<h3 class="dev-card-title"><i data-lucide="bar-chart-3" class="w-4 h-4"></i>この日の集計<small class="dev-log-note">読み込んだ ' + n + ' 件ぶん</small></h3>'
+                + '<div class="dev-usage-sums">' + sum('記録の件数', n.toLocaleString('ja-JP'), '画面 ' + cType('screen') + '・機能 ' + cType('feature') + '・起動 ' + cType('session'))
+                + sum('ユーザー数', users, 'ID の種類') + sum('IPアドレス数', ips, '回線の種類') + sum('いちばん多い時間', (() => { const h = hours.indexOf(Math.max(...hours)); return h + ':00台'; })(), Math.max(...hours) + ' 件') + '</div>'
+                + '<div class="dev-log-grid">'
+                + part('時間帯ごとの件数', devBarsHtml(hours.map((v, h) => ({ l: h + '時', lab: h % 3 === 0 ? String(h) : '', v, show: v > 0, t: h + ':00台：' + v + '件' })), { h: '6.5rem' }))
+                + part('よく動いている人（押すと絞り込み）', devLogBarList(topU, n, true))
+                + part('端末（OS）', devLogBarList(devLogTop(rows, r => r.os, 5), n))
+                + part('ブラウザ', devLogBarList(devLogTop(rows, r => r.browser, 5), n))
+                + part('地域', devLogBarList(devLogTop(rows, r => [r.country, r.region].filter(Boolean).join(' / '), 5), n))
+                + part('よく開かれた画面', devLogBarList(topScreen, n))
+                + '</div>';
+            if (typeof lucide !== 'undefined') lucide.createIcons();
+        }
+        function devLogCsv() {
+            if (!devLogAllRows.length) { showToast('出力できる記録がありません'); return; }
+            const lab = window.PM_USAGE_LABELS || { screens: {}, features: {} };
+            const q = s => '"' + String(s == null ? '' : s).replace(/"/g, '""') + '"';
+            const head = ['日時(JST)', '種類', '内容', 'ユーザーID', 'ニックネーム', 'IP', '国', '地域', '市', 'ブラウザ', 'OS', '端末'];
+            const lines = [head.join(',')].concat(devLogAllRows.map(r => {
+                const p = _devLogProfiles.get(r.uid), what = r.type === 'screen' ? ((lab.screens || {})[r.key] || r.key) : r.type === 'feature' ? ((lab.features || {})[r.key] || r.key) : 'アプリを開いた';
+                return [new Date(r.ts + 9 * 3600000).toISOString().slice(0, 19).replace('T', ' '), r.type || 'session', what, r.uid, p && p.nickname, r.ip, r.country, r.region, r.city, r.browser, r.os, r.device].map(q).join(',');
+            }));
+            const blob = new Blob(['﻿' + lines.join('\r\n')], { type: 'text/csv;charset=utf-8' });
+            const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'accesslog_' + devLogDay + '.csv';
+            document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+        }
+        /*DEV-LOG-V2 END*/
+        /*DEV-LOG-USER BEGIN*/
+        const devLogUserCache = new Map();
+        function devLogIsUid(q) { return /^[A-Za-z0-9_-]{12,}$/.test(q || ''); }
+        async function devLogUserFetch(uid, days) {
+            const rows = [], today = devUsageJstToday();
+            const list = []; for (let i = 0; i < days; i++) list.push(devUsageAddDays(today, -i));
+            let cursor = 0;
+            async function worker() {
+                while (cursor < list.length) {
+                    const day = list[cursor++]; let before = null;
+                    for (let page = 0; page < 5; page++) {
+                        const data = await devLogRequest(day, before, { q: uid, type: '' });
+                        (data.rows || []).forEach(r => { if (r.uid === uid) rows.push(r); });
+                        before = data.next || null; if (!before) break;
+                    }
+                }
+            }
+            await Promise.all([worker(), worker(), worker()]);
+            return rows;
+        }
+        async function devLogUserRun(uid, days) {
+            const box = document.getElementById('dev-log-user'); if (!box) return;
+            box.innerHTML = '<p class="dev-card-desc" style="margin:0">直近' + days + '日の記録を集めています…</p>';
+            try {
+                const key = uid + '|' + days; let rows = devLogUserCache.get(key);
+                if (!rows) { rows = await devLogUserFetch(uid, days); devLogUserCache.set(key, rows); }
+                devLogUserRender(uid, days, rows);
+            } catch (e) { box.innerHTML = '<p class="dev-card-desc" style="margin:0;color:#e11d48">' + escapeHtmlText((e && e.message) || '取得できませんでした') + '</p>'; }
+        }
+        function devLogUserRender(uid, days, rows) {
+            const box = document.getElementById('dev-log-user'); if (!box) return;
+            box._last = { uid, days, rows };
+            const lab = window.PM_USAGE_LABELS || { screens: {}, features: {} };
+            const p = _devLogProfiles.get(uid), name = (p && p.nickname) || 'ID ' + uid.slice(0, 8) + '…';
+            const seg = devSegHtml([[7, '7日'], [14, '14日'], [30, '30日']], days, "devLogUserSetDays");
+            if (!rows.length) { box.innerHTML = `<div class="dev-ut-bar"><b>${escapeHtmlText(name)}</b>${seg}</div><p class="dev-card-desc" style="margin:0">直近${days}日の記録はありません</p>`; return; }
+            const sc = rows.filter(r => r.type === 'screen'), ft = rows.filter(r => r.type === 'feature'), ss = rows.filter(r => r.type === 'session');
+            const dayset = new Set(rows.map(r => new Date(r.ts + 9 * 3600000).toISOString().slice(0, 10)));
+            const hours = new Array(24).fill(0); rows.forEach(r => { hours[new Date(r.ts + 9 * 3600000).getUTCHours()]++; });
+            const topN = (arr, map) => devLogTop(arr, r => r.key, 6).map(([k, c]) => [k, c, (map && map[k]) || k]);
+            const dev = devLogTop(rows, r => [r.os, r.browser].filter(Boolean).join(' / '), 3);
+            const peak = hours.indexOf(Math.max(...hours));
+            const topS = topN(sc, lab.screens)[0], topF = topN(ft, lab.features)[0];
+            const lines = [];
+            if (topS) lines.push('いちばん開く画面は「' + topS[2] + '」（' + topS[1] + '回）');
+            if (topF) lines.push('いちばん使う機能は「' + topF[2] + '」（' + topF[1] + '回）');
+            lines.push('よく使う時間帯は ' + peak + ':00台、' + days + '日のうち ' + dayset.size + ' 日使っています（アプリを開いた回数 ' + ss.length + ' 回）');
+            const sum = (l, v, s) => `<div class="dev-usage-sum"><small>${l}</small><b>${v}</b><span>${s || '&nbsp;'}</span></div>`;
+            const part = (t, b) => `<div class="dev-log-part"><h4>${t}</h4>${b}</div>`;
+            box.innerHTML = `<div class="dev-ut-bar"><b style="font-size:.95rem">${escapeHtmlText(name)}</b><span class="dev-log-note" style="margin:0">の使い方</span><span style="margin-left:auto">${seg}</span></div>`
+                + '<div class="dev-usage-sums">' + sum('使った日数', dayset.size + '<small style="display:inline;font-size:.8rem"> 日</small>', '直近' + days + '日') + sum('画面を開いた', sc.length + '<small style="display:inline;font-size:.8rem"> 回</small>', '') + sum('機能を使った', ft.length + '<small style="display:inline;font-size:.8rem"> 回</small>', '') + sum('アプリを開いた', ss.length + '<small style="display:inline;font-size:.8rem"> 回</small>', '') + '</div>'
+                + '<div class="dev-insights"><ul>' + lines.map(l => '<li>' + escapeHtmlText(l) + '</li>').join('') + '</ul></div>'
+                + '<div class="dev-log-grid">' + part('よく開く画面', devLogBarList(topN(sc, lab.screens), Math.max(1, sc.length)))
+                + part('よく使う機能', devLogBarList(topN(ft, lab.features), Math.max(1, ft.length)))
+                + part('時間帯', devBarsHtml(hours.map((v, h) => ({ l: h + '時', lab: h % 3 === 0 ? String(h) : '', v, show: v > 0, t: h + ':00台：' + v + '件' })), { h: '6.5rem' }))
+                + part('使っている端末', devLogBarList(dev, rows.length)) + '</div>';
+        }
+        function devLogUserSetDays(n) { const q = ((document.getElementById('dev-log-q') || {}).value || '').trim(); if (devLogIsUid(q)) devLogUserRun(q, n); }
+        function devLogUserSync() {
+            const el = document.getElementById('dev-log-usercard'); if (!el) return;
+            const q = ((document.getElementById('dev-log-q') || {}).value || '').trim();
+            if (!devLogIsUid(q)) { el.style.display = 'none'; return; }
+            el.style.display = '';
+            const box = document.getElementById('dev-log-user');
+            if (box && box.dataset.uid !== q) { box.dataset.uid = q; devLogUserRun(q, 14); }
+            else if (box && box._last && box._last.uid === q) devLogUserRender(q, box._last.days, box._last.rows);
+        }
+        /*DEV-LOG-USER END*/
         function devLogInit() { devLogLoad(devLogDay || devUsageJstToday()); }
         function devLogToday() { devLogLoad(devUsageJstToday()); }
         function devLogShift(n) { devLogLoad(devUsageAddDays(devLogDay || devUsageJstToday(), n)); }
@@ -22213,13 +22766,14 @@ async function devAutoEnter() {
             el.style.color = isErr ? '#e11d48' : '';
             el.textContent = text;
         }
-        async function devLogRequest(day, before) {
+        async function devLogRequest(day, before, o) {
+            o = o || {};
             const base = devLogBase();
             if (!base) throw new Error('WorkerのURLが分かりません');
             const token = await window.AppFirebase.getIdToken();
             if (!token) throw new Error('ログインしていません');
-            const type = (document.getElementById('dev-log-type') || {}).value || '';
-            const q = ((document.getElementById('dev-log-q') || {}).value || '').trim();
+            const type = o.type != null ? o.type : ((document.getElementById('dev-log-type') || {}).value || '');
+            const q = o.q != null ? o.q : ((document.getElementById('dev-log-q') || {}).value || '').trim();
             const params = new URLSearchParams({ day, limit: '100' });
             if (type) params.set('type', type);
             if (q) params.set('q', q);
@@ -22266,7 +22820,7 @@ async function devAutoEnter() {
             const dev = [r.browser, r.os, r.device].filter(Boolean).join(' / ');
             const extra = [r.standalone ? 'ホーム画面から起動' : '', (r.vw && r.vh) ? r.vw + '×' + r.vh : '', r.ref ? '参照元 ' + r.ref : ''].filter(Boolean).join('・');
             return `<div class="dev-log-row">
-                <div class="dev-log-main"><span class="dev-log-time">${time}</span><span class="dev-log-badge">${esc(badge)}</span>${what ? '<span>' + esc(what) + '</span>' : ''}</div>
+                <div class="dev-log-main"><span class="dev-log-time">${time}</span><span class="dev-log-badge t-${esc(r.type || 'session')}">${esc(badge)}</span>${what ? '<span>' + esc(what) + '</span>' : ''}</div>
                 ${devLogWhoHtml(r)}
                 <div class="dev-log-sub">IP ${ip}${place ? '　' + esc(place) : ''}</div>
                 <div class="dev-log-sub">${esc(dev || '端末情報なし')}${extra ? '　' + esc(extra) : ''}</div>
@@ -22275,6 +22829,7 @@ async function devAutoEnter() {
         function devLogRenderAll() {
             const list = document.getElementById('dev-log-list'); if (!list) return;
             list.innerHTML = devLogAllRows.length ? devLogAllRows.map(devLogRowHtml).join('') : '<p class="dev-card-desc" style="margin:0">この条件の記録はありません</p>';
+            devLogSummaryRender(); devLogSyncSeg(); devLogUserSync();
             if (typeof lucide !== 'undefined') lucide.createIcons();
         }
         async function devLogEnsureProfiles() {
