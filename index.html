@@ -782,6 +782,20 @@ html.dark .dev-log-link { color: #e2e8f0; }
             max-height: calc(100dvh - var(--bottom-tab-h, 0px) - 2rem);
         }
         #schedule-detail-modal-card > #schedule-detail-color-bar { flex-shrink: 0; }
+        #schedule-input-modal-card input:not([type=checkbox]):not([type=hidden]),
+        #schedule-input-modal-card select,
+        #schedule-input-modal-card textarea,
+        #schedule-input-modal-card .sched-subject-wrap { background-color:#f8fafc !important; border:1.5px solid #e2e8f0 !important; border-radius:12px !important; padding:10px 12px !important; font-size:16px !important; min-height:44px; box-sizing:border-box; transition:border-color .15s, background-color .15s, box-shadow .15s; }
+        #schedule-input-modal-card .sched-subject-wrap { padding:0 4px 0 12px !important; }
+        #schedule-input-modal-card .sched-subject-wrap input#schedule-input-subject:not([type=checkbox]):not([type=hidden]) { background:transparent !important; background-color:transparent !important; border-radius:0 !important; min-height:0 !important; border:0 !important; padding:10px 0 !important; min-height:0; box-shadow:none !important; }
+        #schedule-input-modal-card textarea { min-height:84px; line-height:1.5; }
+        #schedule-input-modal-card .sched-subject-wrap input#schedule-input-subject:focus { background:transparent !important; background-color:transparent !important; box-shadow:none !important; border:0 !important; }
+        #schedule-input-modal-card input:not([type=checkbox]):focus, #schedule-input-modal-card select:focus, #schedule-input-modal-card textarea:focus, #schedule-input-modal-card .sched-subject-wrap:focus-within { background-color:#fff !important; border-color:#fb7185 !important; box-shadow:0 0 0 3px rgba(251,113,133,.18) !important; outline:none; }
+        #schedule-input-modal-card .sched-color-trigger:focus-visible { outline:2px solid #fb7185; outline-offset:2px; }
+        .dark #schedule-input-modal-card input:not([type=checkbox]):not([type=hidden]), .dark #schedule-input-modal-card select, .dark #schedule-input-modal-card textarea, .dark #schedule-input-modal-card .sched-subject-wrap { background-color:#111a2e !important; border-color:#27324a !important; }
+        .dark #schedule-input-modal-card .sched-subject-wrap input#schedule-input-subject:not([type=checkbox]):not([type=hidden]), .dark #schedule-input-modal-card .sched-subject-wrap input#schedule-input-subject:focus { background:transparent !important; background-color:transparent !important; }
+        .dark #schedule-input-modal-card input:not([type=checkbox]):focus, .dark #schedule-input-modal-card select:focus, .dark #schedule-input-modal-card textarea:focus, .dark #schedule-input-modal-card .sched-subject-wrap:focus-within { background-color:#0c1220 !important; }
+        #schedule-input-modal-card .px-6.pb-5.space-y-3\.5 { row-gap:0; }
         #schedule-detail-modal-card > .p-6 {
             flex: 1 1 auto;
             min-height: 0;
@@ -6165,6 +6179,15 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 <div class="flex items-start space-x-3">
                     <i data-lucide="text-cursor-input" class="w-4 h-4 text-slate-400 mt-2.5 shrink-0"></i>
                     <input type="text" id="schedule-input-title" placeholder="タイトルを入力（例：1学期期末考査）" class="w-full px-0 py-2 bg-transparent border-0 border-b-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none focus:border-rose-400 placeholder:text-slate-400 placeholder:font-normal">
+                    <div class="relative shrink-0" id="schedule-color-dd">
+                        <button type="button" id="schedule-color-trigger" onclick="toggleScheduleColorMenu(event)" aria-label="色を選ぶ" aria-haspopup="true" class="sched-color-trigger flex items-center justify-center gap-1.5 px-2.5 rounded-xl border border-slate-300 dark:border-slate-600 bg-white dark:bg-slate-900" style="height:44px;min-width:56px;">
+                            <span id="schedule-color-dot" style="width:20px;height:20px;border-radius:50%;display:inline-block;background:#fff;border:2px dashed #cbd5e1;box-sizing:border-box;"></span>
+                            <svg width="10" height="6" viewBox="0 0 10 6" aria-hidden="true"><path d="M0 0l5 6 5-6z" fill="#64748b"/></svg>
+                        </button>
+                        <div id="schedule-color-menu" class="hidden absolute z-20 p-3 rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 shadow-xl" style="right:0;top:50px;width:232px;">
+                            <div id="schedule-input-colors" class="grid grid-cols-5 gap-2.5"></div>
+                        </div>
+                    </div>
                 </div>
                 <div class="flex items-start space-x-3">
                     <i data-lucide="calendar" class="w-4 h-4 text-slate-400 mt-2.5 shrink-0"></i>
@@ -6172,7 +6195,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 </div>
                 <div class="flex items-start space-x-3">
                     <i data-lucide="book" class="w-4 h-4 text-slate-400 mt-2.5 shrink-0"></i>
-                    <div class="w-full flex items-center border-b-2 border-slate-200 dark:border-slate-700 focus-within:border-rose-400">
+                    <div class="sched-subject-wrap w-full flex items-center border-b-2 border-slate-200 dark:border-slate-700 focus-within:border-rose-400">
                         <input type="text" id="schedule-input-subject" placeholder="教科（任意・手入力もできます）" class="w-full py-2 bg-transparent border-0 text-sm font-bold text-slate-900 dark:text-white focus:outline-none placeholder:text-slate-400 placeholder:font-normal">
                         <button type="button" onclick="openScheduleSubjectPicker()" title="リストから選ぶ" class="shrink-0 p-1.5 -mr-1.5 text-slate-400 hover:text-rose-500 transition-colors">
                             <i data-lucide="list" class="w-4 h-4"></i>
@@ -6190,36 +6213,24 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
 <select id="schedule-input-repeat" onchange="onScheduleRepeatChange()" class="flex-1 min-w-0 py-2 bg-transparent dark:bg-[#0c1220] border-0 border-b-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none"><option value="none">繰り返さない</option><option value="daily">毎日</option><option value="weekly">毎週</option><option value="monthly">毎月</option></select>
 <input type="date" id="schedule-input-until" title="繰り返しの終わり（空なら2年先まで）" class="hidden w-32 py-2 bg-transparent border-0 border-b-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none"></div>
 <div class="flex items-center space-x-3"><i data-lucide="bell" class="w-4 h-4 text-slate-400 shrink-0"></i>
-<select id="schedule-input-notifymin" class="flex-1 min-w-0 py-2 bg-transparent dark:bg-[#0c1220] border-0 border-b-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none"><option value="">通知しない</option><option value="0">開始時刻に通知</option><option value="10">10分前</option><option value="30">30分前</option><option value="60">1時間前</option><option value="1440">1日前</option></select></div>
-<p class="text-[10px] text-slate-400 pl-7 -mt-2">通知は、アプリを閉じていても届きます（初めてのときは、通知を許可してください）</p>
-<div class="flex items-center space-x-3"><i data-lucide="palette" class="w-4 h-4 text-slate-400 shrink-0"></i><div id="schedule-input-colors" class="grid grid-cols-5 gap-3 p-1 flex-1 min-w-0"></div></div>
-                <div id="schedule-input-dev-section" class="hidden bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-2xl p-3.5 space-y-3">
-                    <label class="flex items-center justify-between cursor-pointer">
-                        <span class="text-[11px] font-black text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5">
-                            <i data-lucide="megaphone" class="w-3.5 h-3.5"></i><span>学校全体に公開する予定として保存</span>
-                        </span>
-                        <input type="checkbox" id="schedule-input-publish-toggle" onchange="onSchedulePublishToggle()" class="w-4 h-4 accent-cyan-500">
+<select id="schedule-input-notifymin" onchange="onScheduleNotifyChange()" class="flex-1 min-w-0 py-2 bg-transparent dark:bg-[#0c1220] border-0 border-b-2 border-slate-200 dark:border-slate-700 text-sm font-bold text-slate-900 dark:text-white focus:outline-none"><option value="">通知しない</option><option value="0">予定の開始時刻</option><option value="5">5 分前</option><option value="10">10 分前</option><option value="15">15 分前</option><option value="30">30 分前</option><option value="60">1 時間前</option><option value="1440">1 日前</option><option value="custom">カスタム...</option></select><span id="schedule-notify-custom" class="hidden items-center gap-1 shrink-0"><input type="number" id="schedule-input-notifycustom" min="0" max="43200" inputmode="numeric" placeholder="45" class="w-20 text-right"><span class="text-xs font-bold text-slate-500">分前</span></span></div>
+<p id="schedule-notify-hint" class="text-[10px] text-slate-400 pl-7 -mt-2">通知は、アプリを閉じていても届きます（初めてのときは、通知を許可してください）</p>
+                <div id="schedule-input-dev-section" class="hidden">
+                    <label class="flex items-center space-x-3 cursor-pointer min-h-[44px]">
+                        <i data-lucide="megaphone" class="w-4 h-4 text-slate-400 shrink-0"></i>
+                        <span class="flex-1 text-sm font-bold text-slate-700 dark:text-slate-200">全体の通知として公開</span>
+                        <input type="checkbox" id="schedule-input-publish-toggle" onchange="onSchedulePublishToggle()" class="w-5 h-5 accent-rose-500">
                     </label>
-                    <div id="schedule-input-publish-fields" class="hidden space-y-3 pt-1 border-t border-slate-200 dark:border-slate-700">
-                        <div>
-                            <div class="flex items-center justify-between mb-1">
-                                <label class="text-[10px] font-bold text-slate-500 dark:text-slate-400">対象クラス（複数選択可・未選択なら全員に表示）</label>
-                                <div class="flex items-center gap-2 shrink-0">
-                                    <button type="button" onclick="scheduleInputClassSelectAll()" class="text-[10px] font-black text-cyan-600 dark:text-cyan-400 hover:underline">全選択</button>
-                                    <button type="button" onclick="scheduleInputClassClear()" class="text-[10px] font-black text-slate-400 hover:underline">解除</button>
-                                </div>
+                    <div id="schedule-input-publish-fields" class="hidden pl-7 pt-1 space-y-1.5">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-bold text-slate-500 dark:text-slate-400">対象クラス（未選択なら全員）</span>
+                            <div class="flex items-center gap-3 shrink-0">
+                                <button type="button" onclick="scheduleInputClassSelectAll()" class="text-[11px] font-black text-rose-500 hover:underline">全選択</button>
+                                <button type="button" onclick="scheduleInputClassClear()" class="text-[11px] font-black text-slate-400 hover:underline">解除</button>
                             </div>
-                            <div id="schedule-input-class-checks" class="flex flex-wrap gap-1.5"></div>
-                            <p id="schedule-input-class-summary" class="text-[10px] text-slate-400 dark:text-slate-500 mt-1.5"></p>
                         </div>
-                        <div>
-                            <label class="text-[10px] font-black text-cyan-700 dark:text-cyan-300 flex items-center gap-1.5 mb-1">
-                                <i data-lucide="bell" class="w-3.5 h-3.5"></i><span>通知日時（任意）</span>
-                            </label>
-                            <p class="text-[10px] text-slate-500 dark:text-slate-400 mb-1.5">指定した日時に、アプリを閉じていても、ユーザーの端末へ通知が届きます（通知の許可が必要です）。</p>
-                            <input type="datetime-local" id="schedule-input-notify" class="w-full px-3 py-2 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg text-xs font-bold text-slate-900 dark:text-white focus:outline-none focus:border-cyan-400">
-                        </div>
-                        <p class="text-[10px] text-slate-500 dark:text-slate-400 leading-relaxed">保存すると「変更を保存」状態になります。実際に全員に反映するには、開発者ダッシュボードの「GitHubに保存して公開」を押してください。</p>
+                        <div id="schedule-input-class-checks" class="flex flex-wrap gap-1.5"></div>
+                        <p id="schedule-input-class-summary" class="hidden"></p>
                     </div>
                 </div>
 
@@ -13465,16 +13476,15 @@ const dk = isDocked(d);
                 <div class="cal-bg sticky z-20 pb-2" style="top:${CAL_STICKY_TOP};">
                     <div class="flex items-center justify-between ${allDay ? 'mb-2' : ''}">
                         <p class="text-xs font-black ${date === todayStr ? 'text-rose-500' : 'text-slate-700 dark:text-slate-200'}">${Number(date.slice(5, 7))}月${Number(date.slice(8))}日（<span class="${wd === '日' ? 'cal-sun' : wd === '土' ? 'cal-sat' : ''}">${wd}</span>）${date === todayStr ? '・今日' : ''}</p>
-                        <span class="text-[10px] font-bold text-slate-400">右下の＋で予定を追加</span>
+                        <span class="text-[10px] font-bold text-slate-400">空いている枠をタップして追加</span>
                     </div>
                     ${allDay ? `<div class="flex items-start gap-2 pb-2 border-b border-slate-200 dark:border-slate-700"><span class="w-10 shrink-0 text-right text-[10px] font-bold text-slate-400 pt-1">終日</span><div class="flex-1 flex flex-wrap gap-1.5">${allDay}</div></div>` : ''}
                 </div>
-                <div id="cal-day-grid" class="relative" style="height:${hh(24)};">
+                <div id="cal-day-grid" class="relative" style="height:${hh(24)};cursor:pointer;" onclick="calDayGridClick(event)">
                     ${lines}
                     <div class="absolute" style="left:46px;right:2px;top:0;bottom:0;">${blocks}</div>
                     ${nowLine}
-                </div>
-                <div class="sticky z-30 pointer-events-none" style="bottom:calc(5.5rem + env(safe-area-inset-bottom, 0px));height:0;"><button type="button" aria-label="${Number(date.slice(5, 7))}月${Number(date.slice(8))}日に予定を追加" onclick="calAddAtDate('${date}')" class="pointer-events-auto absolute flex items-center justify-center rounded-full bg-rose-500 text-white shadow-lg active:scale-95" style="right:6px;bottom:0;width:48px;height:48px;font-size:28px;line-height:1;">＋</button></div>`;
+                </div>`;
             calSyncCtlH();
             calAutoScroll('day', 'cal-day-grid');
             _calDayLastDate = date;
@@ -13496,7 +13506,6 @@ const dk = isDocked(d);
             calSelectedDate = date;
             openScheduleInputModal(null, date, `${p(Math.floor(mins / 60))}:${p(mins % 60)}`);
         }
-        function calAddAtDate(date) { calSelectedDate = date; openScheduleInputModal(null, date); }
         function calWeekHeadClick(date) { calSelectedDate = date; calSetView('day'); }
         let _calWeekLast = null;
         function renderCalWeekTimeline() {
@@ -13571,14 +13580,14 @@ const dk = isDocked(d);
                     return `<button type="button" onclick="event.stopPropagation(); openScheduleViewModal(${schedIdArg(e.s.id)})" class="cal-ev absolute text-left overflow-hidden rounded-md px-1 py-0.5 text-[10px] font-bold leading-tight" style="top:${top};height:max(18px,calc(var(--cal-h, 48px) * ${(e.en - e.st) / 60} - 2px));left:calc(${l}% + 1px);width:calc(${w}% - 2px);background:${st.bg};color:${st.tc};${st.edge}" title="${escapeHtml(range + ' ' + e.s.title)}"><span class="block truncate">${escapeHtml(e.s.title)}</span>${h >= 34 ? `<span class="block truncate opacity-80 text-[9px]">${escapeHtml(e.s.time)}</span>` : ''}</button>`;
                 }).join('');
                 const nowMarker = isToday ? `<div class="absolute pointer-events-none z-10" style="left:0;right:0;top:${hh(nowMin / 60)};border-top:2px solid #ef4444;"><span style="position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:#ef4444;"></span></div>` : '';
-                return `<div class="cal-wk-col relative border-l border-slate-100 dark:border-slate-800 ${isToday ? 'bg-rose-50/40 dark:bg-rose-950/10' : ''} ${isSel ? 'cal-wk-sel' : ''}" data-date="${c.d}" style="display:flex;flex-direction:column;height:${hh(24)};">${blocks}${nowMarker}<div class="sticky z-20 pointer-events-none" style="margin-top:auto;bottom:calc(5.5rem + env(safe-area-inset-bottom, 0px));height:0;"><button type="button" aria-label="${Number(c.d.slice(5, 7))}月${Number(c.d.slice(8))}日に予定を追加" onclick="event.stopPropagation(); calAddAtDate('${c.d}')" class="pointer-events-auto absolute flex items-center justify-center rounded-full bg-rose-500 text-white shadow-md active:scale-95" style="right:1px;bottom:0;width:26px;height:26px;font-size:18px;line-height:1;">＋</button></div></div>`;
+                return `<div class="cal-wk-col relative border-l border-slate-100 dark:border-slate-800 ${isToday ? 'bg-rose-50/40 dark:bg-rose-950/10' : ''} ${isSel ? 'cal-wk-sel' : ''}" data-date="${c.d}" onclick="calWeekGridClick(event,'${c.d}')" style="cursor:pointer;height:${hh(24)};">${blocks}${nowMarker}</div>`;
             }).join('');
             const key = start;
             box.innerHTML = `
                 <div class="sticky z-20 ${bgSolid}" style="top:${CAL_STICKY_TOP};">
                     <div class="flex items-center justify-between mb-1">
                         <p class="text-xs font-black text-slate-700 dark:text-slate-200">${Number(start.slice(5, 7))}/${Number(start.slice(8))}〜${Number(days[6].slice(5, 7))}/${Number(days[6].slice(8))}の予定</p>
-                        <span class="text-[10px] font-bold text-slate-400">各日の右下の＋で追加／日付で日表示</span>
+                        <span class="text-[10px] font-bold text-slate-400">枠をタップで追加／日付で日表示</span>
                     </div>
                     <div class="border-b border-slate-200 dark:border-slate-700">
                         <div class="grid" style="grid-template-columns:${grid}">
@@ -13721,7 +13730,7 @@ const dk = isDocked(d);
             calLabelSlide(delta);
             calTransitionRun(snap);
         }
-        const SCHEDULE_COLORS = ['#e11d48', '#ea580c', '#ca8a04', '#16a34a', '#0d9488', '#0284c7', '#4f46e5', '#9333ea', '#db2777', '#475569'];
+        const SCHEDULE_COLORS = ['#e11d48', '#ea580c', '#ca8a04', '#16a34a', '#0d9488', '#0284c7', '#4f46e5', '#9333ea', '#db2777', '#475569', '#f87171', '#fb923c', '#facc15', '#a3e635', '#34d399', '#22d3ee', '#60a5fa', '#a78bfa', '#f472b6', '#94a3b8'];
         function eventColor(s) { return (s && s.color) || SCHEDULE_COLORS[6]; }
         function schedBaseId(id) {
             if (typeof id === 'string' && !id.startsWith('remote_') && id.includes('~')) return parseInt(id.split('~')[0]);
@@ -13755,9 +13764,24 @@ const dk = isDocked(d);
         }
         function renderScheduleColorSwatches() {
             const w = document.getElementById('schedule-input-colors'); if (!w) return;
+            const dot = document.getElementById('schedule-color-dot');
+            if (dot) { if (scheduleSelectedColor) { dot.style.background = scheduleSelectedColor; dot.style.border = '0'; } else { dot.style.background = '#fff'; dot.style.border = '2px dashed #cbd5e1'; } }
             w.innerHTML = SCHEDULE_COLORS.map(c => { const on = c === scheduleSelectedColor; return `<button type="button" onclick="selectScheduleColor('${c}')" aria-label="色を選ぶ" aria-pressed="${on}" class="w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-black" style="background:${c};${on ? 'outline:2px solid #94a3b8;outline-offset:2px;' : ''}">${on ? '✓' : ''}</button>`; }).join('');
         }
-        function selectScheduleColor(c) { scheduleSelectedColor = c; selectScheduleType(scheduleSelectedType); renderScheduleColorSwatches(); }
+        function selectScheduleColor(c) { scheduleSelectedColor = c; selectScheduleType(scheduleSelectedType); renderScheduleColorSwatches(); closeScheduleColorMenu(); }
+        function toggleScheduleColorMenu(e) { if (e) e.stopPropagation(); const m = document.getElementById('schedule-color-menu'); if (m) m.classList.toggle('hidden'); }
+        function closeScheduleColorMenu() { const m = document.getElementById('schedule-color-menu'); if (m) m.classList.add('hidden'); }
+        document.addEventListener('click', (e) => { const dd = document.getElementById('schedule-color-dd'); if (dd && !dd.contains(e.target)) closeScheduleColorMenu(); });
+        function onScheduleNotifyChange() {
+            const sel = document.getElementById('schedule-input-notifymin'), c = document.getElementById('schedule-notify-custom');
+            if (sel && c) { const on = sel.value === 'custom'; c.classList.toggle('hidden', !on); c.classList.toggle('flex', on); }
+        }
+        function getScheduleNotifyMin() {
+            const sel = document.getElementById('schedule-input-notifymin'); if (!sel) return '';
+            if (sel.value !== 'custom') return sel.value;
+            const n = parseInt(document.getElementById('schedule-input-notifycustom').value, 10);
+            return (isNaN(n) || n < 0) ? '' : String(Math.min(n, 43200));
+        }
         function onScheduleRepeatChange() {
             const u = document.getElementById('schedule-input-until'), r = document.getElementById('schedule-input-repeat');
             if (u && r) u.classList.toggle('hidden', r.value === 'none');
@@ -13768,14 +13792,19 @@ const dk = isDocked(d);
             $('schedule-input-endtime').value = (src && src.endTime) || '';
             $('schedule-input-repeat').value = (src && src.repeat) || 'none';
             $('schedule-input-until').value = (src && src.repeatUntil) || '';
-            $('schedule-input-notifymin').value = (src && src.notifyMin != null) ? String(src.notifyMin) : '';
-            scheduleSelectedColor = (src && src.color) || SCHEDULE_COLORS[6];
+            let nmv = (src && src.notifyMin != null) ? String(src.notifyMin) : '';
+            if (nmv === '' && src && src.notifyAt && src.date) { const d = Math.round((new Date(`${src.date}T${src.time || '09:00'}:00+09:00`).getTime() - new Date(src.notifyAt).getTime()) / 60000); if (d >= 0 && d <= 43200) nmv = String(d); }
+            const cu = $('schedule-input-notifycustom'); if (cu) cu.value = '';
+            if (nmv !== '' && !['0', '5', '10', '15', '30', '60', '1440'].includes(nmv)) { if (cu) cu.value = nmv; nmv = 'custom'; }
+            $('schedule-input-notifymin').value = nmv;
+            onScheduleNotifyChange();
+            scheduleSelectedColor = src ? (src.color || SCHEDULE_COLORS[6]) : null;
             onScheduleRepeatChange(); selectScheduleType(scheduleSelectedType); renderScheduleColorSwatches();
             const dup = $('schedule-dup-btn'); if (dup) dup.classList.toggle('hidden', !src || document.getElementById('schedule-input-is-remote').value === '1');
         }
         function readScheduleExtraFields() {
             const v = (id) => document.getElementById(id).value;
-            const nm = v('schedule-input-notifymin'), rep = v('schedule-input-repeat') || 'none';
+            const nm = getScheduleNotifyMin(), rep = v('schedule-input-repeat') || 'none';
             return { time: v('schedule-input-time') || null, endTime: v('schedule-input-endtime') || null, repeat: rep,
                 repeatUntil: rep === 'none' ? null : (v('schedule-input-until') || null), notifyMin: nm === '' ? null : Number(nm), color: scheduleSelectedColor };
         }
@@ -13850,7 +13879,6 @@ const dk = isDocked(d);
 
         function calCellClick(dateStr) {
             calSelectDate(dateStr);
-            openScheduleInputModal(null, dateStr);
         }
 
         function calSelectDateAndScroll(dateStr) {
@@ -13950,10 +13978,11 @@ const dk = isDocked(d);
                         return `<button type="button" onclick="event.stopPropagation(); calSelectDate('${c.dateStr}'); ${openAttr}" class="block w-full truncate text-left text-[8px] sm:text-[9px] font-bold rounded px-1 py-0.5 mt-0.5 transition-all duration-150 hover:brightness-110 hover:z-10 relative cursor-pointer" style="background:${bg};color:${textColor};${edge}">${s.time ? escapeHtml(s.time) + ' ' : ''}${escapeHtml(s.title)}</button>`;
                     }).join('');
                     return `<div data-date="${c.dateStr}" onclick="calCellClick('${c.dateStr}')" style="min-height:${calView === 'month' ? 64 : 160}px;cursor:pointer;"
-                        class="p-1 flex flex-col items-center justify-start transition-colors ${lineCls} ${isSelected ? 'cal-cell-sel' : ''}">
+                        class="relative p-1 pb-6 flex flex-col items-center justify-start transition-colors ${lineCls} ${isSelected ? 'cal-cell-sel' : ''}">
                         <span class="text-[11px] font-black ${isToday ? 'inline-flex items-center justify-center w-5 h-5 rounded-full bg-rose-500 text-white' : (ci % 7 === 0 ? 'cal-sun' : ci % 7 === 6 ? 'cal-sat' : 'text-slate-600 dark:text-slate-300')}">${c.day}</span>
                         <div class="w-full">${chips}</div>
                         ${dayItems.length > maxChips ? `<button type="button" onclick="event.stopPropagation(); calSelectDateAndScroll('${c.dateStr}')" class="text-[8px] font-bold text-slate-400 hover:text-rose-500 mt-0.5 underline decoration-dotted transition-colors">+${dayItems.length - maxChips}件</button>` : ''}
+                        <button type="button" aria-label="${Number(c.dateStr.slice(5, 7))}月${c.day}日に予定を追加" onclick="event.stopPropagation(); calSelectDate('${c.dateStr}'); openScheduleInputModal(null, '${c.dateStr}')" class="absolute flex items-center justify-center rounded-full text-white active:scale-90 transition-transform" style="right:3px;bottom:3px;width:16px;height:16px;padding:0;background:#dc8a89;box-shadow:0 1px 2px rgba(120,30,30,.2);"><svg width="8" height="8" viewBox="0 0 10 10" aria-hidden="true" style="display:block"><path d="M5 1v8M1 5h8" stroke="#fff" stroke-width="1.6" stroke-linecap="round" fill="none"/></svg></button>
                     </div>`;
                 }).join('');
             }
@@ -14032,7 +14061,7 @@ const dk = isDocked(d);
                 btn.style.borderColor = active ? '#334155' : '#cbd5e1';
                 btn.style.color = active ? '#fff' : '#64748b';
             });
-            const color = scheduleSelectedColor;
+            const color = scheduleSelectedColor || '#94a3b8';
             const colorBar = document.getElementById('schedule-input-color-bar');
             if (colorBar) colorBar.style.background = color;
             const saveBtn = document.getElementById('schedule-save-btn');
@@ -14154,7 +14183,6 @@ const dk = isDocked(d);
             const deleteBtn = document.getElementById('schedule-delete-btn');
             if (errorEl) errorEl.classList.add('hidden');
 
-            const notifyInput = document.getElementById('schedule-input-notify'); if (notifyInput) notifyInput.value = '';
         const devSection = document.getElementById('schedule-input-dev-section');
             if (devSection) devSection.classList.toggle('hidden', !devUnlocked);
 
@@ -14191,7 +14219,6 @@ const dk = isDocked(d);
                 scheduleSelectedType = s.type || 'test';
                 if (deleteBtn) deleteBtn.classList.remove('hidden');
                 setSchedulePublishToggle(true);
-                document.getElementById('schedule-input-notify').value = s.notifyAt ? toLocalInputValue(s.notifyAt) : '';
             } else {
                 titleEl.textContent = '予定を追加';
                 document.getElementById('schedule-edit-id').value = '';
@@ -14221,6 +14248,7 @@ const dk = isDocked(d);
                 document.getElementById('schedule-input-endtime').value = (presetTime.slice(0, 2) === '23') ? '23:59' : String(h).padStart(2, '0') + presetTime.slice(2);
             }
 
+            closeScheduleColorMenu();
             modal.classList.remove('opacity-0', 'pointer-events-none');
             card.classList.remove('scale-95'); card.classList.add('scale-100');
             lockScroll();
@@ -14244,6 +14272,8 @@ const dk = isDocked(d);
             const toggle = document.getElementById('schedule-input-publish-toggle');
             const fields = document.getElementById('schedule-input-publish-fields');
             if (fields) fields.classList.toggle('hidden', !(toggle && toggle.checked));
+            const hint = document.getElementById('schedule-notify-hint');
+            if (hint) hint.textContent = (toggle && toggle.checked) ? '全体の通知：ここで選んだ通知が、対象のユーザー全員の端末に届きます（アプリを閉じていても届きます・通知の許可が必要です）' : '通知は、アプリを閉じていても届きます（初めてのときは、通知を許可してください）';
         }
         function populateScheduleInputDevOptions(selectedIds) {
             selectedIds = selectedIds || [];
@@ -14304,7 +14334,10 @@ const dk = isDocked(d);
                     return;
                 }
                 const classIds = Array.from(document.querySelectorAll('.schedule-input-class-check:checked')).map(el => el.value);
-                const notifyRaw = document.getElementById('schedule-input-notify').value;
+                const nmRaw = getScheduleNotifyMin();
+                const timeRaw = document.getElementById('schedule-input-time').value || '09:00';
+                let notifyAtIso = null;
+                if (nmRaw !== '') { const t0 = new Date(`${date}T${timeRaw}:00+09:00`).getTime() - Number(nmRaw) * 60000; if (!isNaN(t0)) notifyAtIso = new Date(t0).toISOString(); }
                 const entry = {
                     id: (wasRemote && editIdRaw) ? (isNaN(editIdRaw) ? editIdRaw : Number(editIdRaw)) : Date.now(),
                     type: scheduleSelectedType,
@@ -14313,7 +14346,8 @@ const dk = isDocked(d);
                     date,
                     memo: memo || null,
                     classIds,
-                    notifyAt: notifyRaw ? new Date(notifyRaw).toISOString() : null,
+                    notifyAt: notifyAtIso,
+                    notifyMin: nmRaw === '' ? null : Number(nmRaw),
                     time: document.getElementById('schedule-input-time').value || null,
                     endTime: document.getElementById('schedule-input-time').value ? (document.getElementById('schedule-input-endtime').value || null) : null,
                     color: scheduleSelectedColor,
@@ -14324,7 +14358,7 @@ const dk = isDocked(d);
                 closeScheduleInputModal();
                 renderScheduleSection();
                 refreshCalendarIfVisible();
-                showToast((wasRemote ? '公開予定を更新しました' : '学校全体への公開予定として保存しました') + '（GitHubへの保存が必要です）');
+                showToast((wasRemote ? '公開予定を更新しました' : '全体の通知として保存しました') + '（GitHubへの保存が必要です）');
                 return;
             }
 
