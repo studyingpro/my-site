@@ -1,16 +1,5 @@
 {
-  "announcements": [
-    {
-      "badge": "アップデート",
-      "badgeColor": "#5b7a99",
-      "version": "dev-1796353439544",
-      "title": "成績管理機能が使いやすくなりました",
-      "body": "",
-      "link": "",
-      "createdAt": "2026-12-04T03:03:59.544Z",
-      "updatedAt": "2026-12-04T03:03:59.544Z"
-    }
-  ],
+  "announcements": [],
   "weekendBooth": {
     "title": "7/6までの週末課題",
     "body": "・CROSSBEAM PS　Chapter14\n・物理課題2−1　　　リードα　P66~71(145まで)\n・新成古典　　　　　24・25・29・30\n・錬成現代文　　　　16・17",
