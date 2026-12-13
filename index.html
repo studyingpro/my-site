@@ -7517,7 +7517,19 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 if (wiz && !wiz.classList.contains('hidden')) { window._pmReloadAfterWizard = true; }
                 else { pmReloadWithSkeleton(); return; }
             }
+            /* 前回の自分のプロフィールを先に出す（Firestoreの読み込みを待たない） */
+            window.__pmProfileLoaded = false;
+            if (user) {
+                try {
+                    const c = JSON.parse(localStorage.getItem('pm_profile_cache') || 'null');
+                    if (c && c.uid === user.uid && !window.currentAppProfileName) {
+                        window.currentAppProfileName = c.name || null; window.currentAppProfilePhoto = c.photo || null;
+                        window.currentAppBio = c.bio || null; window.currentAppTargetSchools = Array.isArray(c.schools) ? c.schools : [];
+                    }
+                } catch (e) {}
+            }
             window.dispatchEvent(new CustomEvent('app-auth-changed', { detail: { user } }));
+            if (user) { try { if (typeof window.refreshStudyProfile === 'function') window.refreshStudyProfile(); } catch (e) {} }
             pmStaffNotify(user).catch(() => {});
             if (user) { getDoc(doc(db, 'banned', user.uid)).then(b => { if (b.exists()) { try { pmShowBan(b.data().reason || ''); } catch (e) {} signOut(auth).catch(() => {}); } }).catch(() => {}); }
             if (!user) { try { pmStopLive(); } catch (e) {} }
@@ -7532,6 +7544,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     window.currentAppProfilePhoto = data.profilePhoto || null;
                     window.currentAppBio = data.bio || null;
                     window.currentAppTargetSchools = Array.isArray(data.targetSchools) ? data.targetSchools : [];
+                    window.__pmProfileLoaded = true;
+                    try { localStorage.setItem('pm_profile_cache', JSON.stringify({ uid: user.uid, name: window.currentAppProfileName, photo: window.currentAppProfilePhoto && window.currentAppProfilePhoto.length < 200000 ? window.currentAppProfilePhoto : null, bio: window.currentAppBio, schools: window.currentAppTargetSchools })); } catch (e) {}
                     purgeLegacyUserData(user.uid, data);
                     window.currentAppIsOfficial = false;
                     window.currentAppIsOfficialUid = null;
@@ -7564,6 +7578,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     console.warn('ユーザー情報の取得に失敗', e);
                 }
             } else {
+                try { localStorage.removeItem('pm_profile_cache'); } catch (e) {}
                 window.currentUserClassId = null;
                 window.currentAppProfileName = null;
                 window.currentAppProfilePhoto = null;
@@ -13450,15 +13465,16 @@ const dk = isDocked(d);
                 <div class="cal-bg sticky z-20 pb-2" style="top:${CAL_STICKY_TOP};">
                     <div class="flex items-center justify-between ${allDay ? 'mb-2' : ''}">
                         <p class="text-xs font-black ${date === todayStr ? 'text-rose-500' : 'text-slate-700 dark:text-slate-200'}">${Number(date.slice(5, 7))}月${Number(date.slice(8))}日（<span class="${wd === '日' ? 'cal-sun' : wd === '土' ? 'cal-sat' : ''}">${wd}</span>）${date === todayStr ? '・今日' : ''}</p>
-                        <span class="text-[10px] font-bold text-slate-400">空いている枠をタップして追加</span>
+                        <span class="text-[10px] font-bold text-slate-400">右下の＋で予定を追加</span>
                     </div>
                     ${allDay ? `<div class="flex items-start gap-2 pb-2 border-b border-slate-200 dark:border-slate-700"><span class="w-10 shrink-0 text-right text-[10px] font-bold text-slate-400 pt-1">終日</span><div class="flex-1 flex flex-wrap gap-1.5">${allDay}</div></div>` : ''}
                 </div>
-                <div id="cal-day-grid" class="relative" style="height:${hh(24)};cursor:pointer;" onclick="calDayGridClick(event)">
+                <div id="cal-day-grid" class="relative" style="height:${hh(24)};">
                     ${lines}
                     <div class="absolute" style="left:46px;right:2px;top:0;bottom:0;">${blocks}</div>
                     ${nowLine}
-                </div>`;
+                </div>
+                <div class="sticky z-30 pointer-events-none" style="bottom:calc(5.5rem + env(safe-area-inset-bottom, 0px));height:0;"><button type="button" aria-label="${Number(date.slice(5, 7))}月${Number(date.slice(8))}日に予定を追加" onclick="calAddAtDate('${date}')" class="pointer-events-auto absolute flex items-center justify-center rounded-full bg-rose-500 text-white shadow-lg active:scale-95" style="right:6px;bottom:0;width:48px;height:48px;font-size:28px;line-height:1;">＋</button></div>`;
             calSyncCtlH();
             calAutoScroll('day', 'cal-day-grid');
             _calDayLastDate = date;
@@ -13480,6 +13496,7 @@ const dk = isDocked(d);
             calSelectedDate = date;
             openScheduleInputModal(null, date, `${p(Math.floor(mins / 60))}:${p(mins % 60)}`);
         }
+        function calAddAtDate(date) { calSelectedDate = date; openScheduleInputModal(null, date); }
         function calWeekHeadClick(date) { calSelectedDate = date; calSetView('day'); }
         let _calWeekLast = null;
         function renderCalWeekTimeline() {
@@ -13554,14 +13571,14 @@ const dk = isDocked(d);
                     return `<button type="button" onclick="event.stopPropagation(); openScheduleViewModal(${schedIdArg(e.s.id)})" class="cal-ev absolute text-left overflow-hidden rounded-md px-1 py-0.5 text-[10px] font-bold leading-tight" style="top:${top};height:max(18px,calc(var(--cal-h, 48px) * ${(e.en - e.st) / 60} - 2px));left:calc(${l}% + 1px);width:calc(${w}% - 2px);background:${st.bg};color:${st.tc};${st.edge}" title="${escapeHtml(range + ' ' + e.s.title)}"><span class="block truncate">${escapeHtml(e.s.title)}</span>${h >= 34 ? `<span class="block truncate opacity-80 text-[9px]">${escapeHtml(e.s.time)}</span>` : ''}</button>`;
                 }).join('');
                 const nowMarker = isToday ? `<div class="absolute pointer-events-none z-10" style="left:0;right:0;top:${hh(nowMin / 60)};border-top:2px solid #ef4444;"><span style="position:absolute;left:-4px;top:-5px;width:8px;height:8px;border-radius:50%;background:#ef4444;"></span></div>` : '';
-                return `<div class="cal-wk-col relative border-l border-slate-100 dark:border-slate-800 ${isToday ? 'bg-rose-50/40 dark:bg-rose-950/10' : ''} ${isSel ? 'cal-wk-sel' : ''}" data-date="${c.d}" onclick="calWeekGridClick(event,'${c.d}')" style="cursor:pointer;height:${hh(24)};">${blocks}${nowMarker}</div>`;
+                return `<div class="cal-wk-col relative border-l border-slate-100 dark:border-slate-800 ${isToday ? 'bg-rose-50/40 dark:bg-rose-950/10' : ''} ${isSel ? 'cal-wk-sel' : ''}" data-date="${c.d}" style="display:flex;flex-direction:column;height:${hh(24)};">${blocks}${nowMarker}<div class="sticky z-20 pointer-events-none" style="margin-top:auto;bottom:calc(5.5rem + env(safe-area-inset-bottom, 0px));height:0;"><button type="button" aria-label="${Number(c.d.slice(5, 7))}月${Number(c.d.slice(8))}日に予定を追加" onclick="event.stopPropagation(); calAddAtDate('${c.d}')" class="pointer-events-auto absolute flex items-center justify-center rounded-full bg-rose-500 text-white shadow-md active:scale-95" style="right:1px;bottom:0;width:26px;height:26px;font-size:18px;line-height:1;">＋</button></div></div>`;
             }).join('');
             const key = start;
             box.innerHTML = `
                 <div class="sticky z-20 ${bgSolid}" style="top:${CAL_STICKY_TOP};">
                     <div class="flex items-center justify-between mb-1">
                         <p class="text-xs font-black text-slate-700 dark:text-slate-200">${Number(start.slice(5, 7))}/${Number(start.slice(8))}〜${Number(days[6].slice(5, 7))}/${Number(days[6].slice(8))}の予定</p>
-                        <span class="text-[10px] font-bold text-slate-400">枠をタップで追加／日付で日表示</span>
+                        <span class="text-[10px] font-bold text-slate-400">各日の右下の＋で追加／日付で日表示</span>
                     </div>
                     <div class="border-b border-slate-200 dark:border-slate-700">
                         <div class="grid" style="grid-template-columns:${grid}">
@@ -15670,7 +15687,8 @@ slogFillTimer();
             const nameEl = document.getElementById('study-profile-name');
             const avatarEl = document.getElementById('study-profile-avatar');
             const bioEl = document.getElementById('study-profile-bio');
-            const displayName = window.currentAppProfileName || (window.currentAppUser && window.currentAppUser.displayName) || '名無し';
+            const displayName = window.currentAppProfileName || (window.currentAppUser && window.currentAppUser.displayName) || (window.currentAppUser && window.__pmProfileLoaded === false ? '' : '名無し');
+            try { if (window.__pmProfileLoaded && window.currentAppUser && window.currentAppProfileName) localStorage.setItem('pm_profile_cache', JSON.stringify({ uid: window.currentAppUser.uid, name: window.currentAppProfileName, photo: window.currentAppProfilePhoto && window.currentAppProfilePhoto.length < 200000 ? window.currentAppProfilePhoto : null, bio: window.currentAppBio, schools: window.currentAppTargetSchools || [] })); } catch (e) {}
             if (nameEl) nameEl.textContent = displayName;
             if (bioEl) bioEl.textContent = window.currentAppBio || '目標をひとことで書いてみよう';
             try { if (typeof amRefreshAvatars === 'function') amRefreshAvatars(); } catch (e) {}
