@@ -570,10 +570,10 @@ html.dark .pm-sp-text{color:#ece6db;}
         #dev-section-content-nav svg { width: 1.35rem; height: 1.35rem; }
 
         .pms-star { font-size: 2.4rem; line-height: 1; color: #cbd5e1; padding: .1rem .15rem; transition: transform .12s, color .12s; }
-        .pms-star.on { color: #f59e0b; } .pms-star:active { transform: scale(.88); }
+        .pms-star svg { width: 1.75rem; height: 1.75rem; display: block; } .pms-star.on { color: #f8c028; } .pms-star:active { transform: scale(.88); }
         .pms-chip { padding: .45rem .75rem; border-radius: 999px; font-size: 12px; font-weight: 800; border: 1.5px solid #e2e8f0; color: #475569; background: #fff; min-height: 36px; }
         html.dark .pms-chip { background: #111a2e; border-color: #27324a; color: #cbd5e1; }
-        .pms-chip.on { background: #2563eb; border-color: #2563eb; color: #fff; }
+        .pms-chip.on { background: linear-gradient(135deg,#4d86ee 0%,#6db2f7 55%,#f594b4 100%); border-color: transparent; color: #fff; }
         .dev-stars i { font-style: normal; color: #475569; opacity: .35; font-size: 13px; } .dev-stars i.on { color: #f59e0b; opacity: 1; } .dev-stars i.half { color: #f59e0b; opacity: .6; } .dev-stars.sm i { font-size: 12px; }
         .dev-wish { padding: .8rem .9rem; margin-bottom: .55rem; border: 1px solid var(--rule, #e2e8f0); border-radius: 10px; }
         .dev-wish-top { display: flex; align-items: center; gap: .5rem; flex-wrap: wrap; }
@@ -3012,7 +3012,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                     <button type="button" onclick="pmSurveyClose(true)" aria-label="閉じる" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800"><i data-lucide="x" class="w-4 h-4 text-slate-400"></i></button>
                 </div>
                 <p id="pms-preview" class="hidden text-[10px] font-black text-amber-600 mb-1">テスト表示です（送信しても保存されません）</p>
-                <p class="text-[11px] font-semibold text-slate-400 mb-4">ときどき、無作為に選んだ方にお聞きしています。30秒ほどで終わります。</p>
+                <div class="mb-3"></div>
                 <p class="text-xs font-black text-slate-700 dark:text-slate-200 mb-1">1. このアプリの評価</p>
                 <div id="pms-stars" class="flex justify-center gap-1"></div>
                 <p id="pms-star-text" class="text-center text-[11px] font-bold text-slate-400 mb-4">タップして選んでください</p>
@@ -3022,8 +3022,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
                 <textarea id="pms-wish" maxlength="300" rows="3" oninput="document.getElementById('pms-count').textContent = this.value.length + '/300'" placeholder="例：英単語のテスト結果をグラフで見たい" class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 px-3 py-2.5 text-base font-semibold text-slate-800 dark:text-white focus:outline-none focus:border-blue-400 resize-none"></textarea>
                 <p id="pms-count" class="text-[10px] font-bold text-slate-400 text-right mt-1">0/300</p>
                 <p id="pms-error" class="hidden text-[11px] font-bold text-rose-500 mt-1"></p>
-                <button id="pms-send" type="button" onclick="pmSurveySend()" class="mt-2 w-full py-3 rounded-xl bg-blue-600 text-white text-xs font-black hover:opacity-90 transition-opacity">送信する</button>
-                <button type="button" onclick="pmSurveyClose(true)" class="mt-1 w-full py-2.5 rounded-xl text-xs font-black text-slate-400 hover:bg-slate-100 dark:hover:bg-slate-800">あとで</button>
+                <button id="pms-send" type="button" onclick="pmSurveySend()" class="mt-2 w-full py-3 rounded-xl text-white text-xs font-black hover:opacity-90 transition-opacity" style="background:linear-gradient(135deg,#4d86ee 0%,#6db2f7 55%,#f594b4 100%)">送信する</button>
                 <p class="text-[10px] font-semibold text-slate-400 mt-2 leading-relaxed">名前やメールアドレスなどの個人情報は書かないでください。</p>
             </div>
             <div id="pms-done" class="hidden text-center py-6">
@@ -5242,8 +5241,8 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
             <div class="dev-card">
                 <h3 class="dev-card-title"><i data-lucide="info" class="w-4 h-4"></i>このしくみについて</h3>
                 <ul class="dev-note-list">
-                    <li>ログインして使っている人のうち、アプリを開いたときに約12％の確率で選ばれ、1分ほどあとに出ます（開発者・学習タイマー中・登録の途中は出しません）。</li>
-                    <li>答えた人には、同じ3か月のあいだは出しません。「あとで」を押した人には、7日あけます（その3か月に3回まで）。</li>
+                    <li>ログインして使っている人のうち、アプリを開いたときに約30％の確率で選ばれ、1分ほどあとに出ます（開発者・学習タイマー中・登録の途中は出しません）。</li>
+                    <li>答えた人には、同じ3か月のあいだは出しません。閉じた人には、3日あけます（その3か月に3回まで）。</li>
                     <li>この画面では、名前やアカウントは表示されません。回答は、評価・お気に入りの機能・ほしい機能の3つだけです。</li>
                     <li>確率や間隔は、ファイル内の「PM_SURVEY」の数字で変えられます。選べる機能の一覧は「PM_SURVEY_FEATURES」です。</li>
                 </ul>
@@ -8723,7 +8722,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         }
 
         /*PM-SURVEY BEGIN*/
-        const PM_SURVEY = { rate: 0.12, cooldownDays: 7, delayMs: 60000, maxSkips: 3 };
+        const PM_SURVEY = { rate: 0.3, cooldownDays: 3, delayMs: 60000, maxSkips: 3 };
         const PM_SURVEY_FEATURES = [['kokugo_gen', '国語（原文・現代語訳）'], ['kokugo_words', '国語（単語帳）'], ['math_formula', '数学（公式集）'], ['eng_comm', '英語（英コミュ）'], ['eng_ronri', '英語（論表）'], ['eng_words', '英語（単語帳）'], ['sci_formula', '理科（公式集）'], ['soc_quiz', '社会（問題集）']];
         let pmSurveyStars = 0, pmSurveyFav = '', pmSurveyPreview = false, pmSurveyRolled = false;
         function pmSurveyWave() { const d = new Date(Date.now() + 9 * 3600000); return d.getUTCFullYear() + 'q' + (Math.floor(d.getUTCMonth() / 3) + 1); }
@@ -8767,7 +8766,7 @@ html.am-open #bottom-tab-bar, html.am-open #feedback-fab, html.am-open #floating
         }
         function pmSurveyRenderStars() {
             const box = document.getElementById('pms-stars'); if (!box) return;
-            box.innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" onclick="pmSurveyPickStar(${n})" aria-label="星${n}つ" class="pms-star${n <= pmSurveyStars ? ' on' : ''}">★</button>`).join('');
+            box.innerHTML = [1, 2, 3, 4, 5].map(n => `<button type="button" onclick="pmSurveyPickStar(${n})" aria-label="星${n}つ" class="pms-star${n <= pmSurveyStars ? ' on' : ''}"><svg viewBox="0 0 24 24" aria-hidden="true"><polygon points="12,2.8 14.9,8.7 21.4,9.6 16.7,14.2 17.8,20.7 12,17.6 6.2,20.7 7.3,14.2 2.6,9.6 9.1,8.7" fill="currentColor" stroke="currentColor" stroke-width="3" stroke-linejoin="round"></polygon></svg></button>`).join('');
             const t = document.getElementById('pms-star-text'); if (t) t.textContent = ['', 'あまり良くない', 'ちょっと不満', 'ふつう', '良い', 'とても良い'][pmSurveyStars] || 'タップして選んでください';
         }
         function pmSurveyPickStar(n) { pmSurveyStars = n; pmSurveyRenderStars(); }
