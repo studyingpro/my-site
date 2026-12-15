@@ -33,7 +33,7 @@
   input { width:100%; font-size:16px; padding:12px 14px; margin:0 0 10px; border-radius:12px; border:1px solid var(--line); background:var(--bg); color:var(--text); font-family:inherit; }
   input:focus { outline:2px solid var(--accent); outline-offset:-1px; }
   .err { color:var(--err); font-size:13px; min-height:18px; margin:0 0 8px; text-align:center; }
-  .link { display:block; margin:6px auto 0; background:none; border:0; color:var(--sub); font-size:12.5px; text-decoration:underline; cursor:pointer; padding:6px; font-family:inherit; }
+  .link { display:block; text-align:center; margin:6px auto 0; background:none; border:0; color:var(--sub); font-size:12.5px; text-decoration:underline; cursor:pointer; padding:6px; font-family:inherit; }
   .hide { display:none; }
   .divider { text-align:center; color:var(--sub); font-size:12px; margin:14px 0; letter-spacing:.06em; }
 </style>
@@ -55,6 +55,7 @@
     <input id="i-pass" type="password" autocomplete="current-password" placeholder="パスワード">
     <div id="t-err" class="err"></div>
     <button id="b-mail" class="btn ghost" type="button">メールでログイン</button>
+    <a id="a-nologin" class="link" href="#" target="_blank" rel="noopener noreferrer">ログインできない方は、こちら</a>
   </section>
 
   <section id="v-go" class="hide">
@@ -89,6 +90,7 @@ const firebaseConfig = {
 };
 const PUBLIC_URL = 'https://studyingpro.github.io/gakushu.promaster/';
 
+document.getElementById('a-nologin').href = PUBLIC_URL;
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
 const db = getFirestore(app);
