@@ -62,7 +62,7 @@
     <h1>新しいURLになりました</h1><div class="rule"></div>
     <p id="g-body">下のURLを開いて、ログインしてください。ホーム画面にも、追加し直してください。</p>
     <div id="g-url" class="url"></div>
-    <a id="g-open" class="btn primary" target="_blank" rel="noopener noreferrer">新しいURLを開く</a>
+    <a id="g-open" class="btn primary" rel="noopener noreferrer">新しいURLを開く</a>
     <button id="g-copy" class="btn ghost" type="button">URLをコピー</button>
     <p id="g-note" class="sub" style="margin:8px 0 0"></p>
     <button id="b-out1" class="link" type="button">ログアウト</button>
@@ -89,6 +89,7 @@ const firebaseConfig = {
   appId: "1:738988889560:web:5db340c4a0628fb69c0ead"
 };
 const PUBLIC_URL = 'https://studyingpro.github.io/gakushu.promaster/';
+const API = 'https://promaster-api.kawaa1456.workers.dev';
 
 document.getElementById('a-nologin').href = PUBLIC_URL;
 const app = initializeApp(firebaseConfig);
@@ -97,9 +98,20 @@ const db = getFirestore(app);
 const $ = id => document.getElementById(id);
 const show = id => { ['v-load', 'v-login', 'v-go', 'v-wait'].forEach(v => $(v).classList.toggle('hide', v !== id)); };
 
-function showGo(url, note) {
+function showGo(url, note, handoff) {
   $('g-url').textContent = url;
   $('g-open').href = url;
+  $('g-open').onclick = null;
+  if (handoff) $('g-open').onclick = async (ev) => {
+    ev.preventDefault();
+    $('g-open').textContent = '開いています…';
+    try {
+      const token = await auth.currentUser.getIdToken();
+      const r = await fetch(API + '/handoff/create', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
+      const j = r.ok ? await r.json() : null;
+      location.href = (j && /^[0-9a-f]{64}$/.test(j.ticket || '')) ? url + '#h=' + j.ticket : url;
+    } catch (e) { location.href = url; }
+  };
   $('g-note').textContent = note || '';
   $('g-copy').onclick = async () => {
     try { await navigator.clipboard.writeText(url); $('g-copy').textContent = 'コピーしました'; }
@@ -117,7 +129,7 @@ async function decide() {
     let m = null; try { m = JSON.parse((snap.data() || {}).json || 'null'); } catch (e) {}
     const url = m && String(m.schoolUrl || '');
     if (!url || !/^https:\/\//.test(url)) { show('v-wait'); return; }
-    showGo(url, 'このURLは、他の人に教えないでください。');
+    showGo(url, 'このURLは、他の人に教えないでください。', true);
   } catch (e) {
     if (e && (e.code === 'permission-denied' || /permission/i.test(String(e.message || '')))) {
       showGo(PUBLIC_URL, 'ログインできないときは、新しく登録してください。');
