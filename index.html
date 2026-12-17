@@ -109,8 +109,8 @@ function showGo(url, note, handoff) {
       const token = await auth.currentUser.getIdToken();
       const r = await fetch(API + '/handoff/photo', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
       const j = r.ok ? await r.json() : null;
-      location.href = (j && /^[0-9a-f]{64}$/.test(j.ticket || '')) ? url + '#p=' + j.ticket : url;
-    } catch (e) { location.href = url; }
+      location.href = (j && /^[0-9a-f]{64}$/.test(j.ticket || '')) ? url + '#p=' + j.ticket : url + '#m=1';
+    } catch (e) { location.href = url + '#m=1'; }
   };
   if (handoff === true) $('g-open').onclick = async (ev) => {
     ev.preventDefault();
@@ -119,8 +119,8 @@ function showGo(url, note, handoff) {
       const token = await auth.currentUser.getIdToken();
       const r = await fetch(API + '/handoff/create', { method: 'POST', headers: { Authorization: 'Bearer ' + token } });
       const j = r.ok ? await r.json() : null;
-      location.href = (j && /^[0-9a-f]{64}$/.test(j.ticket || '')) ? url + '#h=' + j.ticket : url;
-    } catch (e) { location.href = url; }
+      location.href = (j && /^[0-9a-f]{64}$/.test(j.ticket || '')) ? url + '#h=' + j.ticket : url + '#m=1';
+    } catch (e) { location.href = url + '#m=1'; }
   };
   $('g-note').textContent = note || '';
   $('g-copy').onclick = async () => {
